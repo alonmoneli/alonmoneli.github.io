@@ -51,6 +51,8 @@ td.name{font-weight:500}
 .chk svg{width:16px;height:16px;opacity:0}
 .chk[aria-pressed="true"] svg{opacity:1}
 .chk.reps{width:auto;min-width:30px;padding:0 6px;font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums}
+.workout{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0;background:var(--bg)}
+.whead{display:flex;justify-content:space-between;align-items:center}
 .sets{display:flex;flex-direction:column;gap:8px;margin:12px 0}
 .setrow{display:flex;align-items:center;gap:10px}
 .setrow span:first-child{width:48px;color:var(--mute)}
@@ -99,7 +101,7 @@ textarea{width:100%;resize:vertical;min-height:70px}
 
   <section class="card" id="setscard">
     <h2>Log sets</h2>
-    <p class="hint" style="margin:4px 0 8px">Record the reps you did in each set. Habits with reps show the day's total in the grid.</p>
+    <p class="hint" style="margin:4px 0 8px">Record reps per set. Add a separate workout for each time you do it that day. The grid shows the day's total.</p>
     <div id="setsbody"></div>
   </section>
 
@@ -132,7 +134,9 @@ function startOfWeek(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate(
 function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function weekDays(){return [...Array(7)].map((_,i)=>{const d=new Date(weekStart);d.setDate(d.getDate()+i);return d})}
 function day(k){const e=state.days[k]||(state.days[k]={done:[],rec:0,note:''});if(!e.reps)e.reps={};return e}
-function repsOf(e,h){return (e&&e.reps&&e.reps[h.id])||[]}
+function sessOf(e,h){const r=(e&&e.reps&&e.reps[h.id])||[];return r.length&&typeof r[0]==='number'?[r]:r}
+function repsOf(e,h){return sessOf(e,h).flat()}
+function getSess(e,hid){const r=e.reps[hid]||(e.reps[hid]=[]);if(r.length&&typeof r[0]==='number')e.reps[hid]=[r.slice()];return e.reps[hid]}
 function repTotal(e,h){return repsOf(e,h).reduce((a,b)=>a+b,0)}
 function isDone(e,h){return !!e&&(h.sets?repTotal(e,h)>0:e.done.includes(h.id))}
 function fix(){state.habits.forEach(h=>{if(h.id==='h1'&&h.sets===undefined){h.sets=true;h.name=h.name.replace(/ \(3 sets\)/,'')}})}
@@ -198,23 +202,33 @@ function renderSets(){
   dsel.onchange=()=>{sel.d=dsel.value;renderSets()};
   row.append(hsel,dsel);box.appendChild(row);
   const habit=hs.find(h=>h.id===sel.h);
-  const reps=repsOf(state.days[sel.d],habit);
   const tot=document.createElement('p');tot.className='hint';
-  const upd=()=>{const r=repsOf(state.days[sel.d],habit);tot.textContent=r.length?r.length+' sets, '+r.reduce((a,b)=>a+b,0)+' reps total':'No sets logged yet.'};
-  const list=document.createElement('div');list.className='sets';
-  reps.forEach((n,i)=>{
-    const r=document.createElement('div');r.className='setrow';
-    const l=document.createElement('span');l.textContent='Set '+(i+1);
-    const inp=document.createElement('input');inp.type='number';inp.min=0;inp.max=999;inp.value=n;inp.setAttribute('aria-label','Reps for set '+(i+1));
-    inp.oninput=()=>{day(sel.d).reps[sel.h][i]=Math.max(0,Math.min(999,parseInt(inp.value)||0));save();keepSets=true;render();keepSets=false;upd()};
-    const t=document.createElement('span');t.textContent='reps';
-    const x=document.createElement('button');x.className='del';x.textContent='✕';x.setAttribute('aria-label','Delete set '+(i+1));
-    x.onclick=()=>{day(sel.d).reps[sel.h].splice(i,1);save();render()};
-    r.append(l,inp,t,x);list.appendChild(r)});
-  box.appendChild(list);
-  const add=document.createElement('button');add.className='btn pri';add.textContent='Add set';
-  add.onclick=()=>{const e=day(sel.d);const a=e.reps[sel.h]=e.reps[sel.h]||[];a.push(a.length?a[a.length-1]:10);save();render()};
-  box.append(add,tot);upd();
+  const upd=()=>{const ss=sessOf(state.days[sel.d],habit),r=repsOf(state.days[sel.d],habit);tot.textContent=r.length?ss.length+(ss.length===1?' workout, ':' workouts, ')+r.length+' sets, '+r.reduce((a,b)=>a+b,0)+' reps total':'No sets logged yet.'};
+  const sess=sessOf(state.days[sel.d],habit);
+  sess.forEach((reps,wi)=>{
+    const wrap=document.createElement('div');wrap.className='workout';
+    const hd=document.createElement('div');hd.className='whead';
+    const wt=document.createElement('strong');wt.textContent='Workout '+(wi+1);hd.appendChild(wt);
+    const wx=document.createElement('button');wx.className='del';wx.textContent='Delete workout';wx.setAttribute('aria-label','Delete workout '+(wi+1));
+    wx.onclick=()=>{if(wx.dataset.s){getSess(day(sel.d),sel.h).splice(wi,1);save();render()}else{wx.dataset.s=1;wx.textContent='Sure?';setTimeout(()=>{wx.dataset.s='';wx.textContent='Delete workout'},2500)}};
+    hd.appendChild(wx);wrap.appendChild(hd);
+    const list=document.createElement('div');list.className='sets';
+    reps.forEach((n,i)=>{
+      const r=document.createElement('div');r.className='setrow';
+      const l=document.createElement('span');l.textContent='Set '+(i+1);
+      const inp=document.createElement('input');inp.type='number';inp.min=0;inp.max=999;inp.value=n;inp.setAttribute('aria-label','Reps for workout '+(wi+1)+' set '+(i+1));
+      inp.oninput=()=>{getSess(day(sel.d),sel.h)[wi][i]=Math.max(0,Math.min(999,parseInt(inp.value)||0));save();keepSets=true;render();keepSets=false;upd()};
+      const t=document.createElement('span');t.textContent='reps';
+      const x=document.createElement('button');x.className='del';x.textContent='✕';x.setAttribute('aria-label','Delete set '+(i+1));
+      x.onclick=()=>{getSess(day(sel.d),sel.h)[wi].splice(i,1);save();render()};
+      r.append(l,inp,t,x);list.appendChild(r)});
+    wrap.appendChild(list);
+    const add=document.createElement('button');add.className='btn';add.textContent='Add set';
+    add.onclick=()=>{const a=getSess(day(sel.d),sel.h)[wi];a.push(a.length?a[a.length-1]:10);save();render()};
+    wrap.appendChild(add);box.appendChild(wrap)});
+  const aw=document.createElement('button');aw.className='btn pri';aw.textContent=sess.length?'Add another workout':'Add workout';
+  aw.onclick=()=>{const ss=getSess(day(sel.d),sel.h);const last=ss.length?ss[ss.length-1]:[];ss.push(last.length?last.slice():[10,10,10]);save();render()};
+  box.append(aw,tot);upd();
 }
 
 // persistence
