@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recovery tracker</title>
+<meta name="theme-color" content="#0b8f7e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+/* layout: one centered column, week grid on top, coach panel below */
+:root{--bg:#f3f9ff;--card:#ffffff;--ink:#17283a;--mute:#5d7287;--line:#d3e3f2;--accent:#0b8f7e;--accent-ink:#fff;--sun:#ffd23f;--warn:#d9480f;
+--display:Georgia,'Times New Roman',serif;--body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:linear-gradient(180deg,#e4f4ff 0,var(--bg) 220px) var(--bg);color:var(--ink);font-family:var(--body);line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:860px;margin:0 auto;padding:24px 16px 56px;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--display);font-size:1.9rem;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:1.15rem;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.nav{display:flex;gap:8px;align-items:center}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(30,100,160,.07)}
+.sum{display:flex;flex-wrap:wrap;gap:20px;color:var(--mute);font-size:.9rem}
+.sum b{color:var(--ink);font-size:1.3rem;font-variant-numeric:tabular-nums;display:block}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:600px}
+th,td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--mute);font-size:.8rem}
+th.today{color:var(--ink);font-weight:700;background:var(--sun);border-radius:8px 8px 0 0}
+th small{display:block;font-variant-numeric:tabular-nums}
+td.name,th.name{text-align:left;min-width:150px;padding-left:0}
+td.name{font-weight:500}
+.del{border:0;background:none;color:var(--mute);padding:2px 6px;margin-left:4px;border-radius:6px}
+.del:hover{color:var(--warn)}
+.chk{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);display:inline-grid;place-items:center;padding:0}
+.chk[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chk svg{width:16px;height:16px;opacity:0}
+.chk[aria-pressed="true"] svg{opacity:1}
+.chk.reps{width:auto;min-width:30px;padding:0 6px;font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums}
+.sets{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.setrow{display:flex;align-items:center;gap:10px}
+.setrow span:first-child{width:48px;color:var(--mute)}
+.setrow input{width:84px;flex:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.chkrow{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--mute);white-space:nowrap}
+.chkrow input{flex:none;width:auto}
+.rate{display:flex;justify-content:center;gap:3px}
+.rate button{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:var(--bg);font-size:.75rem;padding:0}
+.rate button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.rate-col{display:flex;flex-direction:column;gap:3px;align-items:center}
+.add{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.add input[type=text],textarea{flex:1 1 180px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+textarea{width:100%;resize:vertical;min-height:70px}
+.hint{color:var(--mute);font-size:.85rem;margin:0}
+.coach{display:flex;flex-direction:column;gap:10px}
+.answer{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;min-height:0}
+.answer:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.note{font-size:.8rem;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>Recovery tracker</h1>
+      <p class="hint" id="range"></p>
+    </div>
+    <div class="nav">
+      <button class="btn" id="prev" aria-label="Previous week">&larr;</button>
+      <button class="btn" id="thisweek">This week</button>
+      <button class="btn" id="next" aria-label="Next week">&rarr;</button>
+    </div>
+  </div>
+
+  <section class="card sum" id="sum" aria-label="Week summary"></section>
+
+  <section class="card">
+    <div class="scroll"><table id="grid"></table></div>
+    <form class="add" id="addform">
+      <input id="newhabit" type="text" placeholder="Add a habit, e.g. Meditate 10 min" maxlength="60" aria-label="New habit name">
+      <label class="chkrow"><input type="checkbox" id="newsets"> Track sets and reps</label>
+      <button class="btn pri" type="submit">Add habit</button>
+    </form>
+  </section>
+
+  <section class="card" id="setscard">
+    <h2>Log sets</h2>
+    <p class="hint" style="margin:4px 0 8px">Record the reps you did in each set. Habits with reps show the day's total in the grid.</p>
+    <div id="setsbody"></div>
+  </section>
+
+  <section class="card">
+    <h2>Notes for the day</h2>
+    <p class="hint" style="margin:4px 0 8px">Pain, stiffness, sleep, anything worth remembering. Saved under the selected day.</p>
+    <div class="nav" style="margin-bottom:8px"><label for="noteday" class="hint">Day</label>
+      <select id="noteday" class="btn"></select></div>
+    <textarea id="note" placeholder="How does your neck feel today?"></textarea>
+  </section>
+
+  <section class="card">
+    <h2>Backup</h2>
+    <p class="hint" style="margin:4px 0 8px">Your data lives only on this phone. Export a file now and then, in case the browser data gets cleared.</p>
+    <div class="nav"><button class="btn" id="export">Export backup</button>
+    <label class="btn" for="import">Import backup</label><input type="file" id="import" accept="application/json" hidden></div>
+  </section>
+  <p class="note" id="saveinfo"></p>
+</main>
+
+<script>
+const DEFAULTS=[{id:'h1',name:'Chin tucks',sets:true},{id:'h2',name:'Read 30 minutes'}];
+let state={habits:DEFAULTS.slice(),days:{}}; // days[date]={done:[ids],rec:1-5,note:''}
+let weekStart=startOfWeek(new Date());
+
+const $=id=>document.getElementById(id);
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function startOfWeek(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-x.getDay());return x}
+function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function weekDays(){return [...Array(7)].map((_,i)=>{const d=new Date(weekStart);d.setDate(d.getDate()+i);return d})}
+function day(k){const e=state.days[k]||(state.days[k]={done:[],rec:0,note:''});if(!e.reps)e.reps={};return e}
+function repsOf(e,h){return (e&&e.reps&&e.reps[h.id])||[]}
+function repTotal(e,h){return repsOf(e,h).reduce((a,b)=>a+b,0)}
+function isDone(e,h){return !!e&&(h.sets?repTotal(e,h)>0:e.done.includes(h.id))}
+function fix(){state.habits.forEach(h=>{if(h.id==='h1'&&h.sets===undefined){h.sets=true;h.name=h.name.replace(/ \(3 sets\)/,'')}})}
+let keepSets=false,sel={h:null,d:null};
+const CHECK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+
+function render(){
+  const days=weekDays(),todayK=key(new Date());
+  const fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  $('range').textContent=fmt(days[0])+' to '+fmt(days[6])+' '+days[6].getFullYear();
+  // summary
+  let done=0,rs=[],total=state.habits.length*7;
+  days.forEach(d=>{const e=state.days[key(d)];if(!e)return;done+=state.habits.filter(h=>isDone(e,h)).length;if(e.rec)rs.push(e.rec)});
+  const avg=rs.length?(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1):'–';
+  $('sum').innerHTML='<div><b>'+done+'/'+total+'</b>habits done</div><div><b>'+(total?Math.round(done/total*100):0)+'%</b>completion</div><div><b>'+avg+'</b>avg recovery (1 to 5)</div>';
+  // grid
+  const t=$('grid');t.textContent='';
+  const head=document.createElement('tr');
+  head.innerHTML='<th class="name">Habit</th>';
+  days.forEach(d=>{const th=document.createElement('th');if(key(d)===todayK)th.className='today';th.innerHTML=DN[d.getDay()]+'<small>'+d.getDate()+'</small>';head.appendChild(th)});
+  t.appendChild(head);
+  state.habits.forEach(h=>{
+    const tr=document.createElement('tr');
+    const n=document.createElement('td');n.className='name';
+    n.appendChild(document.createTextNode(h.name));if(h.sets){const s=document.createElement('span');s.className='note';s.textContent=' reps';n.appendChild(s)}
+    const x=document.createElement('button');x.className='del';x.textContent='✕';x.setAttribute('aria-label','Remove '+h.name);
+    x.onclick=()=>{if(x.dataset.s){state.habits=state.habits.filter(z=>z.id!==h.id);save();render()}else{x.dataset.s=1;x.textContent='Remove?';setTimeout(()=>{x.dataset.s='';x.textContent='✕'},2500)}};
+    n.appendChild(x);tr.appendChild(n);
+    days.forEach(d=>{
+      const k=key(d),td=document.createElement('td'),b=document.createElement('button');
+      const on=isDone(state.days[k],h);
+      if(h.sets){b.className='chk reps';b.textContent=repTotal(state.days[k],h)||'';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',h.name+' reps on '+DN[d.getDay()]+' '+d.getDate()+', open set log');
+        b.onclick=()=>{sel={h:h.id,d:k};renderSets();$('setscard').scrollIntoView({behavior:'smooth',block:'nearest'})};td.appendChild(b);tr.appendChild(td);return}
+      b.className='chk';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',h.name+' on '+DN[d.getDay()]+' '+d.getDate());b.innerHTML=CHECK;
+      b.onclick=()=>{const e=day(k);e.done=e.done.includes(h.id)?e.done.filter(i=>i!==h.id):e.done.concat(h.id);save();render()};
+      td.appendChild(b);tr.appendChild(td)});
+    t.appendChild(tr)});
+  // recovery row
+  const rr=document.createElement('tr');
+  rr.innerHTML='<td class="name">Recovery today<br><span class="note">1 poor, 5 great</span></td>';
+  days.forEach(d=>{const k=key(d),td=document.createElement('td'),w=document.createElement('div');w.className='rate-col';
+    [[1,2,3],[4,5]].forEach(g=>{const r=document.createElement('div');r.className='rate';g.forEach(v=>{const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-pressed',state.days[k]?.rec===v);b.setAttribute('aria-label','Recovery '+v+' on '+DN[d.getDay()]+' '+d.getDate());b.onclick=()=>{const e=day(k);e.rec=e.rec===v?0:v;save();render()};r.appendChild(b)});w.appendChild(r)});
+    td.appendChild(w);rr.appendChild(td)});
+  t.appendChild(rr);
+  // note day select
+  const nsel=$('noteday'),cur=nsel.value;nsel.textContent='';
+  days.forEach(d=>{const o=document.createElement('option');o.value=key(d);o.textContent=DN[d.getDay()]+' '+d.getDate();nsel.appendChild(o)});
+  nsel.value=days.some(d=>key(d)===cur)?cur:(days.some(d=>key(d)===todayK)?todayK:key(days[0]));
+  if(document.activeElement!==$('note'))$('note').value=state.days[nsel.value]?.note||'';
+  if(!keepSets)renderSets();
+}
+
+function renderSets(){
+  const hs=state.habits.filter(h=>h.sets),box=$('setsbody');box.textContent='';
+  if(!hs.length){const p=document.createElement('p');p.className='hint';p.textContent='Add a habit with "Track sets and reps" ticked to log sets here.';box.appendChild(p);return}
+  const days=weekDays(),todayK=key(new Date());
+  if(!hs.some(h=>h.id===sel.h))sel.h=hs[0].id;
+  if(!days.some(d=>key(d)===sel.d))sel.d=days.some(d=>key(d)===todayK)?todayK:key(days[0]);
+  const row=document.createElement('div');row.className='nav';
+  const hsel=document.createElement('select');hsel.className='btn';hsel.setAttribute('aria-label','Habit');
+  hs.forEach(h=>{const o=document.createElement('option');o.value=h.id;o.textContent=h.name;hsel.appendChild(o)});hsel.value=sel.h;
+  hsel.onchange=()=>{sel.h=hsel.value;renderSets()};
+  const dsel=document.createElement('select');dsel.className='btn';dsel.setAttribute('aria-label','Day');
+  days.forEach(d=>{const o=document.createElement('option');o.value=key(d);o.textContent=DN[d.getDay()]+' '+d.getDate();dsel.appendChild(o)});dsel.value=sel.d;
+  dsel.onchange=()=>{sel.d=dsel.value;renderSets()};
+  row.append(hsel,dsel);box.appendChild(row);
+  const habit=hs.find(h=>h.id===sel.h);
+  const reps=repsOf(state.days[sel.d],habit);
+  const tot=document.createElement('p');tot.className='hint';
+  const upd=()=>{const r=repsOf(state.days[sel.d],habit);tot.textContent=r.length?r.length+' sets, '+r.reduce((a,b)=>a+b,0)+' reps total':'No sets logged yet.'};
+  const list=document.createElement('div');list.className='sets';
+  reps.forEach((n,i)=>{
+    const r=document.createElement('div');r.className='setrow';
+    const l=document.createElement('span');l.textContent='Set '+(i+1);
+    const inp=document.createElement('input');inp.type='number';inp.min=0;inp.max=999;inp.value=n;inp.setAttribute('aria-label','Reps for set '+(i+1));
+    inp.oninput=()=>{day(sel.d).reps[sel.h][i]=Math.max(0,Math.min(999,parseInt(inp.value)||0));save();keepSets=true;render();keepSets=false;upd()};
+    const t=document.createElement('span');t.textContent='reps';
+    const x=document.createElement('button');x.className='del';x.textContent='✕';x.setAttribute('aria-label','Delete set '+(i+1));
+    x.onclick=()=>{day(sel.d).reps[sel.h].splice(i,1);save();render()};
+    r.append(l,inp,t,x);list.appendChild(r)});
+  box.appendChild(list);
+  const add=document.createElement('button');add.className='btn pri';add.textContent='Add set';
+  add.onclick=()=>{const e=day(sel.d);const a=e.reps[sel.h]=e.reps[sel.h]||[];a.push(a.length?a[a.length-1]:10);save();render()};
+  box.append(add,tot);upd();
+}
+
+// persistence
+function save(){
+  try{localStorage.setItem('rt-state',JSON.stringify(state))}catch(e){$('saveinfo').textContent='Could not save. Storage is full or blocked.'}
+}
+function adopt(s){try{const o=JSON.parse(s);if(o&&Array.isArray(o.habits)&&o.days){state=o;fix()}}catch(e){}}
+try{const l=localStorage.getItem('rt-state');if(l)adopt(l)}catch(e){}
+
+// events
+$('prev').onclick=()=>{weekStart.setDate(weekStart.getDate()-7);render()};
+$('next').onclick=()=>{weekStart.setDate(weekStart.getDate()+7);render()};
+$('thisweek').onclick=()=>{weekStart=startOfWeek(new Date());render()};
+$('addform').onsubmit=e=>{e.preventDefault();const v=$('newhabit').value.trim();if(!v)return;state.habits.push({id:'h'+Date.now().toString(36),name:v,sets:$('newsets').checked});$('newhabit').value='';$('newsets').checked=false;save();render()};
+$('noteday').onchange=()=>{$('note').value=state.days[$('noteday').value]?.note||''};
+$('note').oninput=()=>{day($('noteday').value).note=$('note').value;save()};
+
+render();
+
+$('saveinfo').textContent='Saved on this device only.';
+$('export').onclick=()=>{const b=new Blob([JSON.stringify(state)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='recovery-backup-'+key(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('import').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const before=JSON.stringify(state);adopt(r.result);if(JSON.stringify(state)===before&&r.result!==before){$('saveinfo').textContent='That file is not a valid backup.'}else{save();render();$('saveinfo').textContent='Backup imported.'}};r.readAsText(f)};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
