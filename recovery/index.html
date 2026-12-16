@@ -33,12 +33,16 @@ button{cursor:pointer}
 .sum{display:flex;flex-wrap:wrap;gap:20px;color:var(--mute);font-size:.9rem}
 .sum b{color:var(--ink);font-size:1.3rem;font-variant-numeric:tabular-nums;display:block}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:600px}
+table{border-collapse:collapse;width:100%}
 th,td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line)}
 th{font-weight:500;color:var(--mute);font-size:.8rem}
-th.today{color:var(--ink);font-weight:700;background:var(--sun);border-radius:8px 8px 0 0}
+
 th small{display:block;font-variant-numeric:tabular-nums}
-td.name,th.name{text-align:left;min-width:150px;padding-left:0}
+th.name{text-align:left;padding-left:6px;white-space:nowrap;color:var(--ink);font-size:.95rem}
+th.hab{font-size:.78rem;line-height:1.25;vertical-align:bottom;min-width:64px}
+th.hab .del{display:block;margin:2px auto 0}
+tr.today{background:var(--sun)}
+tr.today th.name{font-weight:700}
 td.name{font-weight:500}
 .del{border:0;background:none;color:var(--mute);padding:2px 6px;margin-left:4px;border-radius:6px}
 .del:hover{color:var(--warn)}
@@ -144,35 +148,33 @@ function render(){
   days.forEach(d=>{const e=state.days[key(d)];if(!e)return;done+=state.habits.filter(h=>isDone(e,h)).length;if(e.rec)rs.push(e.rec)});
   const avg=rs.length?(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1):'–';
   $('sum').innerHTML='<div><b>'+done+'/'+total+'</b>habits done</div><div><b>'+(total?Math.round(done/total*100):0)+'%</b>completion</div><div><b>'+avg+'</b>avg recovery (1 to 5)</div>';
-  // grid
+  // grid: days are rows, habits are columns
   const t=$('grid');t.textContent='';
   const head=document.createElement('tr');
-  head.innerHTML='<th class="name">Habit</th>';
-  days.forEach(d=>{const th=document.createElement('th');if(key(d)===todayK)th.className='today';th.innerHTML=DN[d.getDay()]+'<small>'+d.getDate()+'</small>';head.appendChild(th)});
-  t.appendChild(head);
+  const h0=document.createElement('th');h0.className='name';h0.textContent='Day';head.appendChild(h0);
   state.habits.forEach(h=>{
-    const tr=document.createElement('tr');
-    const n=document.createElement('td');n.className='name';
-    n.appendChild(document.createTextNode(h.name));if(h.sets){const s=document.createElement('span');s.className='note';s.textContent=' reps';n.appendChild(s)}
+    const th=document.createElement('th');th.className='hab';
+    const nm=document.createElement('span');nm.textContent=h.name+(h.sets?' (reps)':'');th.appendChild(nm);
     const x=document.createElement('button');x.className='del';x.textContent='✕';x.setAttribute('aria-label','Remove '+h.name);
     x.onclick=()=>{if(x.dataset.s){state.habits=state.habits.filter(z=>z.id!==h.id);save();render()}else{x.dataset.s=1;x.textContent='Remove?';setTimeout(()=>{x.dataset.s='';x.textContent='✕'},2500)}};
-    n.appendChild(x);tr.appendChild(n);
-    days.forEach(d=>{
-      const k=key(d),td=document.createElement('td'),b=document.createElement('button');
+    th.appendChild(x);head.appendChild(th)});
+  const hr=document.createElement('th');hr.className='hab';hr.innerHTML='Recovery<br><span class="note">1 poor, 5 great</span>';head.appendChild(hr);
+  t.appendChild(head);
+  days.forEach(d=>{
+    const k=key(d),tr=document.createElement('tr');if(k===todayK)tr.className='today';
+    const n=document.createElement('th');n.className='name';n.innerHTML=DN[d.getDay()]+' <small>'+d.getDate()+'</small>';tr.appendChild(n);
+    state.habits.forEach(h=>{
+      const td=document.createElement('td'),b=document.createElement('button');
       const on=isDone(state.days[k],h);
       if(h.sets){b.className='chk reps';b.textContent=repTotal(state.days[k],h)||'';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',h.name+' reps on '+DN[d.getDay()]+' '+d.getDate()+', open set log');
-        b.onclick=()=>{sel={h:h.id,d:k};renderSets();$('setscard').scrollIntoView({behavior:'smooth',block:'nearest'})};td.appendChild(b);tr.appendChild(td);return}
-      b.className='chk';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',h.name+' on '+DN[d.getDay()]+' '+d.getDate());b.innerHTML=CHECK;
-      b.onclick=()=>{const e=day(k);e.done=e.done.includes(h.id)?e.done.filter(i=>i!==h.id):e.done.concat(h.id);save();render()};
+        b.onclick=()=>{sel={h:h.id,d:k};renderSets();const c=$('setscard');if(c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'nearest'})};}
+      else{b.className='chk';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',h.name+' on '+DN[d.getDay()]+' '+d.getDate());b.innerHTML=CHECK;
+        b.onclick=()=>{const e=day(k);e.done=e.done.includes(h.id)?e.done.filter(i=>i!==h.id):e.done.concat(h.id);save();render()};}
       td.appendChild(b);tr.appendChild(td)});
+    const td=document.createElement('td'),r=document.createElement('div');r.className='rate';
+    [1,2,3,4,5].forEach(v=>{const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-pressed',state.days[k]?.rec===v);b.setAttribute('aria-label','Recovery '+v+' on '+DN[d.getDay()]+' '+d.getDate());b.onclick=()=>{const e=day(k);e.rec=e.rec===v?0:v;save();render()};r.appendChild(b)});
+    td.appendChild(r);tr.appendChild(td);
     t.appendChild(tr)});
-  // recovery row
-  const rr=document.createElement('tr');
-  rr.innerHTML='<td class="name">Recovery today<br><span class="note">1 poor, 5 great</span></td>';
-  days.forEach(d=>{const k=key(d),td=document.createElement('td'),w=document.createElement('div');w.className='rate-col';
-    [[1,2,3],[4,5]].forEach(g=>{const r=document.createElement('div');r.className='rate';g.forEach(v=>{const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-pressed',state.days[k]?.rec===v);b.setAttribute('aria-label','Recovery '+v+' on '+DN[d.getDay()]+' '+d.getDate());b.onclick=()=>{const e=day(k);e.rec=e.rec===v?0:v;save();render()};r.appendChild(b)});w.appendChild(r)});
-    td.appendChild(w);rr.appendChild(td)});
-  t.appendChild(rr);
   // note day select
   const nsel=$('noteday'),cur=nsel.value;nsel.textContent='';
   days.forEach(d=>{const o=document.createElement('option');o.value=key(d);o.textContent=DN[d.getDay()]+' '+d.getDate();nsel.appendChild(o)});
