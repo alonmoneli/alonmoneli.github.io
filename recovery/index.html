@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recovery tracker</title>
-<meta name="theme-color" content="#0b8f7e">
+<meta name="theme-color" content="#0f9d8f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
 /* layout: one centered column, week grid on top, coach panel below */
-:root{--bg:#f3f9ff;--card:#ffffff;--ink:#17283a;--mute:#5d7287;--line:#d3e3f2;--accent:#0b8f7e;--accent-ink:#fff;--sun:#ffd23f;--warn:#d9480f;
+:root{--bg:#f3f9ff;--card:#ffffff;--ink:#17283a;--mute:#5d7287;--line:#d3e3f2;--accent:#0b8f7e;--accent-ink:#fff;--tint:#e5f6f2;--accent2:#1672c8;--warn:#d9480f;
 --display:Georgia,'Times New Roman',serif;--body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:light}
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -37,12 +37,12 @@ table{border-collapse:collapse;width:100%}
 th,td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line)}
 th{font-weight:500;color:var(--mute);font-size:.8rem}
 
-th small{display:block;font-variant-numeric:tabular-nums}
+th small{font-variant-numeric:tabular-nums}
 th.name{text-align:left;padding-left:6px;white-space:nowrap;color:var(--ink);font-size:.95rem}
 th.hab{font-size:.78rem;line-height:1.25;vertical-align:bottom;min-width:64px}
 th.hab .del{display:block;margin:2px auto 0}
-tr.today{background:var(--sun)}
-tr.today th.name{font-weight:700}
+tr.today{background:var(--tint)}
+tr.today th.name{font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
 td.name{font-weight:500}
 .del{border:0;background:none;color:var(--mute);padding:2px 6px;margin-left:4px;border-radius:6px}
 .del:hover{color:var(--warn)}
@@ -72,14 +72,71 @@ textarea{width:100%;resize:vertical;min-height:70px}
 .answer:empty{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .note{font-size:.8rem;color:var(--mute)}
+
+/* design layer */
+body{background:radial-gradient(900px 340px at 85% -80px,#d3f1ea 0,transparent 70%),radial-gradient(700px 300px at 0 -60px,#d6e8fb 0,transparent 70%),var(--bg)}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:46px;height:46px;border-radius:14px;flex:none;box-shadow:0 4px 14px rgba(22,110,200,.3)}
+h1{font-size:1.65rem;line-height:1.1}
+.card{transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 6px 22px rgba(30,100,160,.12)}
+h2{display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:5px;height:18px;border-radius:3px;background:linear-gradient(var(--accent),var(--accent2))}
+.btn{transition:transform .12s,border-color .15s,box-shadow .15s,background .15s}
+.btn:hover{box-shadow:0 2px 8px rgba(30,100,160,.15)}
+.btn:active,.chk:active,.rate button:active{transform:scale(.93)}
+.btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent}
+.btn.pri:hover{filter:brightness(1.07)}
+.sum{align-items:center;gap:22px}
+.ring{width:84px;height:84px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .rb{fill:none;stroke:var(--line);stroke-width:7}
+.ring .rf{fill:none;stroke:url(#rg);stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .6s ease}
+.ring{position:relative}.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:1.15rem;color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px}
+.sum b{font-size:1.45rem}
+th.name{position:sticky;left:0;background:var(--card);z-index:1}
+tr.today th.name{background:var(--tint)}
+tbody tr,table tr{transition:background .15s}
+table tr:hover:not(:first-child){background:#f0f8ff}
+tr.today:hover{background:var(--tint)!important}
+.pill{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--accent);color:#fff;font-size:.65rem;font-weight:700;letter-spacing:.03em;vertical-align:middle}
+.chk{width:34px;height:34px;border-radius:10px;background:var(--card);transition:background .15s,border-color .15s,transform .12s,box-shadow .15s}
+.chk:hover{border-color:var(--accent);box-shadow:0 0 0 3px rgba(11,143,126,.12)}
+.chk[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent),#22b59b);animation:pop .25s ease}
+.chk svg{width:18px;height:18px;transition:opacity .15s}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.rate button{width:26px;height:30px;border-radius:8px;background:var(--card);transition:background .15s,transform .12s}
+.rate button:hover{border-color:var(--accent)}
+.rate button[aria-pressed="true"]{animation:pop .25s ease;border-color:transparent;color:#fff}
+.rate button[data-v="1"][aria-pressed="true"]{background:#e5484d}
+.rate button[data-v="2"][aria-pressed="true"]{background:#f08a24}
+.rate button[data-v="3"][aria-pressed="true"]{background:#d9a406}
+.rate button[data-v="4"][aria-pressed="true"]{background:#38a169}
+.rate button[data-v="5"][aria-pressed="true"]{background:#0b8f7e}
+.workout{background:linear-gradient(180deg,#f7fbff,#f1f8fe);border-radius:12px}
+.setrow input:focus,.add input:focus,textarea:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+@media (max-width:520px){main{padding:16px 12px 48px;gap:14px}h1{font-size:1.4rem}.sum{gap:14px}}
+
+.sum{flex-wrap:nowrap}
+.stats{gap:6px 20px}
+.sum b{font-size:1.3rem}
+.pill{display:table;margin:2px 0 0}
+th.name{padding-right:4px}
+th.name small{display:inline}
+th.hab{min-width:52px}
+.chk{width:32px;height:32px}
+.rate{gap:2px}
+.rate button{width:23px;height:28px;border-radius:7px;font-size:.72rem}
 </style>
 </head>
 <body>
 <main>
   <div class="top">
     <div>
-      <h1>Recovery tracker</h1>
-      <p class="hint" id="range"></p>
+      <div class="brand"><img class="logo" src="icon-192.png" alt="">
+      <div><h1>Recovery tracker</h1>
+      <p class="hint" id="range"></p></div></div>
     </div>
     <div class="nav">
       <button class="btn" id="prev" aria-label="Previous week">&larr;</button>
@@ -151,7 +208,8 @@ function render(){
   let done=0,rs=[],total=state.habits.length*7;
   days.forEach(d=>{const e=state.days[key(d)];if(!e)return;done+=state.habits.filter(h=>isDone(e,h)).length;if(e.rec)rs.push(e.rec)});
   const avg=rs.length?(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1):'–';
-  $('sum').innerHTML='<div><b>'+done+'/'+total+'</b>habits done</div><div><b>'+(total?Math.round(done/total*100):0)+'%</b>completion</div><div><b>'+avg+'</b>avg recovery (1 to 5)</div>';
+  const pct=total?Math.round(done/total*100):0;
+  $('sum').innerHTML='<div class="ring"><svg viewBox="0 0 70 70"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b8f7e"/><stop offset="1" stop-color="#1672c8"/></linearGradient></defs><circle class="rb" cx="35" cy="35" r="29"/><circle class="rf" cx="35" cy="35" r="29" stroke-dasharray="'+(pct*1.822).toFixed(1)+' 182.2"/></svg><b>'+pct+'%</b></div><div class="stats"><div><b>'+done+'/'+total+'</b>habits done</div><div><b>'+avg+'</b>avg recovery (1 to 5)</div></div>';
   // grid: days are rows, habits are columns
   const t=$('grid');t.textContent='';
   const head=document.createElement('tr');
@@ -166,7 +224,7 @@ function render(){
   t.appendChild(head);
   days.forEach(d=>{
     const k=key(d),tr=document.createElement('tr');if(k===todayK)tr.className='today';
-    const n=document.createElement('th');n.className='name';n.innerHTML=DN[d.getDay()]+' <small>'+d.getDate()+'</small>';tr.appendChild(n);
+    const n=document.createElement('th');n.className='name';n.innerHTML=DN[d.getDay()]+' <small>'+d.getDate()+'</small>'+(k===todayK?'<span class="pill">Today</span>':'');tr.appendChild(n);
     state.habits.forEach(h=>{
       const td=document.createElement('td'),b=document.createElement('button');
       const on=isDone(state.days[k],h);
@@ -176,7 +234,7 @@ function render(){
         b.onclick=()=>{const e=day(k);e.done=e.done.includes(h.id)?e.done.filter(i=>i!==h.id):e.done.concat(h.id);save();render()};}
       td.appendChild(b);tr.appendChild(td)});
     const td=document.createElement('td'),r=document.createElement('div');r.className='rate';
-    [1,2,3,4,5].forEach(v=>{const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-pressed',state.days[k]?.rec===v);b.setAttribute('aria-label','Recovery '+v+' on '+DN[d.getDay()]+' '+d.getDate());b.onclick=()=>{const e=day(k);e.rec=e.rec===v?0:v;save();render()};r.appendChild(b)});
+    [1,2,3,4,5].forEach(v=>{const b=document.createElement('button');b.textContent=v;b.dataset.v=v;b.setAttribute('aria-pressed',state.days[k]?.rec===v);b.setAttribute('aria-label','Recovery '+v+' on '+DN[d.getDay()]+' '+d.getDate());b.onclick=()=>{const e=day(k);e.rec=e.rec===v?0:v;save();render()};r.appendChild(b)});
     td.appendChild(r);tr.appendChild(td);
     t.appendChild(tr)});
   // note day select
