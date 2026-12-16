@@ -128,6 +128,51 @@ th.hab{min-width:52px}
 .chk{width:32px;height:32px}
 .rate{gap:2px}
 .rate button{width:23px;height:28px;border-radius:7px;font-size:.72rem}
+
+/* v6 additions */
+.nudge{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-color:#f0c36a;background:#fff9ea}
+.nudge[hidden],#timercard[hidden]{display:none}
+details.card>summary{cursor:pointer;font-family:var(--display);font-size:1.15rem;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::before{content:"";width:5px;height:18px;border-radius:3px;background:linear-gradient(var(--accent),var(--accent2))}
+details.card>summary::after{content:"+";margin-left:auto;color:var(--mute)}
+details.card[open]>summary::after{content:"\2212"}
+.erow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.erow input[type=text]{flex:1 1 140px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.erow .btn{padding:5px 9px}
+.erow.hid input[type=text]{opacity:.55}
+.streak{display:block;color:var(--accent);font-weight:700;font-size:.68rem;margin-top:1px}
+.tm{text-align:center;margin:10px 0 12px;padding:14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);transition:background .2s,border-color .2s}
+.tmdisp{font-size:3rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.tmlab{color:var(--mute);margin-top:4px}
+.tm.hold{background:#e1f6f1;border-color:var(--accent)}
+.tm.hold .tmdisp{color:var(--accent)}
+.tm.release{background:#eef5ff}
+.tm.rest{background:#e8f1ff;border-color:var(--accent2)}
+.tm.rest .tmdisp{color:var(--accent2)}
+.wrapnav{flex-wrap:wrap}
+.steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin:12px 0 4px}
+.step{display:flex;align-items:center;gap:8px}
+.step span{color:var(--mute);width:36px}
+.step b{min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+.step .btn{padding:3px 11px}
+.mnav{display:flex;justify-content:space-between;align-items:center;margin:8px 0 10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dn{text-align:center;color:var(--mute);font-size:.72rem}
+.cal button.cell{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:9px;padding:0;font-size:.8rem;font-variant-numeric:tabular-nums;background:var(--bg);overflow:hidden;transition:transform .12s}
+.cal button.cell:hover{border-color:var(--accent)}
+.cal button.cell:active{transform:scale(.93)}
+.cal button.cell.istoday{outline:2px solid var(--accent);outline-offset:1px}
+.cal .rbar{position:absolute;left:0;right:0;bottom:0;height:5px}
+.cal .blank{visibility:hidden}
+#trend{margin-top:14px}
+#trend svg{width:100%;height:auto;display:block}
+#trend .gl{stroke:var(--line);stroke-width:1}
+#trend .tl{fill:var(--mute);font-size:9px}
+#trend .ln{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#trend .ar{fill:rgba(11,143,126,.12)}
+#trend .pt{fill:var(--card);stroke:var(--accent);stroke-width:2}
+#trend .pe{fill:var(--accent);stroke:var(--card);stroke-width:2}
 </style>
 </head>
 <body>
@@ -145,6 +190,11 @@ th.hab{min-width:52px}
     </div>
   </div>
 
+  <section class="card nudge" id="nudge" hidden>
+    <span id="nudgetxt"></span>
+    <span class="nav"><button class="btn pri" id="nudgego">Export now</button><button class="btn" id="nudgelater">Later</button></span>
+  </section>
+
   <section class="card sum" id="sum" aria-label="Week summary"></section>
 
   <section class="card">
@@ -154,6 +204,32 @@ th.hab{min-width:52px}
       <label class="chkrow"><input type="checkbox" id="newsets"> Track sets and reps</label>
       <button class="btn pri" type="submit">Add habit</button>
     </form>
+  </section>
+
+  <details class="card" id="editcard">
+    <summary>Edit habits</summary>
+    <p class="hint" style="margin:8px 0">Rename, reorder or hide habits. Hiding keeps all the logged data.</p>
+    <div id="editlist"></div>
+  </details>
+
+  <section class="card" id="timercard">
+    <h2>Timer</h2>
+    <div class="tm" id="tm">
+      <div class="tmdisp" id="tmdisp">0:05</div>
+      <div class="tmlab" id="tmlab">Ready</div>
+    </div>
+    <div class="nav wrapnav">
+      <button class="btn pri" id="tmhold">Start hold</button>
+      <button class="btn" id="tmstop">Stop</button>
+      <button class="btn" id="tmnewset">New set</button>
+      <label class="chkrow"><input type="checkbox" id="tmauto"> Auto-repeat</label>
+    </div>
+    <div class="steps">
+      <div class="step"><span>Hold</span><button class="btn" id="hminus" aria-label="Shorter hold">&minus;</button><b id="hval">5s</b><button class="btn" id="hplus" aria-label="Longer hold">+</button></div>
+      <div class="step"><span>Rest</span><button class="btn" id="rminus" aria-label="Shorter rest">&minus;</button><b id="rval">45s</b><button class="btn" id="rplus" aria-label="Longer rest">+</button></div>
+    </div>
+    <p class="hint" id="tmcount"></p>
+    <p class="hint">Each finished hold adds 1 rep to the latest set. Tap New set to start the next set, which also starts the rest timer.</p>
   </section>
 
   <section class="card" id="setscard">
@@ -168,6 +244,14 @@ th.hab{min-width:52px}
     <div class="nav" style="margin-bottom:8px"><label for="noteday" class="hint">Day</label>
       <select id="noteday" class="btn"></select></div>
     <textarea id="note" placeholder="How does your neck feel today?"></textarea>
+  </section>
+
+  <section class="card" id="histcard">
+    <h2>History</h2>
+    <div class="mnav"><button class="btn" id="mprev" aria-label="Previous month">&larr;</button><strong id="mlabel"></strong><button class="btn" id="mnext" aria-label="Next month">&rarr;</button></div>
+    <div class="cal" id="cal"></div>
+    <div id="trend"></div>
+    <p class="hint">Cell shade shows the share of habits done. The bar under a day is its recovery rating. Tap a day to open its week.</p>
   </section>
 
   <section class="card">
@@ -190,13 +274,16 @@ const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function startOfWeek(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-x.getDay());return x}
 function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function weekDays(){return [...Array(7)].map((_,i)=>{const d=new Date(weekStart);d.setDate(d.getDate()+i);return d})}
+function vis(){return state.habits.filter(h=>!h.hidden)}
+function cfg(){if(!state.settings)state.settings={hold:5,rest:45};return state.settings}
+function streak(h){let d=new Date();d=new Date(d.getFullYear(),d.getMonth(),d.getDate());let n=0;if(!isDone(state.days[key(d)],h))d.setDate(d.getDate()-1);while(n<2000&&isDone(state.days[key(d)],h)){n++;d.setDate(d.getDate()-1)}return n}
 function day(k){const e=state.days[k]||(state.days[k]={done:[],rec:0,note:''});if(!e.reps)e.reps={};return e}
 function sessOf(e,h){const r=(e&&e.reps&&e.reps[h.id])||[];return r.length&&typeof r[0]==='number'?[r]:r}
 function repsOf(e,h){return sessOf(e,h).flat()}
 function getSess(e,hid){const r=e.reps[hid]||(e.reps[hid]=[]);if(r.length&&typeof r[0]==='number')e.reps[hid]=[r.slice()];return e.reps[hid]}
 function repTotal(e,h){return repsOf(e,h).reduce((a,b)=>a+b,0)}
 function isDone(e,h){return !!e&&(h.sets?repTotal(e,h)>0:e.done.includes(h.id))}
-function fix(){state.habits.forEach(h=>{if(h.id==='h1'&&h.sets===undefined){h.sets=true;h.name=h.name.replace(/ \(3 sets\)/,'')}})}
+function fix(){if(!state.created)state.created=key(new Date());state.habits.forEach(h=>{if(h.id==='h1'&&h.sets===undefined){h.sets=true;h.name=h.name.replace(/ \(3 sets\)/,'')}})}
 let keepSets=false,sel={h:null,d:null};
 const CHECK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
 
@@ -205,8 +292,8 @@ function render(){
   const fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
   $('range').textContent=fmt(days[0])+' to '+fmt(days[6])+' '+days[6].getFullYear();
   // summary
-  let done=0,rs=[],total=state.habits.length*7;
-  days.forEach(d=>{const e=state.days[key(d)];if(!e)return;done+=state.habits.filter(h=>isDone(e,h)).length;if(e.rec)rs.push(e.rec)});
+  let done=0,rs=[],total=vis().length*7;
+  days.forEach(d=>{const e=state.days[key(d)];if(!e)return;done+=vis().filter(h=>isDone(e,h)).length;if(e.rec)rs.push(e.rec)});
   const avg=rs.length?(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1):'–';
   const pct=total?Math.round(done/total*100):0;
   $('sum').innerHTML='<div class="ring"><svg viewBox="0 0 70 70"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b8f7e"/><stop offset="1" stop-color="#1672c8"/></linearGradient></defs><circle class="rb" cx="35" cy="35" r="29"/><circle class="rf" cx="35" cy="35" r="29" stroke-dasharray="'+(pct*1.822).toFixed(1)+' 182.2"/></svg><b>'+pct+'%</b></div><div class="stats"><div><b>'+done+'/'+total+'</b>habits done</div><div><b>'+avg+'</b>avg recovery (1 to 5)</div></div>';
@@ -214,18 +301,17 @@ function render(){
   const t=$('grid');t.textContent='';
   const head=document.createElement('tr');
   const h0=document.createElement('th');h0.className='name';h0.textContent='Day';head.appendChild(h0);
-  state.habits.forEach(h=>{
+  vis().forEach(h=>{
     const th=document.createElement('th');th.className='hab';
     const nm=document.createElement('span');nm.textContent=h.name+(h.sets?' (reps)':'');th.appendChild(nm);
-    const x=document.createElement('button');x.className='del';x.textContent='✕';x.setAttribute('aria-label','Remove '+h.name);
-    x.onclick=()=>{if(x.dataset.s){state.habits=state.habits.filter(z=>z.id!==h.id);save();render()}else{x.dataset.s=1;x.textContent='Remove?';setTimeout(()=>{x.dataset.s='';x.textContent='✕'},2500)}};
-    th.appendChild(x);head.appendChild(th)});
+    const sk=streak(h);if(sk>0){const g=document.createElement('small');g.className='streak';g.textContent=sk+'-day streak';th.appendChild(g)}
+    head.appendChild(th)});
   const hr=document.createElement('th');hr.className='hab';hr.innerHTML='Recovery<br><span class="note">1 poor, 5 great</span>';head.appendChild(hr);
   t.appendChild(head);
   days.forEach(d=>{
     const k=key(d),tr=document.createElement('tr');if(k===todayK)tr.className='today';
     const n=document.createElement('th');n.className='name';n.innerHTML=DN[d.getDay()]+' <small>'+d.getDate()+'</small>'+(k===todayK?'<span class="pill">Today</span>':'');tr.appendChild(n);
-    state.habits.forEach(h=>{
+    vis().forEach(h=>{
       const td=document.createElement('td'),b=document.createElement('button');
       const on=isDone(state.days[k],h);
       if(h.sets){b.className='chk reps';b.textContent=repTotal(state.days[k],h)||'';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',h.name+' reps on '+DN[d.getDay()]+' '+d.getDate()+', open set log');
@@ -243,10 +329,12 @@ function render(){
   nsel.value=days.some(d=>key(d)===cur)?cur:(days.some(d=>key(d)===todayK)?todayK:key(days[0]));
   if(document.activeElement!==$('note'))$('note').value=state.days[nsel.value]?.note||'';
   if(!keepSets)renderSets();
+  renderHist();nudge();
 }
 
 function renderSets(){
-  const hs=state.habits.filter(h=>h.sets),box=$('setsbody');box.textContent='';
+  const hs=vis().filter(h=>h.sets),box=$('setsbody');box.textContent='';
+  $('timercard').hidden=!hs.length;
   if(!hs.length){const p=document.createElement('p');p.className='hint';p.textContent='Add a habit with "Track sets and reps" ticked to log sets here.';box.appendChild(p);return}
   const days=weekDays(),todayK=key(new Date());
   if(!hs.some(h=>h.id===sel.h))sel.h=hs[0].id;
@@ -282,11 +370,11 @@ function renderSets(){
       r.append(l,inp,t,x);list.appendChild(r)});
     wrap.appendChild(list);
     const add=document.createElement('button');add.className='btn';add.textContent='Add set';
-    add.onclick=()=>{const a=getSess(day(sel.d),sel.h)[wi];a.push(a.length?a[a.length-1]:10);save();render()};
+    add.onclick=()=>{const a=getSess(day(sel.d),sel.h)[wi];a.push(a.length?a[a.length-1]:10);save();render();tmStart('rest',cfg().rest)};
     wrap.appendChild(add);box.appendChild(wrap)});
   const aw=document.createElement('button');aw.className='btn pri';aw.textContent=sess.length?'Add another workout':'Add workout';
   aw.onclick=()=>{const ss=getSess(day(sel.d),sel.h);const last=ss.length?ss[ss.length-1]:[];ss.push(last.length?last.slice():[10,10,10]);save();render()};
-  box.append(aw,tot);upd();
+  box.append(aw,tot);upd();tmUI();
 }
 
 // persistence
@@ -304,11 +392,115 @@ $('addform').onsubmit=e=>{e.preventDefault();const v=$('newhabit').value.trim();
 $('noteday').onchange=()=>{$('note').value=state.days[$('noteday').value]?.note||''};
 $('note').oninput=()=>{day($('noteday').value).note=$('note').value;save()};
 
-render();
+// ----- timer -----
+let tm={mode:null,left:0,end:0,iv:null};
+function beep(){try{const A=window.AudioContext||window.webkitAudioContext;const a=new A(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(a.currentTime+.25)}catch(e){}}
+function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+function mmss(x){x=Math.ceil(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
+function tmStart(mode,secs){clearInterval(tm.iv);tm.mode=mode;tm.left=secs;tm.end=Date.now()+secs*1000;tm.iv=setInterval(tmTick,200);tmUI()}
+function tmStop(){clearInterval(tm.iv);tm.iv=null;tm.mode=null;tmUI()}
+function bump(){if(!sel.h||!vis().some(h=>h.id===sel.h&&h.sets))return;const ss=getSess(day(sel.d),sel.h);if(!ss.length)ss.push([0]);const last=ss[ss.length-1];if(!last.length)last.push(0);last[last.length-1]++;save();render()}
+function tmTick(){
+  tm.left=Math.max(0,(tm.end-Date.now())/1000);
+  if(tm.left>0){tmUI();return}
+  const m=tm.mode;clearInterval(tm.iv);tm.iv=null;tm.mode=null;
+  if(m==='hold'){bump();buzz(200);beep();if($('tmauto').checked)tmStart('release',2);else tmUI()}
+  else if(m==='release'){tmStart('hold',cfg().hold)}
+  else{buzz([150,80,150,80,300]);beep();tmUI()}
+}
+function tmUI(){
+  if(!$('tmdisp'))return;
+  const c=cfg(),box=$('tm');box.className='tm'+(tm.mode?' '+tm.mode:'');
+  $('tmdisp').textContent=tm.mode?mmss(tm.left):mmss(c.hold);
+  $('tmlab').textContent=tm.mode==='hold'?'Hold':tm.mode==='release'?'Release':tm.mode==='rest'?'Rest':'Ready to hold';
+  $('tmhold').textContent=tm.mode==='hold'?'Restart hold':'Start hold';
+  $('hval').textContent=c.hold+'s';$('rval').textContent=c.rest+'s';
+  const h=state.habits.find(z=>z.id===sel.h);
+  if(h){const ss=sessOf(state.days[sel.d],h),last=ss.length?ss[ss.length-1]:[];$('tmcount').textContent='Counting for '+h.name+' on '+(sel.d||'')+'. Current set: '+(last.length?last[last.length-1]:0)+' reps, set '+(last.length||0)+' of workout '+ss.length+'.'}
+  else $('tmcount').textContent=''
+}
+$('tmhold').onclick=()=>tmStart('hold',cfg().hold);
+$('tmstop').onclick=tmStop;
+$('tmnewset').onclick=()=>{if(!sel.h)return;const ss=getSess(day(sel.d),sel.h);if(!ss.length)ss.push([]);ss[ss.length-1].push(0);save();render();tmStart('rest',cfg().rest)};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+$('hminus').onclick=()=>{cfg().hold=clamp(cfg().hold-1,1,120);save();tmUI()};
+$('hplus').onclick=()=>{cfg().hold=clamp(cfg().hold+1,1,120);save();tmUI()};
+$('rminus').onclick=()=>{cfg().rest=clamp(cfg().rest-5,5,600);save();tmUI()};
+$('rplus').onclick=()=>{cfg().rest=clamp(cfg().rest+5,5,600);save();tmUI()};
+
+// ----- edit habits -----
+function renderEdit(){
+  const box=$('editlist');box.textContent='';
+  state.habits.forEach((h,i)=>{
+    const r=document.createElement('div');r.className='erow'+(h.hidden?' hid':'');
+    const inp=document.createElement('input');inp.type='text';inp.value=h.name;inp.maxLength=60;inp.setAttribute('aria-label','Habit name');
+    inp.oninput=()=>{h.name=inp.value.trim()||h.name;save();keepSets=false;render()};
+    const mk=(txt,label,fn,dis)=>{const b=document.createElement('button');b.className='btn';b.textContent=txt;b.setAttribute('aria-label',label);if(dis)b.disabled=true;b.onclick=fn;return b};
+    const mv=(d)=>()=>{const j=i+d;[state.habits[i],state.habits[j]]=[state.habits[j],state.habits[i]];save();render();renderEdit()};
+    const up=mk('↑','Move up '+h.name,mv(-1),i===0),dn=mk('↓','Move down '+h.name,mv(1),i===state.habits.length-1);
+    const hide=mk(h.hidden?'Show':'Hide',(h.hidden?'Show ':'Hide ')+h.name,()=>{h.hidden=!h.hidden;if(!h.hidden)delete h.hidden;save();render();renderEdit()});
+    const del=mk('Delete','Delete '+h.name,()=>{if(del.dataset.s){state.habits.splice(i,1);save();render();renderEdit()}else{del.dataset.s=1;del.textContent='Sure?';setTimeout(()=>{del.dataset.s='';del.textContent='Delete'},2500)}});
+    r.append(inp,up,dn,hide,del);box.appendChild(r)});
+}
+const _af=$('addform').onsubmit;$('addform').onsubmit=e=>{_af(e);renderEdit()};
+
+// ----- history -----
+let hm=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+const RC={1:'#e5484d',2:'#f08a24',3:'#d9a406',4:'#38a169',5:'#0b8f7e'};
+function renderHist(){
+  if(!$('cal'))return;
+  const y=hm.getFullYear(),mo=hm.getMonth(),n=new Date(y,mo+1,0).getDate(),vs=vis(),todayK=key(new Date());
+  $('mlabel').textContent=hm.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  const cal=$('cal');cal.textContent='';
+  DN.forEach(x=>{const d=document.createElement('div');d.className='dn';d.textContent=x.slice(0,2);cal.appendChild(d)});
+  for(let i=0;i<new Date(y,mo,1).getDay();i++){const b=document.createElement('div');b.className='blank';cal.appendChild(b)}
+  const pts=[];
+  for(let dd=1;dd<=n;dd++){
+    const date=new Date(y,mo,dd),k=key(date),e=state.days[k];
+    const f=vs.length&&e?vs.filter(h=>isDone(e,h)).length/vs.length:0;
+    const b=document.createElement('button');b.className='cell'+(k===todayK?' istoday':'');b.textContent=dd;
+    if(f>0)b.style.background='rgba(11,143,126,'+(0.15+0.7*f).toFixed(2)+')';
+    if(f>0.6)b.style.color='#fff';
+    if(e&&e.rec){const r=document.createElement('div');r.className='rbar';r.style.background=RC[e.rec];b.appendChild(r);pts.push([dd,e.rec])}
+    b.setAttribute('aria-label',date.toDateString()+', '+Math.round(f*100)+'% of habits'+(e&&e.rec?', recovery '+e.rec:''));
+    b.onclick=()=>{weekStart=startOfWeek(date);sel.d=k;render();const ns=$('noteday');ns.value=k;$('note').value=state.days[k]?.note||'';renderSets();const g=$('grid');if(g.scrollIntoView)g.scrollIntoView({behavior:'smooth',block:'start'})};
+    cal.appendChild(b)}
+  const T=$('trend');T.textContent='';
+  if(pts.length<2){const p=document.createElement('p');p.className='hint';p.textContent='Rate your recovery on at least 2 days this month to see a trend.';T.appendChild(p);return}
+  const W=320,H=130,L=20,R=8,Tp=10,B=20,X=v=>L+(v-1)/Math.max(1,n-1)*(W-L-R),Y=v=>Tp+(5-v)/4*(H-Tp-B);
+  let g='';for(let v=1;v<=5;v++)g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="tl" x="2" y="'+(Y(v)+3)+'">'+v+'</text>';
+  [1,8,15,22,n].forEach(dd=>{g+='<text class="tl" x="'+X(dd)+'" y="'+(H-5)+'" text-anchor="middle">'+dd+'</text>'});
+  const path=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
+  const area=path+' L'+X(pts[pts.length-1][0]).toFixed(1)+' '+Y(1)+' L'+X(pts[0][0]).toFixed(1)+' '+Y(1)+' Z';
+  g+='<path class="ar" d="'+area+'"/><path class="ln" d="'+path+'"/>';
+  pts.forEach((p,i)=>{g+='<circle class="'+(i===pts.length-1?'pe':'pt')+'" cx="'+X(p[0]).toFixed(1)+'" cy="'+Y(p[1]).toFixed(1)+'" r="'+(i===pts.length-1?4.5:3)+'"/>'});
+  T.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Recovery rating by day this month">'+g+'</svg>';
+}
+$('mprev').onclick=()=>{hm=new Date(hm.getFullYear(),hm.getMonth()-1,1);renderHist()};
+$('mnext').onclick=()=>{hm=new Date(hm.getFullYear(),hm.getMonth()+1,1);renderHist()};
+
+// ----- backup nudge -----
+function daysSince(k){return Math.floor((new Date(key(new Date())+'T00:00:00')-new Date(k+'T00:00:00'))/864e5)}
+function nudge(){
+  const el=$('nudge');if(!el)return;
+  const has=Object.keys(state.days).length>0,last=state.lastBackup||state.created||key(new Date());
+  const n=daysSince(last),snoozed=state.snooze&&state.snooze>key(new Date());
+  el.hidden=!(has&&n>=14&&!snoozed);
+  if(!el.hidden)$('nudgetxt').textContent=state.lastBackup?'It has been '+n+' days since your last backup.':'You have not backed up yet. Export a copy so your logs are safe.';
+}
+function doExport(){
+  state.lastBackup=key(new Date());delete state.snooze;save();
+  const b=new Blob([JSON.stringify(state)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='recovery-backup-'+key(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);nudge();
+}
+$('nudgego').onclick=doExport;
+$('nudgelater').onclick=()=>{const d=new Date();d.setDate(d.getDate()+3);state.snooze=key(d);save();nudge()};
+
+
+render();renderEdit();
 
 $('saveinfo').textContent='Saved on this device only.';
-$('export').onclick=()=>{const b=new Blob([JSON.stringify(state)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='recovery-backup-'+key(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
-$('import').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const before=JSON.stringify(state);adopt(r.result);if(JSON.stringify(state)===before&&r.result!==before){$('saveinfo').textContent='That file is not a valid backup.'}else{save();render();$('saveinfo').textContent='Backup imported.'}};r.readAsText(f)};
+$('export').onclick=doExport;
+$('import').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const before=JSON.stringify(state);adopt(r.result);if(JSON.stringify(state)===before&&r.result!==before){$('saveinfo').textContent='That file is not a valid backup.'}else{save();render();renderEdit();$('saveinfo').textContent='Backup imported.'}};r.readAsText(f)};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
