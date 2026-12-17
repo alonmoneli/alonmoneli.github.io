@@ -13,11 +13,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#fbfbf8,#12151c);--paper:light-dark(#ffffff,#181c25);--ink:light-dark(#15171c,#e9ecf3);--mute:light-dark(#6a6f7a,#9aa1ae);
---line:light-dark(#dfe4ee,#272d3a);--hl:light-dark(#c9d7ff,#2a3a73);--blue:light-dark(#1f45d6,#8aa6ff);--red:light-dark(#d4213a,#ff6b7d);
---redhl:light-dark(#ffd9dd,#4a1f27);--green:light-dark(#1d8a4e,#5fd08f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--bg:#f4f7ff;--paper:#ffffff;--ink:#15171c;--mute:#6a6f7a;
+--line:#dfe4ee;--hl:#d4e0ff;--blue:#2457ff;--red:#d4213a;
+--redhl:#ffd9dd;--green:#1d8a4e}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -34,7 +33,7 @@ h1{font:700 46px/1.05 "Amatic SC",Rubik,sans-serif;margin:0;background:linear-gr
 .save{font-size:13px;color:var(--mute);min-height:20px}
 
 /* hero */
-.hero{margin-top:14px;background:light-dark(#1f45d6,#2643b8);color:#fff;border-radius:20px;padding:18px 18px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.hero{margin-top:14px;background:linear-gradient(135deg,#2f6bff,#1f45d6);box-shadow:0 10px 28px rgba(36,87,255,.28);color:#fff;border-radius:20px;padding:18px 18px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
 .ring{width:118px;height:118px;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .n{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1}
@@ -58,12 +57,12 @@ section{margin-top:22px}
 .btn.pri{background:var(--blue);color:#fff}
 .btn.red{background:var(--redhl);color:var(--red)}
 .btn.ghost{background:transparent;border:1.5px solid var(--line)}
-.paper{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.paper{background:var(--paper);border:1px solid var(--line);box-shadow:0 2px 10px rgba(20,40,120,.06);border-radius:16px;overflow:hidden}
 
 /* schedule */
 .row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 10px 6px 6px;border-bottom:1px solid var(--line);min-height:58px;position:relative}
 .row:last-child{border-bottom:0}
-.row.now{background:light-dark(#eef2ff,#1e2640)}
+.row.now{background:#eef2ff}
 .row.now::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--blue)}
 .chk{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0}
 .chk span{width:24px;height:24px;border:2px solid var(--mute);border-radius:7px;display:grid;place-items:center}
@@ -77,12 +76,11 @@ section{margin-top:22px}
 .row.done .tx{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;color:var(--mute)}
 .tag{font-size:12px;border-radius:99px;padding:3px 9px;white-space:nowrap;font-weight:500}
 .c-work{background:var(--hl);color:var(--blue)}
-.c-study{background:light-dark(#dff3e6,#173826);color:var(--green)}
+.c-study{background:#dff3e6;color:var(--green)}
 .c-train{background:var(--redhl);color:var(--red)}
-.c-rest,.c-other{background:light-dark(#eeeef0,#262a33);color:var(--mute)}
+.c-rest,.c-other{background:#eeeef0;color:var(--mute)}
 .empty{padding:22px 16px;text-align:center;color:var(--mute)}
 .empty .btn{margin:6px 4px 0}
-.ruled{background-image:repeating-linear-gradient(var(--paper) 0 57px,var(--line) 57px 58px)}
 
 /* log */
 .quick{padding:12px;display:grid;gap:10px}
@@ -102,12 +100,6 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .addline{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
 
 /* tomorrow */
-.tmr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tmr label{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:6px;font-size:14px;color:var(--mute)}
-.tmr label:first-child{border-color:var(--red);color:var(--red)}
-.sleepnote{margin-top:8px;font-size:14px;color:var(--mute)}
-.bigline{margin-top:14px;text-align:center;font:700 34px/1.1 "Amatic SC",Rubik,sans-serif;color:var(--red)}
-.bigline span{background:linear-gradient(transparent 30%,var(--hl) 30%,var(--hl) 90%,transparent 90%);padding:0 8px}
 
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .foot{margin-top:10px;font-size:13px;color:var(--mute)}
@@ -184,16 +176,6 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
   </section>
 
   <section>
-    <div class="sh"><h3>מחר</h3></div>
-    <div class="tmr">
-      <label>שינה הלילה ב־<input type="time" id="sleep"></label>
-      <label>השכמה מחר ב־<input type="time" id="wake"></label>
-    </div>
-    <div class="sleepnote" id="sleepNote"></div>
-    <div class="bigline"><span>הכן הכל למחרת הטובה</span></div>
-  </section>
-
-  <section>
     <div class="sh"><h3>EGO · GOD MODE</h3></div>
     <textarea id="notes" placeholder="מה חייב להשתנות? כללים, תזכורות, מנטרה…" aria-label="הערות קבועות"></textarea>
     <div class="foot">הפתק הזה נשאר אותו דבר בכל יום.</div>
@@ -206,6 +188,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
       <button class="btn ghost" id="loadTpl">טען תבנית להיום</button>
       <button class="btn red" id="clearDay">נקה את היום</button>
     </div>
+    <div class="foot" id="tplNote">יום חדש מתחיל אוטומטית מהתבנית, בלי סימוני ✓. היום מתחלף ב־04:00, כך שעבודה אחרי חצות נספרת ליום הקודם.</div>
   </section>
 
   <section>
@@ -215,7 +198,6 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
       <label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">שחזר מגיבוי<input type="file" id="impFile" accept=".json,application/json" hidden></label>
     </div>
     <div class="foot">הכל נשמר רק בטלפון הזה. מחיקת נתוני הדפדפן מוחקת גם את התכנית, אז כדאי לשמור גיבוי מדי פעם.</div>
-    <div class="foot" id="tplNote">יום חדש מתחיל אוטומטית מהתבנית, בלי סימוני ✓. היום מתחלף ב־04:00, כך שעבודה אחרי חצות נספרת ליום הקודם.</div>
   </section>
 </main>
 
@@ -257,14 +239,14 @@ const ROLL=4; // day starts at 04:00
 let key=dayKey(),day=null,set={goal:6,notes:"",template:null,hist:{}},undo=null,editing=null;
 
 function dayKey(d=new Date()){const x=new Date(d.getTime()-ROLL*3600e3);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())}
-function emptyDay(){return{blocks:[],extra:[],missions:[],sleep:"",wake:""}}
+function emptyDay(){return{blocks:[],extra:[],missions:[]}}
 const toMin=t=>{if(!t)return null;const[h,m]=t.split(":").map(Number);return h*60+m};
 const ord=t=>{const m=toMin(t);return m<ROLL*60?m+1440:m};
 const dur=b=>{let a=toMin(b.s),z=toMin(b.e);if(a==null||z==null)return 0;if(z<a)z+=1440;return z-a};
 const mins=b=>b.act!=null&&b.act!==""?Number(b.act):dur(b);
 const hm=m=>Math.floor(m/60)+":"+pad(Math.round(m%60));
 const guess=t=>/פיזיו|אימון|כושר|ריצה|אופניים|מתיחות|שחייה|חדר/.test(t)?"train":/אוכל|ארוח|מקלחת|מנוחה|שינה|השכמה|התארגנות/.test(t)?"rest":/הרצא|תרגול|תרגיל|לימוד|קריא|אנליזה|אלגברה|ספר|מבחן|קורס|שיעור|חוקים/.test(t)?"study":/פרויקט|עבודה|קוד|אפליקציה/.test(t)?"work":"other";
-const fresh=src=>({blocks:(src.blocks||[]).map(b=>({...b,id:uid(),done:false,act:null})),extra:[],missions:(src.missions||[]).map(m=>({...m,id:uid(),done:false})),sleep:src.sleep||"",wake:src.wake||""});
+const fresh=src=>({blocks:(src.blocks||[]).map(b=>({...b,id:uid(),done:false,act:null})),extra:[],missions:(src.missions||[]).map(m=>({...m,id:uid(),done:false}))});
 
 /* ---------- storage: on this device ---------- */
 const LS="dayplanner:";
@@ -303,7 +285,7 @@ function render(){
   // schedule
   const now=new Date(),nm=ord(pad(now.getHours())+":"+pad(now.getMinutes())),live=key===dayKey();
   const bl=[...day.blocks].sort((a,b)=>ord(a.s)-ord(b.s));
-  $("sched").className="paper"+(bl.length?" ruled":"");
+  
   $("sched").innerHTML=bl.length?bl.map(b=>{const a=ord(b.s),z=a+dur(b),isNow=live&&nm>=a&&nm<z;
     return`<div class="row${b.done?" done":""}${b.imp?" imp":""}${isNow?" now":""}" data-id="${esc(b.id)}">
       <button class="chk" data-act="tog" aria-label="סמן כבוצע"><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></button>
@@ -316,10 +298,6 @@ function render(){
   $("missions").innerHTML=day.missions.length?day.missions.map(m=>`<div class="row${m.done?" done":""}" data-id="${esc(m.id)}">
     <button class="chk" data-act="mtog" aria-label="סמן כבוצע"><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></button>
     <span class="tx">${esc(m.t)}</span><button class="x" data-act="mdel" aria-label="מחק">×</button></div>`).join(""):'<div class="empty">אין משימות. מה הדבר הגדול של היום?</div>';
-  if(document.activeElement!==$("sleep"))$("sleep").value=day.sleep||"";
-  if(document.activeElement!==$("wake"))$("wake").value=day.wake||"";
-  const sl=toMin(day.sleep),wk=toMin(day.wake);
-  $("sleepNote").textContent=sl!=null&&wk!=null?"זה "+hm((wk-sl+1440)%1440)+" שעות שינה.":"";
   if(document.activeElement!==$("notes"))$("notes").value=set.notes||"";
   $("loadTpl").disabled=!set.template;$("loadTpl").style.opacity=set.template?1:.5;
 }
@@ -353,14 +331,13 @@ $("qForm").onsubmit=e=>{e.preventDefault();if(!day)return;const t=$("qText").val
 // missions
 $("mForm").onsubmit=e=>{e.preventDefault();const t=$("mText").value.trim();if(!t||!day)return;change(()=>day.missions.push({id:uid(),t,done:false}));$("mText").value=""};
 // tomorrow
-for(const k of["sleep","wake"])$(k).addEventListener("change",()=>{if(!day)return;day[k]=$(k).value;saveDay();render()});
 // notes
 $("notes").addEventListener("input",()=>{set.notes=$("notes").value;saveSet()});
 // goal
 $("goalUp").onclick=()=>{set.goal=Math.min(16,set.goal+.5);saveDay();render()};
 $("goalDown").onclick=()=>{set.goal=Math.max(.5,set.goal-.5);saveDay();render()};
 // template
-$("saveTpl").onclick=()=>{if(!day)return;set.template={blocks:day.blocks.map(({s,e,t,c,imp})=>({s,e,t,c,imp})),missions:day.missions.map(({t})=>({t})),sleep:day.sleep,wake:day.wake};saveSet();render();toast("התבנית נשמרה. כל יום חדש יתחיל ממנה.",null)};
+$("saveTpl").onclick=()=>{if(!day)return;set.template={blocks:day.blocks.map(({s,e,t,c,imp})=>({s,e,t,c,imp})),missions:day.missions.map(({t})=>({t}))};saveSet();render();toast("התבנית נשמרה. כל יום חדש יתחיל ממנה.",null)};
 $("loadTpl").onclick=()=>{if(set.template&&day)change(()=>{day=fresh(set.template)},"היום הוחלף בתבנית")};
 $("clearDay").onclick=()=>{if(day)change(()=>{day=emptyDay()},"היום נוקה")};
 
