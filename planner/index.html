@@ -86,6 +86,7 @@ section{margin-top:22px}
 .quick{padding:12px;display:grid;gap:10px}
 .qrow{display:flex;gap:8px;flex-wrap:wrap}
 .qrow input{flex:1 1 180px}
+.tm{text-align:center;letter-spacing:.04em}
 input[type=text],input[type=time],input[type=number],select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px;font-size:16px;width:100%}
 textarea{min-height:110px;resize:vertical;line-height:1.5}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -207,8 +208,8 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
   <h3 id="shTitle">בלוק חדש</h3>
   <div class="fld">מה<input type="text" id="fText" autocomplete="off" required></div>
   <div class="grid2">
-    <div class="fld">התחלה<input type="time" id="fStart" required></div>
-    <div class="fld">סיום<input type="time" id="fEnd" required></div>
+    <div class="fld">התחלה<input type="text" class="tm" id="fStart" inputmode="decimal" maxlength="5" placeholder="09:00" autocomplete="off" dir="ltr" required></div>
+    <div class="fld">סיום<input type="text" class="tm" id="fEnd" inputmode="decimal" maxlength="5" placeholder="10:00" autocomplete="off" dir="ltr" required></div>
   </div>
   <div class="fld">סוג<div class="chips" id="fCat"></div></div>
   <div class="grid2">
@@ -240,6 +241,12 @@ let key=dayKey(),day=null,set={goal:6,notes:"",template:null,hist:{}},undo=null,
 
 function dayKey(d=new Date()){const x=new Date(d.getTime()-ROLL*3600e3);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())}
 function emptyDay(){return{blocks:[],extra:[],missions:[]}}
+// typed time: "930", "9.30", "9:30", "14", "1430" -> "09:30" / "14:00" / "14:30"; null if not a real time
+const parseTime=v=>{const t=String(v||"").trim().replace(/[.,;\s-]/g,":");let h,m;
+  if(/^\d{1,2}$/.test(t)){h=+t;m=0}
+  else if(/^\d{3,4}$/.test(t)){h=+t.slice(0,-2);m=+t.slice(-2)}
+  else{const x=t.match(/^(\d{1,2}):(\d{1,2})$/);if(!x)return null;h=+x[1];m=+x[2]}
+  return h<24&&m<60?pad(h)+":"+pad(m):null};
 const toMin=t=>{if(!t)return null;const[h,m]=t.split(":").map(Number);return h*60+m};
 const ord=t=>{const m=toMin(t);return m<ROLL*60?m+1440:m};
 const dur=b=>{let a=toMin(b.s),z=toMin(b.e);if(a==null||z==null)return 0;if(z<a)z+=1440;return z-a};
@@ -349,6 +356,7 @@ function openSheet(b){editing=b||null;$("shTitle").textContent=b?"עריכת ב�
   const st=b?.s||last?.e||pad(now.getHours())+":"+pad(Math.floor(now.getMinutes()/5)*5);
   $("fText").value=b?.t||"";$("fStart").value=st;
   $("fEnd").value=b?.e||(()=>{const m=(toMin(st)+60)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)})();
+  $("fStart").setCustomValidity("");$("fEnd").setCustomValidity("");
   fCat=b?.c||"study";drawFCat();$("fImp").checked=!!b?.imp;$("fDone").checked=!!b?.done;$("fAct").value=b?.act??"";
   $("fDel").style.display=b?"":"none";
   $("sheet").classList.add("open");$("scrim").classList.add("open");setTimeout(()=>$("fText").focus(),50)}
@@ -357,7 +365,13 @@ $("fText").addEventListener("input",()=>{if(editing)return;const g=guess($("fTex
 $("fCancel").onclick=closeSheet;$("scrim").onclick=closeSheet;
 addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 $("fDel").onclick=()=>{const id=editing.id;closeSheet();change(()=>{day.blocks=day.blocks.filter(b=>b.id!==id)},"הבלוק נמחק")};
-$("sheet").onsubmit=e=>{e.preventDefault();const v={t:$("fText").value.trim(),s:$("fStart").value,e:$("fEnd").value,c:fCat,imp:$("fImp").checked,done:$("fDone").checked,act:$("fAct").value===""?null:Number($("fAct").value)};
+// time boxes: type straight in, no picker. Tapping selects the time so typing replaces it.
+["fStart","fEnd"].forEach(id=>{const el=$(id);
+  const check=()=>el.setCustomValidity(parseTime(el.value)?"":"הקלד שעה, למשל 14:30");
+  el.addEventListener("focus",()=>setTimeout(()=>el.select(),0));
+  el.addEventListener("input",()=>{if(/^\d{4}$/.test(el.value))el.value=el.value.slice(0,2)+":"+el.value.slice(2);check()});
+  el.addEventListener("blur",()=>{const t=parseTime(el.value);if(t)el.value=t;check()})});
+$("sheet").onsubmit=e=>{e.preventDefault();const v={t:$("fText").value.trim(),s:parseTime($("fStart").value),e:parseTime($("fEnd").value),c:fCat,imp:$("fImp").checked,done:$("fDone").checked,act:$("fAct").value===""?null:Number($("fAct").value)};
   const id=editing?.id;closeSheet();change(()=>{if(id)Object.assign(day.blocks.find(b=>b.id===id),v);else day.blocks.push({id:uid(),...v})})};
 $("addBlock").onclick=()=>day&&openSheet();$("fab").onclick=()=>day&&openSheet();
 
