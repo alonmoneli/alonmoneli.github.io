@@ -86,7 +86,7 @@ section{margin-top:22px}
 .quick{padding:12px;display:grid;gap:10px}
 .qrow{display:flex;gap:8px;flex-wrap:wrap}
 .qrow input{flex:1 1 180px}
-.tm{text-align:center;letter-spacing:.04em}
+input.tmin{text-align:center;letter-spacing:.04em;direction:ltr}
 input[type=text],input[type=time],input[type=number],select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px;font-size:16px;width:100%}
 textarea{min-height:110px;resize:vertical;line-height:1.5}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -208,9 +208,10 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
   <h3 id="shTitle">בלוק חדש</h3>
   <div class="fld">מה<input type="text" id="fText" autocomplete="off" required></div>
   <div class="grid2">
-    <div class="fld">התחלה<input type="text" class="tm" id="fStart" inputmode="decimal" maxlength="5" placeholder="09:00" autocomplete="off" dir="ltr" required></div>
-    <div class="fld">סיום<input type="text" class="tm" id="fEnd" inputmode="decimal" maxlength="5" placeholder="10:00" autocomplete="off" dir="ltr" required></div>
+    <div class="fld">התחלה<input type="text" class="tmin" id="fStart" inputmode="decimal" maxlength="5" placeholder="09:00" autocomplete="off" dir="ltr" required></div>
+    <div class="fld">סיום<input type="text" class="tmin" id="fEnd" inputmode="decimal" maxlength="5" placeholder="10:00" autocomplete="off" dir="ltr" required></div>
   </div>
+  <label class="sw" id="fShiftRow"><input type="checkbox" id="fShift"> כשמשנים את שעת הסיום, להזיז גם את הבלוקים שאחריו</label>
   <div class="fld">סוג<div class="chips" id="fCat"></div></div>
   <div class="grid2">
     <label class="sw"><input type="checkbox" id="fImp"> חשוב (באדום)</label>
@@ -358,7 +359,7 @@ function openSheet(b){editing=b||null;$("shTitle").textContent=b?"עריכת ב�
   $("fEnd").value=b?.e||(()=>{const m=(toMin(st)+60)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)})();
   $("fStart").setCustomValidity("");$("fEnd").setCustomValidity("");
   fCat=b?.c||"study";drawFCat();$("fImp").checked=!!b?.imp;$("fDone").checked=!!b?.done;$("fAct").value=b?.act??"";
-  $("fDel").style.display=b?"":"none";
+  $("fDel").style.display=b?"":"none";$("fShiftRow").style.display=b?"":"none";$("fShift").checked=true;
   $("sheet").classList.add("open");$("scrim").classList.add("open");setTimeout(()=>$("fText").focus(),50)}
 const closeSheet=()=>{$("sheet").classList.remove("open");$("scrim").classList.remove("open");editing=null};
 $("fText").addEventListener("input",()=>{if(editing)return;const g=guess($("fText").value);if(g!=="other"&&g!==fCat){fCat=g;drawFCat()}});
@@ -372,7 +373,13 @@ $("fDel").onclick=()=>{const id=editing.id;closeSheet();change(()=>{day.blocks=d
   el.addEventListener("input",()=>{if(/^\d{4}$/.test(el.value))el.value=el.value.slice(0,2)+":"+el.value.slice(2);check()});
   el.addEventListener("blur",()=>{const t=parseTime(el.value);if(t)el.value=t;check()})});
 $("sheet").onsubmit=e=>{e.preventDefault();const v={t:$("fText").value.trim(),s:parseTime($("fStart").value),e:parseTime($("fEnd").value),c:fCat,imp:$("fImp").checked,done:$("fDone").checked,act:$("fAct").value===""?null:Number($("fAct").value)};
-  const id=editing?.id;closeSheet();change(()=>{if(id)Object.assign(day.blocks.find(b=>b.id===id),v);else day.blocks.push({id:uid(),...v})})};
+  const id=editing?.id,old=editing&&{s:editing.s,e:editing.e},delta=old&&$("fShift").checked?ord(v.e)-ord(old.e):0;
+  // shifting: when a block's end moves, every block that starts after it moves by the same amount
+  const later=delta?day.blocks.filter(x=>x.id!==id&&ord(x.s)>ord(old.s)):[];
+  const mv=t=>{if(!t)return t;const m=((toMin(t)+delta)%1440+1440)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)};
+  closeSheet();
+  change(()=>{if(id){Object.assign(day.blocks.find(b=>b.id===id),v);later.forEach(x=>{x.s=mv(x.s);x.e=mv(x.e)})}else day.blocks.push({id:uid(),...v})},
+    later.length?`${later.length} בלוקים הוזזו ${hm(Math.abs(delta))} ${delta>0?"מאוחר יותר":"מוקדם יותר"}`:undefined)};
 $("addBlock").onclick=()=>day&&openSheet();$("fab").onclick=()=>day&&openSheet();
 
 /* ---------- load ---------- */
