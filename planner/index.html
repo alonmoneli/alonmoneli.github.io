@@ -92,6 +92,14 @@ section{margin-top:22px}
 .qrow{display:flex;gap:8px;flex-wrap:wrap}
 .qrow input{flex:1 1 180px}
 input.tmin{text-align:center;letter-spacing:.04em;direction:ltr}
+.startrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:15px}
+.startrow input.tmin{width:84px}
+#fDurChips{margin-top:6px}
+.microw{display:flex;gap:6px;align-items:center;flex:1 1 180px;min-width:0}
+.microw input{flex:1;min-width:0}
+.mic{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);display:grid;place-items:center;padding:0;color:var(--ink)}
+.mic svg{width:20px;height:20px;fill:currentColor}
+.mic.on{background:var(--red);border-color:var(--red);color:#fff}
 input[type=text],input[type=time],input[type=number],select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px;font-size:16px;width:100%}
 textarea{min-height:110px;resize:vertical;line-height:1.5}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -156,6 +164,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 
   <section>
     <div class="sh"><h3>לו״ז</h3><button class="btn" id="addBlock">+ בלוק</button></div>
+    <div class="startrow">היום מתחיל ב־<input type="text" class="tmin" id="dayStart" inputmode="decimal" maxlength="5" placeholder="08:00" autocomplete="off" dir="ltr" aria-label="שעת התחלה של היום"><span class="foot" style="margin:0">כל בלוק מתחיל כשהקודם נגמר</span></div>
     <div class="paper" id="sched"></div>
   </section>
 
@@ -211,11 +220,8 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 <form class="sheet" id="sheet">
   <h3 id="shTitle">בלוק חדש</h3>
   <div class="fld">מה<input type="text" id="fText" autocomplete="off" required></div>
-  <div class="grid2">
-    <div class="fld">התחלה<input type="text" class="tmin" id="fStart" inputmode="decimal" maxlength="5" placeholder="09:00" autocomplete="off" dir="ltr" required></div>
-    <div class="fld">סיום<input type="text" class="tmin" id="fEnd" inputmode="decimal" maxlength="5" placeholder="10:00" autocomplete="off" dir="ltr" required></div>
-  </div>
-  <label class="sw" id="fShiftRow"><input type="checkbox" id="fShift"> להזיז את הבלוקים שאחריו לפי השינוי (בשעת הסיום או בדקות בפועל)</label>
+  <div class="fld">כמה זמן (בדקות, או שעות:דקות)<input type="text" class="tmin" id="fDur" inputmode="decimal" maxlength="5" placeholder="30" autocomplete="off" dir="ltr" required>
+    <div class="chips" id="fDurChips"></div></div>
   <div class="fld">סוג<div class="chips" id="fCat"></div></div>
   <div class="grid2">
     <label class="sw"><input type="checkbox" id="fImp"> חשוב (באדום)</label>
@@ -252,13 +258,18 @@ const parseTime=v=>{const t=String(v||"").trim().replace(/[.,;\s-]/g,":");let h,
   else if(/^\d{3,4}$/.test(t)){h=+t.slice(0,-2);m=+t.slice(-2)}
   else{const x=t.match(/^(\d{1,2}):(\d{1,2})$/);if(!x)return null;h=+x[1];m=+x[2]}
   return h<24&&m<60?pad(h)+":"+pad(m):null};
+// typed length: "30" -> 30 min, "1:30" / "1.30" -> 90 min; null if not valid
+const parseDur=v=>{const t=String(v||"").trim().replace(/[.,;\s-]/g,":");let m;
+  if(/^\d{1,4}$/.test(t))m=+t;else{const x=t.match(/^(\d{1,2}):(\d{1,2})$/);if(!x)return null;m=+x[1]*60+ +x[2]}
+  return m>0&&m<=1440?m:null};
+const fmtT=m=>{m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)};
 const toMin=t=>{if(!t)return null;const[h,m]=t.split(":").map(Number);return h*60+m};
 const ord=t=>{const m=toMin(t);return m<ROLL*60?m+1440:m};
 const dur=b=>{let a=toMin(b.s),z=toMin(b.e);if(a==null||z==null)return 0;if(z<a)z+=1440;return z-a};
 const mins=b=>b.act!=null&&b.act!==""?Number(b.act):dur(b);
 const hm=m=>Math.floor(m/60)+":"+pad(Math.round(m%60));
 const guess=t=>/פיזיו|אימון|כושר|ריצה|אופניים|מתיחות|שחייה|חדר/.test(t)?"train":/אוכל|ארוח|מקלחת|מנוחה|שינה|השכמה|התארגנות/.test(t)?"rest":/הרצא|תרגול|תרגיל|לימוד|קריא|אנליזה|אלגברה|ספר|מבחן|קורס|שיעור|חוקים/.test(t)?"study":/פרויקט|עבודה|קוד|אפליקציה/.test(t)?"work":"other";
-const fresh=src=>({blocks:(src.blocks||[]).map(b=>({...b,id:uid(),done:false,act:null})),extra:[],missions:(src.missions||[]).map(m=>({...m,id:uid(),done:false}))});
+const fresh=src=>({start:src.start,blocks:(src.blocks||[]).map(b=>({...b,id:uid(),done:false,act:null})),extra:[],missions:(src.missions||[]).map(m=>({...m,id:uid(),done:false}))});
 
 /* ---------- storage: on this device ---------- */
 const LS="dayplanner:";
@@ -296,7 +307,8 @@ function render(){
   $("streak").textContent=streak();
   // schedule
   const now=new Date(),nm=ord(pad(now.getHours())+":"+pad(now.getMinutes())),live=key===dayKey();
-  const bl=[...day.blocks].sort((a,b)=>ord(a.s)-ord(b.s));
+  norm();const bl=day.blocks;
+  if(document.activeElement!==$("dayStart"))$("dayStart").value=day.start||"";
   
   $("sched").innerHTML=bl.length?bl.map(b=>{const a=ord(b.s),z=a+dur(b),isNow=live&&nm>=a&&nm<z;
     return`<div class="row${b.done?" done":""}${b.imp?" imp":""}${isNow?" now":""}" data-id="${esc(b.id)}">
@@ -349,57 +361,71 @@ $("notes").addEventListener("input",()=>{set.notes=$("notes").value;saveSet()});
 $("goalUp").onclick=()=>{set.goal=Math.min(16,set.goal+.5);saveDay();render()};
 $("goalDown").onclick=()=>{set.goal=Math.max(.5,set.goal-.5);saveDay();render()};
 // template
-$("saveTpl").onclick=()=>{if(!day)return;set.template={blocks:day.blocks.map(({s,e,t,c,imp})=>({s,e,t,c,imp})),missions:day.missions.map(({t})=>({t}))};saveSet();render();toast("התבנית נשמרה. כל יום חדש יתחיל ממנה.",null)};
+$("saveTpl").onclick=()=>{if(!day)return;set.template={blocks:day.blocks.map(({s,e,d,t,c,imp})=>({s,e,d,t,c,imp})),start:day.start,missions:day.missions.map(({t})=>({t}))};saveSet();render();toast("התבנית נשמרה. כל יום חדש יתחיל ממנה.",null)};
 $("loadTpl").onclick=()=>{if(set.template&&day)change(()=>{day=fresh(set.template)},"היום הוחלף בתבנית")};
 $("clearDay").onclick=()=>{if(day)change(()=>{day=emptyDay()},"היום נוקה")};
 
 // sheet
 let fCat="study";
 const drawFCat=()=>chips($("fCat"),CATS,fCat,v=>fCat=v);
+// day = blocks in order; each block has a length (d, minutes) and starts when the one before ends
+const lenTxt=m=>m<60?m+" דק׳":hm(m)+" ש׳";
+function norm(){if(!day)return;
+  if(!day.seq){day.blocks.sort((a,b)=>ord(a.s)-ord(b.s));day.seq=true}
+  for(const b of day.blocks)if(!(b.d>0))b.d=dur(b)||30;
+  if(!day.start&&day.blocks[0])day.start=day.blocks[0].s}
+function relayout(){norm();let t=toMin(day.start||"08:00");if(!day.start)day.start="08:00";
+  for(const b of day.blocks){b.s=fmtT(t);b.e=fmtT(t+b.d);t+=b.d}}
+const DURS=[15,30,45,60,90,120];
+const drawDur=()=>{const cur=parseDur($("fDur").value);chips($("fDurChips"),DURS.map(m=>[String(m),lenTxt(m)]),String(cur),v=>{$("fDur").value=v;$("fDur").setCustomValidity("")})};
 function openSheet(b){editing=b||null;$("shTitle").textContent=b?"עריכת בלוק":"בלוק חדש";
-  const last=[...day.blocks].sort((a,b)=>ord(a.s)-ord(b.s)).pop(),now=new Date();
-  const st=b?.s||last?.e||pad(now.getHours())+":"+pad(Math.floor(now.getMinutes()/5)*5);
-  $("fText").value=b?.t||"";$("fStart").value=st;
-  $("fEnd").value=b?.e||(()=>{const m=(toMin(st)+60)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)})();
-  $("fStart").setCustomValidity("");$("fEnd").setCustomValidity("");
+  $("fText").value=b?.t||"";$("fDur").value=b?(b.d||dur(b)):30;$("fDur").setCustomValidity("");drawDur();
   fCat=b?.c||"study";drawFCat();$("fImp").checked=!!b?.imp;$("fDone").checked=!!b?.done;$("fAct").value=b?.act??"";
-  $("fDel").style.display=b?"":"none";$("fShiftRow").style.display=b?"":"none";$("fShift").checked=true;
+  $("fDel").style.display=b?"":"none";
   $("sheet").classList.add("open");$("scrim").classList.add("open");setTimeout(()=>$("fText").focus(),50)}
 const closeSheet=()=>{$("sheet").classList.remove("open");$("scrim").classList.remove("open");editing=null};
 $("fText").addEventListener("input",()=>{if(editing)return;const g=guess($("fText").value);if(g!=="other"&&g!==fCat){fCat=g;drawFCat()}});
 $("fCancel").onclick=closeSheet;$("scrim").onclick=closeSheet;
 addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
-$("fDel").onclick=()=>{const id=editing.id;closeSheet();change(()=>{day.blocks=day.blocks.filter(b=>b.id!==id)},"הבלוק נמחק")};
-// time boxes: type straight in, no picker. Tapping selects the time so typing replaces it.
-["fStart","fEnd"].forEach(id=>{const el=$(id);
-  const check=()=>el.setCustomValidity(parseTime(el.value)?"":"הקלד שעה, למשל 14:30");
-  el.addEventListener("focus",()=>setTimeout(()=>el.select(),0));
-  el.addEventListener("input",()=>{if(/^\d{4}$/.test(el.value))el.value=el.value.slice(0,2)+":"+el.value.slice(2);check()});
-  el.addEventListener("blur",()=>{const t=parseTime(el.value);if(t)el.value=t;check()})});
-$("sheet").onsubmit=e=>{e.preventDefault();const v={t:$("fText").value.trim(),s:parseTime($("fStart").value),e:parseTime($("fEnd").value),c:fCat,imp:$("fImp").checked,done:$("fDone").checked,act:$("fAct").value===""?null:Number($("fAct").value)};
-  const id=editing?.id,old=editing&&{s:editing.s,e:editing.e,act:editing.act??null},doShift=!!old&&$("fShift").checked;
-  // "it actually took X minutes": with shifting on, the block's end becomes start + X
-  if(doShift&&v.act!=null&&v.act!==old.act&&v.act>0){const m=(toMin(v.s)+v.act)%1440;v.e=pad(Math.floor(m/60))+":"+pad(m%60);v.act=null}
-  const delta=doShift?ord(v.e)-ord(old.e):0;
-  // shifting: when a block's end moves, every block that starts after it moves by the same amount
-  const later=delta?day.blocks.filter(x=>x.id!==id&&ord(x.s)>ord(old.s)):[];
-  const mv=t=>{if(!t)return t;const m=((toMin(t)+delta)%1440+1440)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)};
-  closeSheet();
-  change(()=>{if(id){Object.assign(day.blocks.find(b=>b.id===id),v);later.forEach(x=>{x.s=mv(x.s);x.e=mv(x.e)})}else day.blocks.push({id:uid(),...v})},
-    later.length?`${later.length} בלוקים הוזזו ${hm(Math.abs(delta))} ${delta>0?"מאוחר יותר":"מוקדם יותר"}`:undefined)};
+$("fDel").onclick=()=>{const id=editing.id;closeSheet();change(()=>{day.blocks=day.blocks.filter(b=>b.id!==id);relayout()},"הבלוק נמחק")};
+// typed boxes: no picker. Tapping selects the value so typing replaces it.
+const fDur=$("fDur"),checkDur=()=>fDur.setCustomValidity(parseDur(fDur.value)?"":"כמה דקות? למשל 30 או 1:30");
+fDur.addEventListener("focus",()=>setTimeout(()=>fDur.select(),0));
+fDur.addEventListener("input",()=>{checkDur();drawDur()});
+fDur.addEventListener("blur",checkDur);
+const ds=$("dayStart");
+ds.addEventListener("focus",()=>setTimeout(()=>ds.select(),0));
+ds.addEventListener("input",()=>{if(/^\d{4}$/.test(ds.value))ds.value=ds.value.slice(0,2)+":"+ds.value.slice(2)});
+ds.addEventListener("change",()=>{const t=parseTime(ds.value);if(!t||!day){ds.value=day?.start||"";return}ds.value=t;if(t!==day.start)change(()=>{day.start=t;relayout()})});
+ds.addEventListener("keydown",e=>{if(e.key==="Enter")ds.blur()});
+$("sheet").onsubmit=e=>{e.preventDefault();
+  const v={t:$("fText").value.trim(),d:parseDur(fDur.value),c:fCat,imp:$("fImp").checked,done:$("fDone").checked,act:$("fAct").value===""?null:Number($("fAct").value)};
+  const id=editing?.id;closeSheet();
+  change(()=>{if(id)Object.assign(day.blocks.find(b=>b.id===id),v);else day.blocks.push({id:uid(),...v});relayout()})};
 $("addBlock").onclick=()=>day&&openSheet();$("fab").onclick=()=>day&&openSheet();
 
+/* ---------- voice input (Chrome's speech recognition, Hebrew) ---------- */
+// "ארוחת בוקר חצי שעה" -> text "ארוחת בוקר", length 30
+function spokenLen(t){const R=[[/שעה וחצי/,90],[/שעה ורבע/,75],[/שלושת רבעי שעה/,45],[/רבע שעה/,15],[/חצי שעה/,30],[/שעתיים/,120],[/(\d+(?:\.\d+)?)\s*שעות/,x=>Math.round(+x*60)],[/(\d+)\s*(?:דקות|דק׳|דק)/,x=>+x],[/(?:^|\s)שעה(?=\s|$)/,60]];
+  for(const[re,v]of R){const m=t.match(re);if(m){const len=typeof v==="function"?v(m[1]):v;if(len>0&&len<=1440)return{len,text:t.replace(m[0]," ").replace(/\s+(של|למשך|במשך)?\s*$/,"").replace(/\s+/g," ").trim()}}}return null}
+function addMic(input,onFinal){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+  const wrap=document.createElement("div");wrap.className="microw";input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+  const btn=document.createElement("button");btn.type="button";btn.className="mic";btn.setAttribute("aria-label","הקלטה קולית");
+  btn.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>';wrap.appendChild(btn);
+  let r=null;
+  btn.onclick=()=>{if(r){r.stop();return}
+    r=new SR();r.lang="he-IL";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+    const base=input.value.trim()?input.value.trim()+" ":"";
+    r.onresult=e=>{let t="",fin=false;for(let i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=true}
+      input.value=base+t.trim();input.dispatchEvent(new Event("input"));if(fin&&onFinal)onFinal()};
+    r.onerror=e=>toast(e.error==="not-allowed"||e.error==="service-not-allowed"?"צריך לאשר גישה למיקרופון":e.error==="network"?"הקלטה קולית צריכה אינטרנט":e.error==="no-speech"?"לא שמעתי כלום":"ההקלטה לא הצליחה",null);
+    r.onend=()=>{r=null;btn.classList.remove("on")};
+    btn.classList.add("on");try{r.start()}catch{r=null;btn.classList.remove("on")}}}
+addMic($("fText"),()=>{const p=spokenLen($("fText").value);if(p){$("fText").value=p.text;$("fDur").value=p.len;$("fDur").setCustomValidity("");drawDur()}});
+addMic($("qText"));addMic($("mText"));
+
 /* ---------- drag to reorder (blocks and tasks) ---------- */
-// schedule: the dragged block takes the slot it lands in; blocks in between move over.
-// Each block keeps its length and the gaps stay where they were, so nothing outside that stretch moves.
-function reorderBlocks(ids){
-  const old=[...day.blocks].sort((a,b)=>ord(a.s)-ord(b.s)),by=Object.fromEntries(old.map(b=>[b.id,b]));
-  const nw=ids.map(i=>by[i]);let lo=0,hi=old.length-1;
-  while(lo<=hi&&old[lo]===nw[lo])lo++;while(hi>=lo&&old[hi]===nw[hi])hi--;if(lo>hi)return;
-  const gaps=[];for(let k=lo;k<hi;k++)gaps.push(ord(old[k+1].s)-(ord(old[k].s)+dur(old[k])));
-  const fmt=m=>{m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)};
-  let t=ord(old[lo].s);
-  for(let k=lo;k<=hi;k++){const b=nw[k],L=dur(b);b.s=fmt(t);b.e=fmt(t+L);t+=L+(gaps[k-lo]||0)}}
+function reorderBlocks(ids){norm();const by=Object.fromEntries(day.blocks.map(b=>[b.id,b]));day.blocks=ids.map(i=>by[i]);relayout()}
 function startDrag(e,grip){
   const row=grip.closest(".row"),list=row.parentElement,rows=[...list.querySelectorAll(".row[data-id]")];
   if(rows.length<2)return;e.preventDefault();
