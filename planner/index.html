@@ -62,6 +62,11 @@ section{margin-top:22px}
 /* schedule */
 .row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 10px 6px 6px;border-bottom:1px solid var(--line);min-height:58px;position:relative}
 .row:last-child{border-bottom:0}
+#sched .row,.mis .row{grid-template-columns:44px minmax(0,1fr) auto 34px}
+.grip{width:34px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0;color:var(--mute);touch-action:none;cursor:grab}
+.grip svg{width:20px;height:20px;fill:currentColor}
+.row.lift{z-index:3;background:var(--paper);box-shadow:0 8px 24px rgba(20,40,120,.22);transition:none}
+.row.slide{transition:transform .15s}
 .row.now{background:#eef2ff}
 .row.now::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--blue)}
 .chk{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0}
@@ -97,7 +102,6 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .x{border:0;background:none;width:40px;height:40px;color:var(--mute);font-size:20px;border-radius:10px}
 
 /* missions */
-.mis .row{grid-template-columns:44px minmax(0,1fr) auto}
 .addline{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
 
 /* tomorrow */
@@ -211,7 +215,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
     <div class="fld">התחלה<input type="text" class="tmin" id="fStart" inputmode="decimal" maxlength="5" placeholder="09:00" autocomplete="off" dir="ltr" required></div>
     <div class="fld">סיום<input type="text" class="tmin" id="fEnd" inputmode="decimal" maxlength="5" placeholder="10:00" autocomplete="off" dir="ltr" required></div>
   </div>
-  <label class="sw" id="fShiftRow"><input type="checkbox" id="fShift"> כשמשנים את שעת הסיום, להזיז גם את הבלוקים שאחריו</label>
+  <label class="sw" id="fShiftRow"><input type="checkbox" id="fShift"> להזיז את הבלוקים שאחריו לפי השינוי (בשעת הסיום או בדקות בפועל)</label>
   <div class="fld">סוג<div class="chips" id="fCat"></div></div>
   <div class="grid2">
     <label class="sw"><input type="checkbox" id="fImp"> חשוב (באדום)</label>
@@ -298,14 +302,14 @@ function render(){
     return`<div class="row${b.done?" done":""}${b.imp?" imp":""}${isNow?" now":""}" data-id="${esc(b.id)}">
       <button class="chk" data-act="tog" aria-label="סמן כבוצע"><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></button>
       <button class="body" data-act="edit"><span class="tm">${esc(b.s)} → ${esc(b.e)}${b.act!=null&&b.act!==""?" · בפועל "+esc(hm(b.act)):""}</span><span class="tx">${esc(b.t)}</span></button>
-      <span class="tag c-${esc(b.c)}">${esc(CATN[b.c]||"")}</span></div>`}).join("")
+      <span class="tag c-${esc(b.c)}">${esc(CATN[b.c]||"")}</span><button type="button" class="grip" aria-label="גרור כדי לשנות סדר"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button></div>`}).join("")
     :`<div class="empty">אין עדיין תכנית להיום.<br>${set.template?'<button class="btn pri" data-act="tpl">טען מהתבנית</button>':""}<button class="btn ghost" data-act="new">בלוק ראשון</button></div>`;
   // extras
   $("extras").innerHTML=day.extra.map(x=>`<div class="li" data-id="${esc(x.id)}"><span class="tag c-${esc(x.c)}">${esc(CATN[x.c])}</span><span class="tx">${esc(x.t||"משימה")}</span><b style="direction:ltr">${esc(hm(x.m))}</b><button class="x" data-act="delx" aria-label="מחק">×</button></div>`).join("");
   // missions
   $("missions").innerHTML=day.missions.length?day.missions.map(m=>`<div class="row${m.done?" done":""}" data-id="${esc(m.id)}">
     <button class="chk" data-act="mtog" aria-label="סמן כבוצע"><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></button>
-    <span class="tx">${esc(m.t)}</span><button class="x" data-act="mdel" aria-label="מחק">×</button></div>`).join(""):'<div class="empty">אין משימות. מה הדבר הגדול של היום?</div>';
+    <span class="tx">${esc(m.t)}</span><button class="x" data-act="mdel" aria-label="מחק">×</button><button type="button" class="grip" aria-label="גרור כדי לשנות סדר"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button></div>`).join(""):'<div class="empty">אין משימות. מה הדבר הגדול של היום?</div>';
   if(document.activeElement!==$("notes"))$("notes").value=set.notes||"";
   $("loadTpl").disabled=!set.template;$("loadTpl").style.opacity=set.template?1:.5;
 }
@@ -373,7 +377,10 @@ $("fDel").onclick=()=>{const id=editing.id;closeSheet();change(()=>{day.blocks=d
   el.addEventListener("input",()=>{if(/^\d{4}$/.test(el.value))el.value=el.value.slice(0,2)+":"+el.value.slice(2);check()});
   el.addEventListener("blur",()=>{const t=parseTime(el.value);if(t)el.value=t;check()})});
 $("sheet").onsubmit=e=>{e.preventDefault();const v={t:$("fText").value.trim(),s:parseTime($("fStart").value),e:parseTime($("fEnd").value),c:fCat,imp:$("fImp").checked,done:$("fDone").checked,act:$("fAct").value===""?null:Number($("fAct").value)};
-  const id=editing?.id,old=editing&&{s:editing.s,e:editing.e},delta=old&&$("fShift").checked?ord(v.e)-ord(old.e):0;
+  const id=editing?.id,old=editing&&{s:editing.s,e:editing.e,act:editing.act??null},doShift=!!old&&$("fShift").checked;
+  // "it actually took X minutes": with shifting on, the block's end becomes start + X
+  if(doShift&&v.act!=null&&v.act!==old.act&&v.act>0){const m=(toMin(v.s)+v.act)%1440;v.e=pad(Math.floor(m/60))+":"+pad(m%60);v.act=null}
+  const delta=doShift?ord(v.e)-ord(old.e):0;
   // shifting: when a block's end moves, every block that starts after it moves by the same amount
   const later=delta?day.blocks.filter(x=>x.id!==id&&ord(x.s)>ord(old.s)):[];
   const mv=t=>{if(!t)return t;const m=((toMin(t)+delta)%1440+1440)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)};
@@ -381,6 +388,38 @@ $("sheet").onsubmit=e=>{e.preventDefault();const v={t:$("fText").value.trim(),s:
   change(()=>{if(id){Object.assign(day.blocks.find(b=>b.id===id),v);later.forEach(x=>{x.s=mv(x.s);x.e=mv(x.e)})}else day.blocks.push({id:uid(),...v})},
     later.length?`${later.length} בלוקים הוזזו ${hm(Math.abs(delta))} ${delta>0?"מאוחר יותר":"מוקדם יותר"}`:undefined)};
 $("addBlock").onclick=()=>day&&openSheet();$("fab").onclick=()=>day&&openSheet();
+
+/* ---------- drag to reorder (blocks and tasks) ---------- */
+// schedule: the dragged block takes the slot it lands in; blocks in between move over.
+// Each block keeps its length and the gaps stay where they were, so nothing outside that stretch moves.
+function reorderBlocks(ids){
+  const old=[...day.blocks].sort((a,b)=>ord(a.s)-ord(b.s)),by=Object.fromEntries(old.map(b=>[b.id,b]));
+  const nw=ids.map(i=>by[i]);let lo=0,hi=old.length-1;
+  while(lo<=hi&&old[lo]===nw[lo])lo++;while(hi>=lo&&old[hi]===nw[hi])hi--;if(lo>hi)return;
+  const gaps=[];for(let k=lo;k<hi;k++)gaps.push(ord(old[k+1].s)-(ord(old[k].s)+dur(old[k])));
+  const fmt=m=>{m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)};
+  let t=ord(old[lo].s);
+  for(let k=lo;k<=hi;k++){const b=nw[k],L=dur(b);b.s=fmt(t);b.e=fmt(t+L);t+=L+(gaps[k-lo]||0)}}
+function startDrag(e,grip){
+  const row=grip.closest(".row"),list=row.parentElement,rows=[...list.querySelectorAll(".row[data-id]")];
+  if(rows.length<2)return;e.preventDefault();
+  const from=rows.indexOf(row),sy0=scrollY,mids=rows.map(r=>{const q=r.getBoundingClientRect();return q.top+sy0+q.height/2});
+  const h=row.getBoundingClientRect().height||58,y0=e.clientY;let to=from,lastY=y0,raf=0;
+  try{grip.setPointerCapture(e.pointerId)}catch{}
+  row.classList.add("lift");rows.forEach(r=>r!==row&&r.classList.add("slide"));
+  const update=()=>{const dy=lastY-y0+(scrollY-sy0);row.style.transform=`translateY(${dy}px)`;
+    const c=mids[from]+dy;to=0;rows.forEach((r,k)=>{if(k!==from&&mids[k]<c)to++});
+    rows.forEach((r,k)=>{if(k===from)return;r.style.transform=from<to&&k>from&&k<=to?`translateY(${-h}px)`:from>to&&k>=to&&k<from?`translateY(${h}px)`:""})};
+  const tick=()=>{const edge=70;if(lastY<edge)scrollBy(0,-10);else if(lastY>innerHeight-edge)scrollBy(0,10);update();raf=requestAnimationFrame(tick)};
+  const mv=ev=>{lastY=ev.clientY;update()};
+  const end=ev=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",end);removeEventListener("pointercancel",end);cancelAnimationFrame(raf);
+    rows.forEach(r=>{r.style.transform="";r.classList.remove("lift","slide")});
+    if(ev.type==="pointercancel"||to===from)return;
+    const ids=rows.map(r=>r.dataset.id);ids.splice(to,0,ids.splice(from,1)[0]);
+    if(list.id==="sched")change(()=>reorderBlocks(ids),"הסדר שונה");
+    else change(()=>{const by=Object.fromEntries(day.missions.map(m=>[m.id,m]));day.missions=ids.map(i=>by[i])},"הסדר שונה")};
+  addEventListener("pointermove",mv);addEventListener("pointerup",end);addEventListener("pointercancel",end);raf=requestAnimationFrame(tick)}
+document.addEventListener("pointerdown",e=>{const g=e.target.closest(".grip");if(g&&day&&(e.button===0||e.pointerType!=="mouse"))startDrag(e,g)});
 
 /* ---------- load ---------- */
 async function loadDay(){
