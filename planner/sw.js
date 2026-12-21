@@ -1,8 +1,8 @@
 // Offline support: the app works with no internet after the first open.
 // Bump VERSION whenever the app files change so phones pick up the update.
-const VERSION = "planner-v7";
+const VERSION = "planner-v8";
 const FONTS = "planner-fonts"; // kept across updates, so an update never loses the fonts offline
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-v2-192.png", "icon-v2-512.png", "icon-v2-maskable-512.png"];
+const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-v3-192.png", "icon-v3-512.png", "icon-v3-maskable-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
