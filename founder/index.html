@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Founder OS</title>
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light;
+--bg:#f5f6f2;--paper:#fff;--ink:#16201d;--mute:#66706c;--line:#e1e5df;
+--acc:#0f766e;--acc2:#e3f3ef;--warn:#b45309;--warn2:#fdf0dc;--red:#c2410c;--red2:#fde7dc;--blue:#2952cc;--blue2:#e6ecfd;--vio:#7c3aed;--vio2:#efe7fd}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:640px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px 150px}
+h1{font-size:24px;margin:0;letter-spacing:-.02em}
+h2{font-size:19px;margin:0}
+h3{font-size:16px;margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.sub{color:var(--mute);font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.streak{background:var(--warn2);color:var(--warn);font-size:15px;padding:6px 12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(20,40,30,.04)}
+.card>h3,.card>.sh{margin-bottom:10px}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.btn{border:0;border-radius:12px;min-height:44px;padding:0 14px;background:var(--acc2);color:var(--acc);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.red{background:var(--red2);color:var(--red)}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px;border-radius:10px}
+.btn.wide{width:100%}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns.grid3{display:grid;grid-template-columns:repeat(3,1fr)}
+.qa{flex-direction:column;min-height:72px;font-size:13px;gap:2px;line-height:1.2;text-align:center}
+.qa svg{width:22px;height:22px}
+.focus{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;border:0}
+.focus .sub{color:#cdeee8}
+.focus p{margin:4px 0 0;font-size:17px;font-weight:600;white-space:pre-wrap}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.tile b{display:block;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.tile span{font-size:14px;font-weight:600}
+.tile small{display:block;color:var(--mute);font-size:13px}
+.tile.big{grid-column:1/-1;display:flex;align-items:center;gap:14px}
+.tile.big b{font-size:40px}
+.note{font-size:13px;color:var(--mute);margin:-4px 0 12px;text-align:center}
+.list{list-style:none;margin:0;padding:0}
+.item{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0;padding-bottom:2px}
+.item:first-child{padding-top:2px}
+.item .main{flex:1;cursor:pointer}
+.item .t{font-weight:600;word-wrap:break-word;overflow-wrap:anywhere}
+.item .m{color:var(--mute);font-size:13px;margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{background:#eef0ec;color:#3f4a46;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600}
+.dots{letter-spacing:1px;color:var(--warn);font-size:12px}
+.st-toask{background:#eef0ec;color:#4b5552}.st-asked{background:var(--blue2);color:var(--blue)}.st-talked{background:var(--acc2);color:var(--acc)}.st-followup{background:var(--warn2);color:var(--warn)}
+.sg-idea{background:#eef0ec;color:#4b5552}.sg-scripted{background:var(--blue2);color:var(--blue)}.sg-filmed{background:var(--vio2);color:var(--vio)}.sg-posted{background:var(--acc2);color:var(--acc)}
+.r-worked{background:var(--acc2);color:var(--acc)}.r-failed{background:var(--red2);color:var(--red)}.r-unsure{background:#eef0ec;color:#4b5552}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.fchip{border:1.5px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600;white-space:nowrap;min-height:36px}
+.fchip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fchip small{opacity:.7;font-weight:500}
+.search{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}
+input[type=text],input[type=search],input[type=date],input[type=number],select,textarea{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;min-height:44px;font-size:16px}
+textarea{resize:vertical;min-height:64px}
+label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+label.f:first-child{margin-top:0}
+.hint{font-size:13px;color:var(--mute);font-weight:400}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0}
+.opt span{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:40px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;font-weight:600;font-size:14px;background:#fff}
+.opt input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}
+.opt input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+details.more summary{font-weight:600;color:var(--acc);cursor:pointer;padding:6px 0}
+.check{width:30px;height:30px;flex:none;border-radius:9px;border:2px solid #b9c2bd;background:#fff;display:grid;place-items:center;padding:0;margin-top:-2px}
+.check.on{background:var(--acc);border-color:var(--acc)}
+.check svg{width:18px;height:18px;stroke:#fff}
+.done .t{text-decoration:line-through;color:var(--mute)}
+.late{color:var(--red);font-weight:600}
+.counter{display:flex;align-items:center;gap:6px;flex:none}
+.counter b{min-width:40px;text-align:center;font-size:15px}
+.counter button{width:36px;height:36px;border-radius:10px;border:0;background:var(--acc2);color:var(--acc);font-size:20px;font-weight:700;padding:0}
+.wnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.wnav button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-size:20px}
+.wnav div{text-align:center;font-weight:700}
+.wnav small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px;background:none;border:0;padding:0;text-align:left}
+.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.bar i{display:block;height:10px;background:#eef0ec;border-radius:9px;overflow:hidden}
+.bar i u{display:block;height:100%;background:var(--acc);border-radius:9px}
+.bar span:last-child{text-align:right;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;text-align:center;padding:14px 6px}
+.pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.pipe div{border-radius:12px;padding:8px 2px}
+.pipe b{display:block;font-size:22px;line-height:1.1}
+.pipe span{font-size:12px;font-weight:600}
+.addrow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.addrow2{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+.rv p{margin:2px 0 10px;white-space:pre-wrap}
+.rv b{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+details.hist{border-bottom:1px solid var(--line);padding:10px 0}
+details.hist:last-child{border-bottom:0}
+details.hist summary{font-weight:600;cursor:pointer}
+/* nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:4px 4px max(4px,env(safe-area-inset-bottom));z-index:5}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:1px;text-decoration:none;color:var(--mute);font-size:11px;font-weight:600;padding:6px 0;border-radius:10px;min-height:50px}
+nav.tabs a svg{width:23px;height:23px}
+nav.tabs a.on{color:var(--acc);background:var(--acc2)}
+.fab{position:fixed;right:max(14px,calc(50% - 306px));bottom:calc(74px + env(safe-area-inset-bottom));z-index:6;border:0;border-radius:99px;background:var(--acc);color:#fff;font-weight:700;padding:0 18px 0 14px;height:52px;display:flex;align-items:center;gap:6px;box-shadow:0 6px 18px rgba(15,118,110,.35);font-size:15px}
+.fab svg{width:22px;height:22px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* sheet */
+#sheet{position:fixed;inset:0;z-index:20}
+#sheet .bg{position:absolute;inset:0;background:rgba(10,20,15,.45);opacity:0;transition:opacity .2s}
+#sheet .pan{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--paper);border-radius:20px 20px 0 0;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .22s ease}
+#sheet.on .bg{opacity:1}
+#sheet.on .pan{transform:none}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 8px;border-bottom:1px solid var(--line)}
+.ph button{width:40px;height:40px;border:0;background:#eef0ec;border-radius:12px;font-size:20px;line-height:1}
+#sheetBody{overflow-y:auto;padding:14px 14px max(18px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+.sfoot{display:flex;gap:8px;margin-top:16px}
+.sfoot .btn.pri{flex:1}
+.existing{font-size:13px;color:var(--acc);font-weight:600;margin-top:5px;min-height:18px}
+.toast{position:fixed;left:50%;bottom:calc(136px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;z-index:30;max-width:calc(100% - 28px);box-shadow:0 6px 18px rgba(0,0,0,.2);transition:opacity .25s}
+.linked{margin-top:14px}
+.linked h3{font-size:14px;color:var(--mute);margin:0 0 4px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<button class="fab" data-act="logConvo" aria-label="Log a conversation"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Conversation</button>
+<nav class="tabs" id="tabs"></nav>
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="bg" data-act="closeSheet"></div>
+  <div class="pan">
+    <div class="ph"><h2 id="sheetTitle"></h2><button data-act="closeSheet" aria-label="Close">×</button></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<script>
+"use strict";
+/* ---------- data ---------- */
+const KEY = "founderos.v1";
+const TYPES = ["owner", "peer", "worker"];
+const TYPE_LABEL = { owner: "Owner", peer: "Peer", worker: "Worker" };
+const STATUSES = ["toask", "asked", "talked", "followup"];
+const STATUS_LABEL = { toask: "To ask", asked: "Asked", talked: "Talked", followup: "Follow up" };
+const STAGES = ["idea", "scripted", "filmed", "posted"];
+const STAGE_LABEL = { idea: "Idea", scripted: "Scripted", filmed: "Filmed", posted: "Posted" };
+const PLATFORMS = ["TikTok", "YouTube", "Instagram", "LinkedIn", "X", "Other"];
+const RESULTS = { worked: "Worked", failed: "Failed", unsure: "Not sure yet" };
+
+function blank() {
+  return { v: 1, people: [], pains: [], convos: [], attempts: [], tasks: [], recurring: [], content: [], reviews: {}, settings: { weekStart: 0 } };
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (d && d.v === 1) { const b = blank(); for (const k in b) if (d[k] === undefined) d[k] = b[k]; return d; }
+  } catch (e) {}
+  return blank();
+}
+let db = load();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch (e) { toast("Couldn't save. Phone storage may be full."); }
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ---------- dates (local time, YYYY-MM-DD) ---------- */
+const pad = n => String(n).padStart(2, "0");
+const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const today = () => iso(new Date());
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+function weekOf(s) { const d = parse(s); d.setDate(d.getDate() - (d.getDay() - db.settings.weekStart + 7) % 7); return iso(d); }
+const inWeek = (s, w) => !!s && s >= w && s <= addDays(w, 6);
+const fmtDay = s => parse(s).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const fmtWd = s => parse(s).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+const wdShort = s => parse(s).toLocaleDateString("en-GB", { weekday: "short" });
+function weekLabel(w) {
+  const e = addDays(w, 6), a = parse(w), b = parse(e);
+  const m = d => d.toLocaleDateString("en-GB", { month: "short" });
+  return a.getMonth() === b.getMonth() ? `${a.getDate()} – ${b.getDate()} ${m(b)}` : `${a.getDate()} ${m(a)} – ${b.getDate()} ${m(b)}`;
+}
+function relWeek(w) {
+  const c = weekOf(today());
+  if (w === c) return "This week";
+  if (w === addDays(c, -7)) return "Last week";
+  if (w === addDays(c, 7)) return "Next week";
+  return "";
+}
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const byId = (arr, id) => arr.find(x => x.id === id);
+const parseTags = s => [...new Set(String(s || "").split(/[,#\n]/).map(t => t.trim().toLowerCase()).filter(Boolean))];
+const dots = n => "●".repeat(n) + "○".repeat(5 - n);
+const personName = p => (p.personId && byId(db.people, p.personId)?.name) || p.who || "Someone";
+const ICON = {
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  pain: '<path d="M12 3c-3 4-6 7-6 11a6 6 0 0 0 12 0c0-4-3-7-6-11z"/>',
+  people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/>',
+  tasks: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>',
+  content: '<rect x="3" y="5" width="14" height="14" rx="3"/><path d="M17 10l4-2.5v9L17 14"/>',
+  review: '<path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5M8 8h4"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  idea: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  down: '<path d="M12 4v12M6 11l6 6 6-6M5 20h14"/>',
+  up: '<path d="M12 20V8M6 13l6-6 6 6M5 4h14"/>'
+};
+const icon = (n, cls = "") => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${ICON[n]}</svg>`;
+let toastT;
+function toast(msg) {
+  let t = $(".toast");
+  if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.append(t); }
+  t.textContent = msg; t.style.opacity = 1;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.style.opacity = 0; }, 2200);
+}
+function allTags() {
+  const m = new Map();
+  for (const p of db.pains) for (const t of p.tags || []) m.set(t, (m.get(t) || 0) + 1);
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+
+/* ---------- recurring tasks ---------- */
+function ensureRecurring(w) {
+  let changed = false;
+  for (const r of db.recurring) {
+    if (w < weekOf(r.start)) continue;
+    if (!db.tasks.some(t => t.recurId === r.id && t.week === w)) {
+      db.tasks.push({ id: uid(), title: r.title, week: w, due: "", recurId: r.id, target: r.times, count: 0, done: false, log: [], at: Date.now() });
+      changed = true;
+    }
+  }
+  if (changed) save();
+}
+
+/* ---------- stats ---------- */
+function activityDays() {
+  const s = new Set();
+  db.convos.forEach(c => s.add(c.date));
+  db.pains.forEach(p => s.add(p.date));
+  db.attempts.forEach(a => s.add(a.date));
+  db.content.forEach(c => { s.add(c.created); if (c.stage === "posted") s.add(c.posted); });
+  db.tasks.forEach(t => (t.log || []).forEach(d => s.add(d)));
+  Object.values(db.reviews).forEach(r => s.add(r.saved));
+  db.people.forEach(p => s.add(p.created));
+  s.delete(undefined); s.delete("");
+  return s;
+}
+function streak() {
+  const s = activityDays(), t = today();
+  let d = s.has(t) ? t : addDays(t, -1), n = 0;
+  while (s.has(d)) { n++; d = addDays(d, -1); }
+  let best = 0, run = 0, prev = null;
+  for (const day of [...s].sort()) { run = prev && addDays(prev, 1) === day ? run + 1 : 1; best = Math.max(best, run); prev = day; }
+  return { n, best, today: s.has(t) };
+}
+function stats(w) {
+  const posted = db.content.filter(c => c.stage === "posted");
+  const fails = db.attempts.filter(a => a.result === "failed");
+  return {
+    convos: [db.convos.filter(c => inWeek(c.date, w)).length, db.convos.length],
+    attempts: [db.attempts.filter(a => inWeek(a.date, w)).length, db.attempts.length],
+    posted: [posted.filter(c => inWeek(c.posted, w)).length, posted.length],
+    fails: [fails.filter(a => inWeek(a.date, w)).length, fails.length],
+    pains: [db.pains.filter(p => inWeek(p.date, w)).length, db.pains.length]
+  };
+}
+
+/* ---------- UI state ---------- */
+const ui = {
+  pains: { q: "", tag: "", type: "", sort: "new" },
+  people: { status: "", q: "" },
+  content: { stage: "active" },
+  tweek: null, rweek: null
+};
+const TABS = [["home", "Home"], ["pains", "Pains"], ["people", "People"], ["tasks", "Tasks"], ["content", "Content"], ["review", "Review"]];
+const route = () => { const h = location.hash.slice(1); return TABS.some(t => t[0] === h) ? h : "home"; };
+
+function render() {
+  const r = route();
+  $("#tabs").innerHTML = TABS.map(([k, l]) => `<a href="#${k}" class="${k === r ? "on" : ""}" ${k === r ? 'aria-current="page"' : ""}>${icon(k === "pains" ? "pain" : k)}${l}</a>`).join("");
+  $("#app").innerHTML = VIEWS[r]();
+  document.title = r === "home" ? "Founder OS" : TABS.find(t => t[0] === r)[1] + " · Founder OS";
+}
+
+/* ---------- views ---------- */
+const VIEWS = {};
+
+VIEWS.home = () => {
+  const w = weekOf(today());
+  ensureRecurring(w);
+  const s = stats(w), st = streak();
+  const lastRev = db.reviews[addDays(w, -7)];
+  const tasks = db.tasks.filter(t => t.week === w);
+  const open = tasks.filter(t => !t.done).sort(taskSort).slice(0, 4);
+  const stageN = k => db.content.filter(c => c.stage === k).length;
+  const top = allTags().slice(0, 3);
+  const tile = (n, label, all) => `<div class="tile"><b>${n}</b><span>${label}</span><small>${all} all time</small></div>`;
+  return `
+  <div class="top"><div><h1>Founder OS</h1><div class="sub">${fmtWd(today())} · ${weekLabel(w)}</div></div>
+    <span class="pill streak" title="Days in a row with something logged">🔥 ${st.n} day${st.n === 1 ? "" : "s"}</span></div>
+  ${lastRev && lastRev.focus ? `<div class="card focus"><div class="sub">This week's focus</div><p>${esc(lastRev.focus)}</p></div>` : ""}
+  <div class="btns grid3" style="margin-bottom:12px">
+    <button class="btn qa" data-act="logConvo">${icon("chat")}Log conversation</button>
+    <button class="btn qa" data-act="newAttempt">${icon("bolt")}Log attempt</button>
+    <button class="btn qa" data-act="newContent">${icon("idea")}Content idea</button>
+  </div>
+  <div class="tiles">
+    ${tile(s.convos[0], "Conversations", s.convos[1])}
+    ${tile(s.attempts[0], "Attempts", s.attempts[1])}
+    ${tile(s.posted[0], "Videos posted", s.posted[1])}
+    ${tile(s.fails[0], "Failures logged", s.fails[1])}
+    <div class="tile big"><b>${st.n}</b><div><span>Day streak</span><small>${st.today ? "Today counts. " : "Log something today to keep it going. "}Best: ${st.best}</small></div></div>
+  </div>
+  <p class="note">This week's numbers count attempts, not outcomes.</p>
+  <div class="card">
+    <div class="sh"><h3>Tasks this week</h3><a class="btn sm" href="#tasks">All tasks</a></div>
+    ${open.length ? `<ul class="list">${open.map(taskRow).join("")}</ul>` : `<div class="empty">${tasks.length ? "Everything for this week is done." : "No tasks for this week yet."}</div>`}
+  </div>
+  <div class="card">
+    <div class="sh"><h3>Content pipeline</h3><a class="btn sm" href="#content">Open</a></div>
+    <div class="pipe">${STAGES.map(k => `<div class="sg-${k}"><b>${stageN(k)}</b><span>${STAGE_LABEL[k]}</span></div>`).join("")}</div>
+  </div>
+  <div class="card">
+    <div class="sh"><h3>Pains that come up most</h3><a class="btn sm" href="#pains">Pain log</a></div>
+    ${top.length ? tagBars(top) : `<div class="empty">Tag the pains you hear and the common ones show up here.</div>`}
+  </div>
+  <div class="card">
+    <h3>Your data</h3>
+    <p class="sub" style="margin:0 0 10px">Everything stays on this phone. Export a backup now and then.</p>
+    <div class="btns">
+      <button class="btn sm" data-act="exportJson">${icon("down")}Backup (JSON)</button>
+      <button class="btn sm" data-act="exportCsvMenu">${icon("down")}CSV files</button>
+      <button class="btn sm ghost" data-act="importJson">${icon("up")}Restore</button>
+    </div>
+    <label class="f" for="ws" style="margin-top:14px">Week starts on</label>
+    <select id="ws" data-change="weekStart" style="max-width:200px"><option value="0" ${db.settings.weekStart === 0 ? "selected" : ""}>Sunday</option><option value="1" ${db.settings.weekStart === 1 ? "selected" : ""}>Monday</option></select>
+  </div>`;
+};
+
+function tagBars(list) {
+  const max = list[0][1];
+  return `<div class="bars">${list.map(([t, n]) => `<button class="bar" data-act="filterTag" data-id="${esc(t)}"><span>${esc(t)}</span><i><u style="width:${Math.round(n / max * 100)}%"></u></i><span>${n}</span></button>`).join("")}</div>`;
+}
+
+VIEWS.pains = () => {
+  const f = ui.pains;
+  const tags = allTags();
+  let list = db.pains.filter(p => {
+    if (f.tag && !(p.tags || []).includes(f.tag)) return false;
+    if (f.type) { const per = byId(db.people, p.personId); if (!per || per.type !== f.type) return false; }
+    if (f.q) { const q = f.q.toLowerCase(); if (![p.pain, p.current, p.cost, personName(p), (p.tags || []).join(" ")].join(" ").toLowerCase().includes(q)) return false; }
+    return true;
+  });
+  const tagCount = new Map(tags);
+  const freq = p => Math.max(0, ...(p.tags || []).map(t => tagCount.get(t) || 0));
+  const sorts = {
+    new: (a, b) => b.date.localeCompare(a.date) || b.at - a.at,
+    care: (a, b) => b.care - a.care || b.date.localeCompare(a.date),
+    common: (a, b) => freq(b) - freq(a) || b.care - a.care
+  };
+  list.sort(sorts[f.sort]);
+  return `
+  <div class="top"><div><h1>Pain log</h1><div class="sub">${db.pains.length} pain${db.pains.length === 1 ? "" : "s"} logged</div></div>
+    <button class="btn pri" data-act="newPain">+ Pain</button></div>
+  ${tags.length ? `<div class="card"><h3>Come up most</h3>${tagBars(tags.slice(0, 6))}</div>` : ""}
+  <div class="search"><input type="search" placeholder="Search pains" value="${esc(f.q)}" data-input="painQ" aria-label="Search pains">
+    <select data-change="painSort" aria-label="Sort"><option value="new" ${f.sort === "new" ? "selected" : ""}>Newest</option><option value="care" ${f.sort === "care" ? "selected" : ""}>Care score</option><option value="common" ${f.sort === "common" ? "selected" : ""}>Most common</option></select></div>
+  <div class="chips">
+    <button class="fchip ${!f.type ? "on" : ""}" data-act="painType" data-id="">All people</button>
+    ${TYPES.map(t => `<button class="fchip ${f.type === t ? "on" : ""}" data-act="painType" data-id="${t}">${TYPE_LABEL[t]}s</button>`).join("")}
+  </div>
+  ${f.tag ? `<div class="chips"><button class="fchip on" data-act="filterTag" data-id="">#${esc(f.tag)} ✕</button></div>` : ""}
+  <div class="card"><ul class="list" id="painList">${list.length ? list.map(painRow).join("") : `<li class="empty">${db.pains.length ? "No pains match." : "No pains yet. Tap Conversation after you talk to someone."}</li>`}</ul></div>`;
+};
+function painRow(p) {
+  const per = byId(db.people, p.personId);
+  return `<li class="item"><div class="main" data-act="editPain" data-id="${p.id}">
+    <div class="t">${esc(p.pain)}</div>
+    <div class="m"><span>${esc(personName(p))}${per ? " · " + TYPE_LABEL[per.type] : ""}</span><span>${fmtDay(p.date)}</span><span class="dots" title="Care ${p.care} of 5">${dots(p.care)}</span>${p.cost ? `<span>💸 ${esc(p.cost)}</span>` : ""}</div>
+    ${(p.tags || []).length ? `<div class="m">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
+  </div></li>`;
+}
+
+VIEWS.people = () => {
+  const f = ui.people;
+  const cnt = k => db.people.filter(p => p.status === k).length;
+  let list = db.people.filter(p => (!f.status || p.status === f.status) && (!f.q || (p.name + " " + p.how + " " + p.notes).toLowerCase().includes(f.q.toLowerCase())));
+  const order = { followup: 0, toask: 1, asked: 2, talked: 3 };
+  list.sort((a, b) => order[a.status] - order[b.status] || (b.lastTalked || b.created).localeCompare(a.lastTalked || a.created));
+  return `
+  <div class="top"><div><h1>People</h1><div class="sub">${db.people.length} contact${db.people.length === 1 ? "" : "s"}</div></div>
+    <button class="btn pri" data-act="newPerson">+ Person</button></div>
+  <div class="chips">
+    <button class="fchip ${!f.status ? "on" : ""}" data-act="peopleStatus" data-id="">All <small>${db.people.length}</small></button>
+    ${STATUSES.map(s => `<button class="fchip ${f.status === s ? "on" : ""}" data-act="peopleStatus" data-id="${s}">${STATUS_LABEL[s]} <small>${cnt(s)}</small></button>`).join("")}
+  </div>
+  <div class="search" style="grid-template-columns:1fr"><input type="search" placeholder="Search people" value="${esc(f.q)}" data-input="peopleQ" aria-label="Search people"></div>
+  <div class="card"><ul class="list" id="peopleList">${list.length ? list.map(personRow).join("") : `<li class="empty">${db.people.length ? "Nobody here." : "Add people you want to talk to, then move them along: to ask → asked → talked."}</li>`}</ul></div>`;
+};
+const NEXT = { toask: ["asked", "Mark asked"], asked: ["talked", "Talked"], talked: ["followup", "Follow up"], followup: ["talked", "Talked"] };
+function personRow(p) {
+  const n = db.pains.filter(x => x.personId === p.id).length;
+  const [, lbl] = NEXT[p.status];
+  return `<li class="item"><div class="main" data-act="editPerson" data-id="${p.id}">
+    <div class="t">${esc(p.name)}</div>
+    <div class="m"><span class="pill st-${p.status}">${STATUS_LABEL[p.status]}</span><span>${TYPE_LABEL[p.type]}</span>${n ? `<span>${n} pain${n === 1 ? "" : "s"}</span>` : ""}${p.lastTalked ? `<span>talked ${fmtDay(p.lastTalked)}</span>` : ""}</div>
+    ${p.how ? `<div class="m">${esc(p.how)}</div>` : ""}
+  </div><button class="btn sm" data-act="advance" data-id="${p.id}">${lbl}</button></li>`;
+}
+
+const taskSort = (a, b) => (!!a.recurId === !!b.recurId ? 0 : a.recurId ? -1 : 1) || (a.done - b.done) || ((a.due || "9") > (b.due || "9") ? 1 : (a.due || "9") < (b.due || "9") ? -1 : 0) || a.at - b.at;
+function taskRow(t) {
+  const late = !t.done && t.due && t.due < today();
+  const due = t.due ? (t.due === today() ? "Today" : fmtWd(t.due)) : "";
+  const multi = t.target > 1;
+  return `<li class="item ${t.done ? "done" : ""}">
+    ${multi ? "" : `<button class="check ${t.done ? "on" : ""}" data-act="toggleTask" data-id="${t.id}" aria-label="${t.done ? "Mark not done" : "Mark done"}: ${esc(t.title)}">${t.done ? icon("check") : ""}</button>`}
+    <div class="main" data-act="editTask" data-id="${t.id}"><div class="t">${esc(t.title)}</div>
+    <div class="m">${t.recurId ? `<span class="tag">↻ weekly</span>` : ""}${due ? `<span class="${late ? "late" : ""}">${late ? "Was due " : ""}${due}</span>` : ""}</div></div>
+    ${multi ? `<div class="counter"><button data-act="decTask" data-id="${t.id}" aria-label="One less">−</button><b class="${t.done ? "" : ""}">${t.count}/${t.target}</b><button data-act="incTask" data-id="${t.id}" aria-label="One more">+</button></div>` : ""}
+  </li>`;
+}
+
+VIEWS.tasks = () => {
+  const cur = weekOf(today());
+  const w = ui.tweek || cur;
+  ensureRecurring(w);
+  const tasks = db.tasks.filter(t => t.week === w).sort(taskSort);
+  const done = tasks.filter(t => t.done).length;
+  const unfinished = tasks.filter(t => !t.done && !t.recurId).length;
+  const days = [...Array(7)].map((_, i) => addDays(w, i));
+  const defDue = w === cur ? today() : "";
+  return `
+  <div class="top"><div><h1>Tasks</h1><div class="sub">${done} of ${tasks.length} done</div></div>
+    <button class="btn" data-act="manageRecurring">↻ Repeating</button></div>
+  <div class="wnav"><button data-act="tweek" data-id="-7" aria-label="Previous week">‹</button><div>${weekLabel(w)}<small>${relWeek(w) || "&nbsp;"}</small></div><button data-act="tweek" data-id="7" aria-label="Next week">›</button></div>
+  <form class="card" data-form="addTask">
+    <div class="addrow"><input type="text" name="title" placeholder="Add a task for this week" aria-label="New task" required autocomplete="off"><button class="btn pri">Add</button></div>
+    <select name="due" aria-label="Due day" style="margin-top:8px"><option value="">No day</option>${days.map(d => `<option value="${d}" ${d === defDue ? "selected" : ""}>${d === today() ? "Today, " : ""}${fmtWd(d)}</option>`).join("")}</select>
+  </form>
+  <div class="card"><ul class="list" id="taskList">${tasks.length ? tasks.map(taskRow).join("") : `<li class="empty">No tasks this week.</li>`}</ul></div>
+  ${unfinished && w <= cur ? `<button class="btn ghost wide" data-act="carryOver">Move ${unfinished} unfinished to next week</button>` : ""}`;
+};
+
+VIEWS.content = () => {
+  const f = ui.content;
+  const cnt = k => db.content.filter(c => c.stage === k).length;
+  let list = db.content.filter(c => f.stage === "all" || (f.stage === "active" ? c.stage !== "posted" : c.stage === f.stage));
+  list.sort((a, b) => a.stage === "posted" && b.stage === "posted" ? (b.posted || "").localeCompare(a.posted || "") || b.at - a.at : STAGES.indexOf(b.stage) - STAGES.indexOf(a.stage) || b.at - a.at);
+  const w = weekOf(today());
+  const pw = db.content.filter(c => c.stage === "posted" && inWeek(c.posted, w));
+  const sum = (a, k) => a.reduce((s, c) => s + (+c[k] || 0), 0);
+  const allPosted = db.content.filter(c => c.stage === "posted");
+  return `
+  <div class="top"><div><h1>Content</h1><div class="sub">${pw.length} posted this week · ${sum(allPosted, "views").toLocaleString("en")} views all time</div></div>
+    <button class="btn pri" data-act="newContent">+ Idea</button></div>
+  <div class="chips">
+    <button class="fchip ${f.stage === "active" ? "on" : ""}" data-act="contentStage" data-id="active">In progress <small>${db.content.length - cnt("posted")}</small></button>
+    ${STAGES.map(s => `<button class="fchip ${f.stage === s ? "on" : ""}" data-act="contentStage" data-id="${s}">${STAGE_LABEL[s]} <small>${cnt(s)}</small></button>`).join("")}
+    <button class="fchip ${f.stage === "all" ? "on" : ""}" data-act="contentStage" data-id="all">All</button>
+  </div>
+  <div class="card"><ul class="list" id="contentList">${list.length ? list.map(contentRow).join("") : `<li class="empty">${db.content.length ? "Nothing here." : "No content yet. Add an idea, or turn a pain or a failure into one."}</li>`}</ul></div>`;
+};
+function contentRow(c) {
+  const i = STAGES.indexOf(c.stage);
+  return `<li class="item"><div class="main" data-act="editContent" data-id="${c.id}">
+    <div class="t">${esc(c.title)}</div>
+    <div class="m"><span class="pill sg-${c.stage}">${STAGE_LABEL[c.stage]}</span>${c.platform ? `<span>${esc(c.platform)}</span>` : ""}${c.stage === "posted" && c.posted ? `<span>${fmtDay(c.posted)}</span>` : ""}${c.stage === "posted" ? `<span>👁 ${(+c.views || 0).toLocaleString("en")}</span><span>♥ ${(+c.likes || 0).toLocaleString("en")}</span>` : ""}${c.source ? `<span>from a ${c.source.kind === "pain" ? "pain" : "failure"}</span>` : ""}</div>
+  </div>${i < 3 ? `<button class="btn sm" data-act="advanceContent" data-id="${c.id}">→ ${STAGE_LABEL[STAGES[i + 1]]}</button>` : ""}</li>`;
+}
+
+VIEWS.review = () => {
+  const cur = weekOf(today());
+  const w = ui.rweek || cur;
+  const s = stats(w);
+  const r = db.reviews[w] || {};
+  const atts = db.attempts.filter(a => inWeek(a.date, w)).sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at);
+  const hist = Object.entries(db.reviews).filter(([k]) => k !== w).sort((a, b) => b[0].localeCompare(a[0]));
+  return `
+  <div class="top"><div><h1>Weekly review</h1><div class="sub">What you tried, what failed, what's next</div></div></div>
+  <div class="wnav"><button data-act="rweek" data-id="-7" aria-label="Previous week">‹</button><div>${weekLabel(w)}<small>${relWeek(w) || "&nbsp;"}</small></div><button data-act="rweek" data-id="7" aria-label="Next week">›</button></div>
+  <div class="pipe" style="margin-bottom:12px">
+    <div class="sg-idea"><b>${s.convos[0]}</b><span>Talks</span></div><div class="sg-scripted"><b>${s.attempts[0]}</b><span>Attempts</span></div>
+    <div class="sg-posted"><b>${s.posted[0]}</b><span>Posted</span></div><div style="background:var(--red2);color:var(--red)"><b>${s.fails[0]}</b><span>Failures</span></div>
+  </div>
+  <div class="card">
+    <div class="sh"><h3>Attempts this week</h3><button class="btn sm" data-act="newAttempt">+ Attempt</button></div>
+    <ul class="list">${atts.length ? atts.map(attemptRow).join("") : `<li class="empty">Log each thing you try, even small ones. Failures count too.</li>`}</ul>
+  </div>
+  <form class="card" data-form="review" data-id="${w}">
+    <div class="sh"><h3>${r.saved ? "Your review" : "Write the review"}</h3>${atts.length ? `<button type="button" class="btn sm" data-act="fillReview">Fill from log</button>` : ""}</div>
+    <label class="f" for="rv1">What I tried</label><textarea id="rv1" name="tried" rows="3">${esc(r.tried)}</textarea>
+    <label class="f" for="rv2">What failed</label><textarea id="rv2" name="failed" rows="3">${esc(r.failed)}</textarea>
+    <label class="f" for="rv3">What I learned</label><textarea id="rv3" name="learned" rows="3">${esc(r.learned)}</textarea>
+    <label class="f" for="rv4">Next week's focus <span class="hint">· shows on Home all next week</span></label><textarea id="rv4" name="focus" rows="2">${esc(r.focus)}</textarea>
+    <button class="btn pri wide" style="margin-top:14px">${r.saved ? "Update review" : "Save review"}</button>
+    ${r.saved ? `<p class="sub" style="text-align:center;margin:8px 0 0">Saved ${fmtWd(r.saved)}</p>` : ""}
+  </form>
+  <div class="card"><h3>Past reviews</h3>
+    ${hist.length ? hist.map(([k, v]) => `<details class="hist"><summary>${weekLabel(k)}${v.focus ? ` · <span class="sub">${esc(v.focus.slice(0, 40))}${v.focus.length > 40 ? "…" : ""}</span>` : ""}</summary><div class="rv" style="margin-top:8px">
+      ${[["Tried", v.tried], ["Failed", v.failed], ["Learned", v.learned], ["Focus", v.focus]].map(([l, t]) => t ? `<b>${l}</b><p>${esc(t)}</p>` : "").join("")}
+      <button class="btn sm ghost" data-act="rweekGo" data-id="${k}">Open this week</button></div></details>`).join("") : `<div class="empty">Your saved reviews collect here.</div>`}
+  </div>`;
+};
+function attemptRow(a) {
+  return `<li class="item"><div class="main" data-act="editAttempt" data-id="${a.id}">
+    <div class="t">${esc(a.what)}</div>
+    <div class="m"><span class="pill r-${a.result}">${RESULTS[a.result]}</span><span>${fmtWd(a.date)}</span></div>
+    ${a.lesson ? `<div class="m">Lesson: ${esc(a.lesson)}</div>` : ""}
+  </div>${a.result === "failed" ? `<button class="btn sm" data-act="attemptToContent" data-id="${a.id}" title="Turn into a content idea">${icon("idea")}</button>` : ""}</li>`;
+}
+
+/* ---------- sheets ---------- */
+let sheetOpen = false;
+function openSheet(title, html, mount) {
+  $("#sheetTitle").textContent = title;
+  const body = $("#sheetBody");
+  body.innerHTML = html; body.scrollTop = 0;
+  const s = $("#sheet");
+  s.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add("on")));
+  if (!sheetOpen) history.pushState({ sheet: 1 }, "");
+  sheetOpen = true;
+  if (mount) mount(body);
+}
+function closeSheet(fromPop) {
+  if (!sheetOpen) return;
+  sheetOpen = false;
+  const s = $("#sheet");
+  s.classList.remove("on");
+  setTimeout(() => { if (!sheetOpen) { s.hidden = true; $("#sheetBody").innerHTML = ""; } }, 230);
+  if (!fromPop && history.state && history.state.sheet) history.back();
+}
+addEventListener("popstate", () => { if (sheetOpen) closeSheet(true); });
+
+const radios = (name, opts, val) => `<div class="opts" role="radiogroup">${opts.map(([v, l]) => `<label class="opt"><input type="radio" name="${name}" value="${v}" ${String(v) === String(val) ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>`;
+const careOpts = [1, 2, 3, 4, 5].map(n => [n, n]);
+function tagHelper() {
+  const t = allTags().slice(0, 10);
+  return t.length ? `<div class="chips" style="margin:6px 0 0">${t.map(([x]) => `<button type="button" class="fchip" data-act="addTag" data-id="${esc(x)}">+ ${esc(x)}</button>`).join("")}</div>` : "";
+}
+function peopleList() { return `<datalist id="peopleDL">${db.people.map(p => `<option value="${esc(p.name)}">`).join("")}</datalist>`; }
+function findPerson(name) { const n = name.trim().toLowerCase(); return db.people.find(p => p.name.trim().toLowerCase() === n); }
+function recentPeople() {
+  return [...db.people].sort((a, b) => (b.lastTalked || b.created || "").localeCompare(a.lastTalked || a.created || "") || b.at - a.at).slice(0, 6);
+}
+function personPicker(name) {
+  const rec = recentPeople();
+  return `<label class="f" for="pname">Who</label>
+    <input type="text" id="pname" name="name" list="peopleDL" value="${esc(name || "")}" placeholder="Name" autocomplete="off" data-input="whoTyped">${peopleList()}
+    ${rec.length ? `<div class="chips" style="margin:6px 0 0">${rec.map(p => `<button type="button" class="fchip" data-act="pickPerson" data-id="${esc(p.name)}">${esc(p.name)}</button>`).join("")}</div>` : ""}
+    <div class="existing" id="whoInfo"></div>
+    <div id="newPerson" hidden>
+      <label class="f">They are a</label>${radios("ptype", TYPES.map(t => [t, TYPE_LABEL[t]]), "owner")}
+      <label class="f" for="phow">How I know them <span class="hint">· optional</span></label><input type="text" id="phow" name="how" placeholder="e.g. my gym, cousin's shop">
+    </div>`;
+}
+function whoTyped(input) {
+  const v = input.value.trim(), p = v && findPerson(v);
+  const info = $("#whoInfo"), np = $("#newPerson");
+  if (!info) return;
+  if (p) { info.textContent = `✓ ${TYPE_LABEL[p.type]} · ${STATUS_LABEL[p.status]}`; np.hidden = true; }
+  else { info.textContent = v ? "New contact" : ""; np.hidden = !v; }
+}
+function getOrMakePerson(fd, date) {
+  const name = String(fd.get("name") || "").trim();
+  if (!name) return null;
+  let p = findPerson(name);
+  if (!p) {
+    p = { id: uid(), name, type: fd.get("ptype") || "owner", how: String(fd.get("how") || "").trim(), status: "toask", notes: "", created: date || today(), at: Date.now(), lastTalked: "" };
+    db.people.push(p);
+  }
+  return p;
+}
+
+function logConvoSheet(personId) {
+  const per = personId && byId(db.people, personId);
+  openSheet("Log a conversation", `<form data-form="convo">
+    ${personPicker(per ? per.name : "")}
+    <label class="f" for="cpain">The pain they mentioned <span class="hint">· optional</span></label>
+    <textarea id="cpain" name="pain" rows="2" placeholder="What's hard or annoying for them?"></textarea>
+    <label class="f">How much they care</label>${radios("care", careOpts, 3)}
+    <label class="f" for="ctags">Tags <span class="hint">· separate with commas</span></label>
+    <input type="text" id="ctags" name="tags" placeholder="e.g. scheduling, invoices" autocomplete="off">${tagHelper()}
+    <details class="more"><summary>More details</summary>
+      <label class="f" for="ccur">How they solve it today</label><input type="text" id="ccur" name="current">
+      <label class="f" for="ccost">What it costs them</label><input type="text" id="ccost" name="cost" placeholder="time, money, stress">
+      <label class="f" for="cnote">Notes</label><textarea id="cnote" name="note" rows="2"></textarea>
+      <label class="f" for="cdate">Date</label><input type="date" id="cdate" name="date" value="${today()}" max="${today()}">
+    </details>
+    <div class="sfoot"><button class="btn pri">Save conversation</button></div>
+  </form>`, b => { const i = b.querySelector("#pname"); whoTyped(i); if (!per) setTimeout(() => { if (i.isConnected) i.focus(); }, 250); });
+}
+
+function painSheet(id) {
+  const p = id ? byId(db.pains, id) : null;
+  const who = p ? personName(p) : "";
+  openSheet(p ? "Pain" : "Add a pain", `<form data-form="pain" data-id="${p ? p.id : ""}">
+    ${personPicker(who)}
+    <label class="f" for="ppain">The pain</label>
+    <textarea id="ppain" name="pain" rows="3" required>${esc(p?.pain)}</textarea>
+    <label class="f" for="pcur">How they solve it today</label><input type="text" id="pcur" name="current" value="${esc(p?.current)}">
+    <label class="f" for="pcost">What it costs them</label><input type="text" id="pcost" name="cost" value="${esc(p?.cost)}" placeholder="time, money, stress">
+    <label class="f">How much they care</label>${radios("care", careOpts, p ? p.care : 3)}
+    <label class="f" for="ptags">Tags <span class="hint">· separate with commas</span></label>
+    <input type="text" id="ptags" name="tags" value="${esc((p?.tags || []).join(", "))}" autocomplete="off">${tagHelper()}
+    <label class="f" for="pdate">Date</label><input type="date" id="pdate" name="date" value="${p ? p.date : today()}">
+    <div class="sfoot"><button class="btn pri">Save</button>${p ? `<button type="button" class="btn red" data-act="delPain" data-id="${p.id}">Delete</button>` : ""}</div>
+    ${p ? `<button type="button" class="btn wide" style="margin-top:10px" data-act="painToContent" data-id="${p.id}">${icon("idea")}Turn into a content idea</button>` : ""}
+  </form>`, b => whoTyped(b.querySelector("#pname")));
+}
+
+function personSheet(id) {
+  const p = id ? byId(db.people, id) : null;
+  const pains = p ? db.pains.filter(x => x.personId === p.id).sort((a, b) => b.date.localeCompare(a.date)) : [];
+  const convos = p ? db.convos.filter(c => c.personId === p.id).sort((a, b) => b.date.localeCompare(a.date)) : [];
+  openSheet(p ? p.name : "Add a person", `<form data-form="person" data-id="${p ? p.id : ""}">
+    <label class="f" for="pn">Name</label><input type="text" id="pn" name="name" value="${esc(p?.name)}" required autocomplete="off">
+    <label class="f">Type</label>${radios("type", TYPES.map(t => [t, TYPE_LABEL[t]]), p ? p.type : "owner")}
+    <label class="f" for="ph">How I know them</label><input type="text" id="ph" name="how" value="${esc(p?.how)}">
+    <label class="f">Status</label>${radios("status", STATUSES.map(s => [s, STATUS_LABEL[s]]), p ? p.status : "toask")}
+    <label class="f" for="pnotes">Notes</label><textarea id="pnotes" name="notes" rows="3">${esc(p?.notes)}</textarea>
+    <div class="sfoot"><button class="btn pri">Save</button>${p ? `<button type="button" class="btn red" data-act="delPerson" data-id="${p.id}">Delete</button>` : ""}</div>
+  </form>
+  ${p ? `<button class="btn wide" style="margin-top:10px" data-act="logConvoWith" data-id="${p.id}">${icon("chat")}Log a conversation with ${esc(p.name)}</button>
+  <div class="linked"><h3>Pains (${pains.length})</h3><ul class="list">${pains.length ? pains.map(painRow).join("") : `<li class="empty">None yet.</li>`}</ul></div>
+  <div class="linked"><h3>Conversations (${convos.length})</h3><ul class="list">${convos.length ? convos.map(c => `<li class="item"><div class="main"><div class="t">${fmtWd(c.date)}</div>${c.note ? `<div class="m">${esc(c.note)}</div>` : ""}</div><button class="btn sm ghost" data-act="delConvo" data-id="${c.id}" aria-label="Delete conversation">✕</button></li>`).join("") : `<li class="empty">None yet.</li>`}</ul></div>` : ""}`);
+}
+
+function taskSheet(id) {
+  const t = byId(db.tasks, id);
+  if (!t) return;
+  const days = [...Array(7)].map((_, i) => addDays(t.week, i));
+  openSheet("Task", `<form data-form="task" data-id="${t.id}">
+    <label class="f" for="tt">Task</label><input type="text" id="tt" name="title" value="${esc(t.title)}" required>
+    ${t.recurId ? `<p class="sub">Repeats every week, ${t.target} time${t.target === 1 ? "" : "s"}. Change the repeat under ↻ Repeating.</p>` :
+      `<label class="f" for="td">Day</label><select id="td" name="due"><option value="">No day</option>${days.map(d => `<option value="${d}" ${d === t.due ? "selected" : ""}>${fmtWd(d)}</option>`).join("")}</select>`}
+    <div class="sfoot"><button class="btn pri">Save</button><button type="button" class="btn red" data-act="delTask" data-id="${t.id}">Delete</button></div>
+  </form>`);
+}
+
+function recurringSheet() {
+  openSheet("Repeating tasks", `<p class="sub" style="margin-top:0">These show up in every week's list. Use times per week for things like "post 3 videos".</p>
+    <ul class="list">${db.recurring.length ? db.recurring.map(r => `<li class="item"><div class="main"><div class="t">${esc(r.title)}</div><div class="m">${r.times}× a week · since ${fmtDay(r.start)}</div></div><button class="btn sm red" data-act="delRecurring" data-id="${r.id}">Stop</button></li>`).join("") : `<li class="empty">No repeating tasks yet.</li>`}</ul>
+    <form data-form="recurring" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+      <label class="f" for="rt">New repeating task</label><input type="text" id="rt" name="title" placeholder="e.g. Post videos" required autocomplete="off">
+      <label class="f" for="rn">Times per week</label><input type="number" id="rn" name="times" min="1" max="21" value="1" inputmode="numeric">
+      <div class="sfoot"><button class="btn pri">Add</button></div>
+    </form>`);
+}
+
+function contentSheet(id) {
+  const c = id ? byId(db.content, id) : null;
+  const src = c?.source ? (c.source.kind === "pain" ? byId(db.pains, c.source.id) : byId(db.attempts, c.source.id)) : null;
+  openSheet(c ? "Content" : "New content idea", `<form data-form="content" data-id="${c ? c.id : ""}">
+    <label class="f" for="ct">Title or hook</label><input type="text" id="ct" name="title" value="${esc(c?.title)}" required autocomplete="off">
+    <label class="f" for="cn">Notes / script</label><textarea id="cn" name="notes" rows="4">${esc(c?.notes)}</textarea>
+    <label class="f">Stage</label>${radios("stage", STAGES.map(s => [s, STAGE_LABEL[s]]), c ? c.stage : "idea")}
+    <label class="f">Platform</label>${radios("platform", PLATFORMS.map(p => [p, p]), c?.platform || "")}
+    <div id="postedFields">
+      <label class="f" for="cp">Posted on</label><input type="date" id="cp" name="posted" value="${esc(c?.posted || today())}">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label class="f" for="cv">Views</label><input type="number" id="cv" name="views" min="0" inputmode="numeric" value="${esc(c?.views ?? "")}"></div>
+        <div><label class="f" for="cl">Likes</label><input type="number" id="cl" name="likes" min="0" inputmode="numeric" value="${esc(c?.likes ?? "")}"></div>
+      </div>
+    </div>
+    ${src ? `<p class="sub">From a ${c.source.kind === "pain" ? "pain: " + esc(src.pain) : "failure: " + esc(src.what)}</p>` : ""}
+    <div class="sfoot"><button class="btn pri">Save</button>${c ? `<button type="button" class="btn red" data-act="delContent" data-id="${c.id}">Delete</button>` : ""}</div>
+  </form>`, b => {
+    const f = b.querySelector("form");
+    const upd = () => { b.querySelector("#postedFields").hidden = f.querySelector("[name=stage]:checked")?.value !== "posted"; };
+    f.addEventListener("change", upd); upd();
+  });
+}
+
+function attemptSheet(id) {
+  const a = id ? byId(db.attempts, id) : null;
+  openSheet(a ? "Attempt" : "Log an attempt", `<form data-form="attempt" data-id="${a ? a.id : ""}">
+    <label class="f" for="aw">What did you try?</label><textarea id="aw" name="what" rows="2" required placeholder="e.g. Cold DM'd 10 shop owners">${esc(a?.what)}</textarea>
+    <label class="f">How did it go?</label>${radios("result", Object.entries(RESULTS), a ? a.result : "unsure")}
+    <label class="f" for="al">Lesson <span class="hint">· optional</span></label><textarea id="al" name="lesson" rows="2">${esc(a?.lesson)}</textarea>
+    <label class="f" for="ad">Date</label><input type="date" id="ad" name="date" value="${a ? a.date : today()}">
+    <div class="sfoot"><button class="btn pri">Save</button>${a ? `<button type="button" class="btn red" data-act="delAttempt" data-id="${a.id}">Delete</button>` : ""}</div>
+    ${a && a.result === "failed" ? `<button type="button" class="btn wide" style="margin-top:10px" data-act="attemptToContent" data-id="${a.id}">${icon("idea")}Turn into a content idea</button>` : ""}
+  </form>`, b => { if (!a) setTimeout(() => b.querySelector("#aw")?.focus(), 250); });
+}
+
+/* ---------- content from pains / failures ---------- */
+function makeContentFrom(kind, id) {
+  let title, notes;
+  if (kind === "pain") {
+    const p = byId(db.pains, id); if (!p) return;
+    const per = byId(db.people, p.personId);
+    title = p.pain;
+    notes = [`Heard from ${per ? "a " + TYPE_LABEL[per.type].toLowerCase() : "someone"} on ${fmtDay(p.date)}.`,
+      p.current && `How they deal with it today: ${p.current}`, p.cost && `What it costs them: ${p.cost}`, `Care: ${p.care}/5`].filter(Boolean).join("\n");
+  } else {
+    const a = byId(db.attempts, id); if (!a) return;
+    title = `I tried: ${a.what}. It failed.`;
+    notes = [a.lesson && `Lesson: ${a.lesson}`, `Tried on ${fmtDay(a.date)}.`].filter(Boolean).join("\n");
+  }
+  const existing = db.content.find(c => c.source && c.source.kind === kind && c.source.id === id);
+  if (existing) { toast("Already a content idea"); contentSheet(existing.id); return; }
+  const c = { id: uid(), title, notes, stage: "idea", platform: "", posted: "", views: "", likes: "", source: { kind, id }, created: today(), at: Date.now() };
+  db.content.push(c); save(); render();
+  toast("Content idea added");
+  contentSheet(c.id);
+}
+
+/* ---------- actions ---------- */
+const A = {
+  closeSheet: () => closeSheet(),
+  logConvo: () => logConvoSheet(),
+  logConvoWith: id => logConvoSheet(id),
+  newAttempt: () => attemptSheet(),
+  editAttempt: id => attemptSheet(id),
+  newContent: () => contentSheet(),
+  editContent: id => contentSheet(id),
+  newPain: () => painSheet(),
+  editPain: id => painSheet(id),
+  newPerson: () => personSheet(),
+  editPerson: id => personSheet(id),
+  editTask: id => taskSheet(id),
+  manageRecurring: () => recurringSheet(),
+  pickPerson: (name) => { const i = $("#pname"); i.value = name; whoTyped(i); },
+  addTag: (t, b) => {
+    const i = b.closest("form").querySelector("[name=tags]");
+    const cur = parseTags(i.value); if (!cur.includes(t)) cur.push(t);
+    i.value = cur.join(", "); b.classList.add("on");
+  },
+  filterTag: t => { ui.pains.tag = t; if (route() !== "pains") location.hash = "#pains"; else render(); },
+  painType: t => { ui.pains.type = t; render(); },
+  peopleStatus: s => { ui.people.status = s; render(); },
+  contentStage: s => { ui.content.stage = s; render(); },
+  advance: id => {
+    const p = byId(db.people, id); if (!p) return;
+    const [nx] = NEXT[p.status];
+    if (nx === "talked") { logConvoSheet(id); return; }
+    p.status = nx; save(); render(); toast(`${p.name}: ${STATUS_LABEL[nx]}`);
+  },
+  toggleTask: id => {
+    const t = byId(db.tasks, id); if (!t) return;
+    t.done = !t.done; t.count = t.done ? 1 : 0;
+    t.log = t.done ? [today()] : [];
+    save(); render();
+  },
+  incTask: id => { const t = byId(db.tasks, id); if (!t) return; t.count++; t.log = [...(t.log || []), today()]; t.done = t.count >= t.target; save(); render(); },
+  decTask: id => { const t = byId(db.tasks, id); if (!t || t.count <= 0) return; t.count--; (t.log || []).pop(); t.done = t.count >= t.target; save(); render(); },
+  delTask: id => { if (!confirm("Delete this task?")) return; db.tasks = db.tasks.filter(t => t.id !== id); save(); closeSheet(); render(); },
+  tweek: d => { ui.tweek = addDays(ui.tweek || weekOf(today()), +d); render(); },
+  rweek: d => { ui.rweek = addDays(ui.rweek || weekOf(today()), +d); render(); },
+  rweekGo: w => { ui.rweek = w; render(); scrollTo(0, 0); },
+  carryOver: () => {
+    const w = ui.tweek || weekOf(today()), nw = addDays(w, 7);
+    const list = db.tasks.filter(t => t.week === w && !t.done && !t.recurId);
+    list.forEach(t => { t.week = nw; if (t.due) t.due = addDays(t.due, 7); });
+    save(); render(); toast(`Moved ${list.length} to next week`);
+  },
+  delRecurring: id => {
+    const r = byId(db.recurring, id); if (!r || !confirm(`Stop repeating "${r.title}"? Past weeks keep their record.`)) return;
+    const cw = weekOf(today());
+    db.recurring = db.recurring.filter(x => x.id !== id);
+    db.tasks = db.tasks.filter(t => !(t.recurId === id && t.week >= cw && !t.count));
+    db.tasks.forEach(t => { if (t.recurId === id) t.recurId = "ended:" + id; });
+    save(); render(); recurringSheet();
+  },
+  advanceContent: id => {
+    const c = byId(db.content, id); if (!c) return;
+    c.stage = STAGES[Math.min(3, STAGES.indexOf(c.stage) + 1)];
+    if (c.stage === "posted") { c.posted = today(); save(); render(); toast("Posted! Add the platform and numbers"); contentSheet(id); return; }
+    save(); render(); toast(STAGE_LABEL[c.stage]);
+  },
+  painToContent: id => makeContentFrom("pain", id),
+  attemptToContent: id => makeContentFrom("attempt", id),
+  delPain: id => { if (!confirm("Delete this pain?")) return; db.pains = db.pains.filter(p => p.id !== id); save(); closeSheet(); render(); },
+  delContent: id => { if (!confirm("Delete this content?")) return; db.content = db.content.filter(c => c.id !== id); save(); closeSheet(); render(); },
+  delAttempt: id => { if (!confirm("Delete this attempt?")) return; db.attempts = db.attempts.filter(a => a.id !== id); save(); closeSheet(); render(); },
+  delConvo: id => {
+    const c = byId(db.convos, id); if (!c || !confirm("Delete this conversation? Its pains stay.")) return;
+    db.convos = db.convos.filter(x => x.id !== id); save(); render(); personSheet(c.personId);
+  },
+  delPerson: id => {
+    const p = byId(db.people, id); if (!p || !confirm(`Delete ${p.name}? Their pains and conversations stay, under their name.`)) return;
+    db.pains.forEach(x => { if (x.personId === id) { x.personId = ""; x.who = p.name; } });
+    db.convos.forEach(x => { if (x.personId === id) { x.personId = ""; x.who = p.name; } });
+    db.people = db.people.filter(x => x.id !== id); save(); closeSheet(); render();
+  },
+  fillReview: (_, b) => {
+    const f = b.closest("form"), w = f.dataset.id;
+    const atts = db.attempts.filter(a => inWeek(a.date, w)).sort((a, b) => a.date.localeCompare(b.date));
+    const fill = (el, lines) => { if (lines.length && !el.value.trim()) el.value = lines.join("\n"); };
+    fill(f.elements.tried, atts.map(a => "• " + a.what + (a.result !== "unsure" ? ` (${RESULTS[a.result].toLowerCase()})` : "")));
+    fill(f.elements.failed, atts.filter(a => a.result === "failed").map(a => "• " + a.what));
+    fill(f.elements.learned, atts.filter(a => a.lesson).map(a => "• " + a.lesson));
+    toast("Filled the empty boxes from your log");
+  },
+  exportJson: () => download(`founder-os-backup-${today()}.json`, JSON.stringify(db, null, 2), "application/json"),
+  exportCsvMenu: () => openSheet("Export CSV", `<p class="sub" style="margin-top:0">One file per list. They open in Excel or Google Sheets.</p><div class="btns" style="flex-direction:column">${Object.keys(CSV).map(k => `<button class="btn" data-act="exportCsv" data-id="${k}">${icon("down")}${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>`),
+  exportCsv: k => download(`founder-os-${k}-${today()}.csv`, "\ufeff" + toCsv(CSV[k]()), "text/csv"),
+  importJson: () => $("#importFile").click()
+};
+
+const CSV = {
+  pains: () => [["date", "who", "person type", "pain", "current solution", "cost to them", "care (1-5)", "tags"], ...db.pains.map(p => [p.date, personName(p), byId(db.people, p.personId) ? TYPE_LABEL[byId(db.people, p.personId).type] : "", p.pain, p.current, p.cost, p.care, (p.tags || []).join(", ")])],
+  people: () => [["name", "type", "how I know them", "status", "last talked", "pains", "notes"], ...db.people.map(p => [p.name, TYPE_LABEL[p.type], p.how, STATUS_LABEL[p.status], p.lastTalked, db.pains.filter(x => x.personId === p.id).length, p.notes])],
+  conversations: () => [["date", "who", "notes"], ...db.convos.map(c => [c.date, personName(c), c.note])],
+  tasks: () => [["week starting", "task", "due", "done", "count", "target", "repeating"], ...db.tasks.map(t => [t.week, t.title, t.due, t.done ? "yes" : "no", t.count, t.target, t.recurId ? "yes" : "no"])],
+  content: () => [["title", "stage", "platform", "posted", "views", "likes", "notes", "from"], ...db.content.map(c => [c.title, STAGE_LABEL[c.stage], c.platform, c.posted, c.views, c.likes, c.notes, c.source ? c.source.kind : ""])],
+  attempts: () => [["date", "what I tried", "result", "lesson"], ...db.attempts.map(a => [a.date, a.what, RESULTS[a.result], a.lesson])],
+  reviews: () => [["week starting", "tried", "failed", "learned", "focus", "saved"], ...Object.entries(db.reviews).map(([k, r]) => [k, r.tried, r.failed, r.learned, r.focus, r.saved])]
+};
+const toCsv = rows => rows.map(r => r.map(v => { const s = String(v ?? ""); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",")).join("\r\n");
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast("Saved " + name);
+}
+
+/* ---------- forms ---------- */
+const str = (fd, k) => String(fd.get(k) || "").trim();
+const FORMS = {
+  convo(fd) {
+    const date = str(fd, "date") || today();
+    const p = getOrMakePerson(fd, date);
+    if (!p) { toast("Add who you talked to"); $("#pname").focus(); return; }
+    p.status = "talked";
+    if (!p.lastTalked || date > p.lastTalked) p.lastTalked = date;
+    const c = { id: uid(), date, personId: p.id, note: str(fd, "note"), at: Date.now() };
+    db.convos.push(c);
+    const pain = str(fd, "pain");
+    if (pain) db.pains.push({ id: uid(), date, personId: p.id, who: "", pain, current: str(fd, "current"), cost: str(fd, "cost"), care: +fd.get("care") || 3, tags: parseTags(fd.get("tags")), convoId: c.id, at: Date.now() });
+    save(); closeSheet(); render();
+    toast(pain ? `Logged talk with ${p.name} + 1 pain` : `Logged talk with ${p.name}`);
+  },
+  pain(fd, f) {
+    const date = str(fd, "date") || today();
+    const name = str(fd, "name");
+    const per = name ? getOrMakePerson(fd, date) : null;
+    const fields = { date, personId: per ? per.id : "", who: per ? "" : name, pain: str(fd, "pain"), current: str(fd, "current"), cost: str(fd, "cost"), care: +fd.get("care") || 3, tags: parseTags(fd.get("tags")) };
+    const p = f.dataset.id && byId(db.pains, f.dataset.id);
+    if (p) Object.assign(p, fields); else db.pains.push({ id: uid(), ...fields, at: Date.now() });
+    save(); closeSheet(); render(); toast("Pain saved");
+  },
+  person(fd, f) {
+    const name = str(fd, "name");
+    const other = findPerson(name);
+    const p = f.dataset.id && byId(db.people, f.dataset.id);
+    if (other && other !== p) { toast(`${name} is already in People`); return; }
+    const fields = { name, type: fd.get("type") || "owner", how: str(fd, "how"), status: fd.get("status") || "toask", notes: str(fd, "notes") };
+    if (p) Object.assign(p, fields); else db.people.push({ id: uid(), ...fields, created: today(), lastTalked: "", at: Date.now() });
+    save(); closeSheet(); render(); toast("Saved");
+  },
+  addTask(fd, f) {
+    const title = str(fd, "title"); if (!title) return;
+    db.tasks.push({ id: uid(), title, week: ui.tweek || weekOf(today()), due: str(fd, "due"), done: false, count: 0, target: 1, log: [], at: Date.now() });
+    save(); render();
+    const i = document.querySelector("[data-form=addTask] [name=title]"); if (i) i.focus();
+  },
+  task(fd, f) {
+    const t = byId(db.tasks, f.dataset.id); if (!t) return;
+    t.title = str(fd, "title") || t.title;
+    if (!t.recurId) t.due = str(fd, "due");
+    save(); closeSheet(); render();
+  },
+  recurring(fd) {
+    const title = str(fd, "title"); if (!title) return;
+    const times = Math.max(1, Math.min(21, parseInt(fd.get("times"), 10) || 1));
+    db.recurring.push({ id: uid(), title, times, start: today(), at: Date.now() });
+    save(); render(); recurringSheet(); toast("Repeating task added");
+  },
+  content(fd, f) {
+    const stage = fd.get("stage") || "idea";
+    const fields = { title: str(fd, "title"), notes: str(fd, "notes"), stage, platform: fd.get("platform") || "",
+      posted: stage === "posted" ? (str(fd, "posted") || today()) : "", views: stage === "posted" ? str(fd, "views") : "", likes: stage === "posted" ? str(fd, "likes") : "" };
+    const c = f.dataset.id && byId(db.content, f.dataset.id);
+    if (c) Object.assign(c, fields); else db.content.push({ id: uid(), ...fields, source: null, created: today(), at: Date.now() });
+    save(); closeSheet(); render(); toast("Saved");
+  },
+  attempt(fd, f) {
+    const fields = { what: str(fd, "what"), result: fd.get("result") || "unsure", lesson: str(fd, "lesson"), date: str(fd, "date") || today() };
+    const a = f.dataset.id && byId(db.attempts, f.dataset.id);
+    if (a) Object.assign(a, fields); else db.attempts.push({ id: uid(), ...fields, at: Date.now() });
+    save(); closeSheet(); render();
+    toast(fields.result === "failed" ? "Logged. Failures count as attempts." : "Attempt logged");
+  },
+  review(fd, f) {
+    const w = f.dataset.id;
+    db.reviews[w] = { tried: str(fd, "tried"), failed: str(fd, "failed"), learned: str(fd, "learned"), focus: str(fd, "focus"), saved: today(), at: Date.now() };
+    save(); render(); toast("Review saved");
+  }
+};
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (!b || !A[b.dataset.act]) return;
+  e.preventDefault();
+  A[b.dataset.act](b.dataset.id, b, e);
+});
+document.addEventListener("submit", e => {
+  const f = e.target.closest("[data-form]");
+  if (!f || !FORMS[f.dataset.form]) return;
+  e.preventDefault();
+  FORMS[f.dataset.form](new FormData(f), f);
+});
+let qT;
+const INPUTS = {
+  painQ: v => { ui.pains.q = v; rerenderList("#painList", VIEWS.pains); },
+  peopleQ: v => { ui.people.q = v; rerenderList("#peopleList", VIEWS.people); },
+  whoTyped: (v, el) => whoTyped(el)
+};
+function rerenderList(sel, view) {
+  // replace only the list so the search box keeps focus
+  clearTimeout(qT);
+  qT = setTimeout(() => { const tmp = document.createElement("div"); tmp.innerHTML = view(); const n = tmp.querySelector(sel), o = $(sel); if (n && o) o.replaceWith(n); }, 120);
+}
+document.addEventListener("input", e => { const k = e.target.dataset.input; if (k && INPUTS[k]) INPUTS[k](e.target.value, e.target); });
+document.addEventListener("change", e => {
+  const k = e.target.dataset.change;
+  if (k === "painSort") { ui.pains.sort = e.target.value; render(); }
+  if (k === "weekStart") { db.settings.weekStart = +e.target.value; ui.tweek = ui.rweek = null; save(); render(); toast("Week start changed"); }
+});
+$("#importFile").addEventListener("change", async e => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (!d || d.v !== 1 || !Array.isArray(d.pains) || !Array.isArray(d.people)) throw new Error("bad");
+    if (!confirm("Replace everything on this phone with this backup?")) return;
+    const b = blank(); for (const k in b) if (d[k] === undefined) d[k] = b[k];
+    db = d; save(); render(); toast("Backup restored");
+  } catch (err) { alert("That file isn't a Founder OS backup."); }
+});
+addEventListener("hashchange", () => { if (sheetOpen) closeSheet(true); render(); scrollTo(0, 0); });
+addEventListener("visibilitychange", () => { if (!document.hidden && !sheetOpen) render(); });
+
+render();
+try { navigator.storage?.persist?.(); } catch (e) {}
+if ("serviceWorker" in navigator && location.protocol !== "file:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>
