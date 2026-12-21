@@ -1,6 +1,6 @@
 // Offline support: the app works with no internet after the first open.
 // Bump VERSION whenever the app files change so phones pick up the update.
-const VERSION = "founder-v1";
+const VERSION = "founder-v2";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", e => {

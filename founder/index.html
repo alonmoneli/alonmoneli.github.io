@@ -31,6 +31,7 @@ h3{font-size:16px;margin:0}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(20,40,30,.04)}
 .card>h3,.card>.sh{margin-bottom:10px}
 .sh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+a.btn{text-decoration:none}
 .btn{border:0;border-radius:12px;min-height:44px;padding:0 14px;background:var(--acc2);color:var(--acc);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn.pri{background:var(--acc);color:#fff}
 .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
@@ -352,6 +353,7 @@ VIEWS.home = () => {
       <button class="btn sm" data-act="exportJson">${icon("down")}Backup (JSON)</button>
       <button class="btn sm" data-act="exportCsvMenu">${icon("down")}CSV files</button>
       <button class="btn sm ghost" data-act="importJson">${icon("up")}Restore</button>
+      <button class="btn sm red" data-act="wipe">Delete all</button>
     </div>
     <label class="f" for="ws" style="margin-top:14px">Week starts on</label>
     <select id="ws" data-change="weekStart" style="max-width:200px"><option value="0" ${db.settings.weekStart === 0 ? "selected" : ""}>Sunday</option><option value="1" ${db.settings.weekStart === 1 ? "selected" : ""}>Monday</option></select>
@@ -818,7 +820,11 @@ const A = {
   exportJson: () => download(`founder-os-backup-${today()}.json`, JSON.stringify(db, null, 2), "application/json"),
   exportCsvMenu: () => openSheet("Export CSV", `<p class="sub" style="margin-top:0">One file per list. They open in Excel or Google Sheets.</p><div class="btns" style="flex-direction:column">${Object.keys(CSV).map(k => `<button class="btn" data-act="exportCsv" data-id="${k}">${icon("down")}${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>`),
   exportCsv: k => download(`founder-os-${k}-${today()}.csv`, "\ufeff" + toCsv(CSV[k]()), "text/csv"),
-  importJson: () => $("#importFile").click()
+  importJson: () => $("#importFile").click(),
+  wipe: () => {
+    if (!confirm("Delete everything in Founder OS on this phone? Export a backup first if you want to keep it.")) return;
+    const ws = db.settings.weekStart; db = blank(); db.settings.weekStart = ws; save(); render(); toast("All data deleted");
+  }
 };
 
 const CSV = {
