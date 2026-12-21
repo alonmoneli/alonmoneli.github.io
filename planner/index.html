@@ -2,239 +2,324 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>תכנית להיום</title>
-<meta name="theme-color" content="#1f45d6">
+<meta name="description" content="מתכנן יומי שסופר שעות עבודה פרודוקטיביות">
+<meta name="theme-color" content="#FFE600">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-v2-192.png">
+<link rel="apple-touch-icon" href="icon-v2-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;
---bg:#f4f7ff;--paper:#ffffff;--ink:#15171c;--mute:#6a6f7a;
---line:#dfe4ee;--hl:#d4e0ff;--blue:#2457ff;--red:#d4213a;
---redhl:#ffd9dd;--green:#1d8a4e}
+/* Paper, blue pen, red pen, highlighters. Finishing something highlights it. */
+:root{
+  color-scheme:light;
+  --paper:#fff; --ink:#141b3c; --mute:#535c7c; --line:#d8ddec; --edge:#757e9c; --wash:#f3f5fc;
+  --pen:#2036e8; --red:#c4102e;
+  --goal:#ffe600; --goal-pale:#fff7ae;
+  --work:#b3bfff; --study:#86e2f7; --train:#ffadc9; --rest:#a9edab; --other:#d9deec;
+  --body:"IBM Plex Sans Hebrew","Segoe UI",Arial,sans-serif;
+  --big:Karantina,"IBM Plex Sans Hebrew","Arial Narrow",Arial,sans-serif;
+  --gut:max(1rem,env(safe-area-inset-left),env(safe-area-inset-right));
+  --nav:min(4.5rem,24vw);
+}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-main{max-width:640px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 120px max(16px,env(safe-area-inset-left))}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-h1{font:700 46px/1.05 "Amatic SC",Rubik,sans-serif;margin:0;background:linear-gradient(transparent 22%,var(--hl) 22%,var(--hl) 92%,transparent 92%);padding:0 10px;border-radius:4px}
-.date{color:var(--mute);font-size:15px}
-.date b{color:var(--ink);font-weight:500;border-bottom:2px solid var(--ink)}
-.streak{display:flex;align-items:center;gap:6px;background:var(--redhl);color:var(--red);font-weight:700;border-radius:99px;padding:6px 12px;font-size:15px}
-.streak svg{width:16px;height:16px}
-.save{font-size:13px;color:var(--mute);min-height:20px}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.45 var(--body);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+h1,h2,h3,p,ul,ol,fieldset{margin:0;padding:0;border:0}
+ul,ol{list-style:none}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:6px}
+svg.i{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.wrap{max-width:40rem;margin:0 auto;padding-inline:var(--gut)}
+main{padding-bottom:calc(var(--nav) + 2rem + env(safe-area-inset-bottom))}
 
-/* hero */
-.hero{margin-top:14px;background:linear-gradient(135deg,#2f6bff,#1f45d6);box-shadow:0 10px 28px rgba(36,87,255,.28);color:#fff;border-radius:20px;padding:18px 18px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
-.ring{width:118px;height:118px;position:relative}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .n{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1}
-.ring .n b{font-size:30px;font-weight:800;display:block;direction:ltr}
-.ring .n small{font-size:13px;opacity:.85}
-.hero h2{margin:0 0 4px;font-size:18px;font-weight:700}
-.hero p{margin:0;font-size:14px;opacity:.9}
-.bars{margin-top:10px;display:grid;gap:6px}
-.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:13px}
-.bar i{display:block;height:8px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}
-.bar i u{display:block;height:100%;background:#fff;border-radius:9px}
-.bar span:last-child{direction:ltr;text-align:left}
-.goal{display:flex;gap:6px;align-items:center;margin-top:10px;font-size:13px;flex-wrap:wrap}
-.goal button{background:rgba(255,255,255,.18);border:0;border-radius:9px;color:#fff;width:34px;height:34px;font-size:18px}
+/* header: the whole band is the progress bar, painted right to left */
+.band{position:relative;overflow:hidden;background:var(--goal-pale);padding:max(1rem,env(safe-area-inset-top)) 0 1.1rem}
+.band .fill{position:absolute;inset:0 0 0 -2.5rem;background:var(--goal);transform:translateX(calc((1 - var(--p,0))*100%));
+  clip-path:polygon(1.6rem 0,100% 0,100% 100%,1rem 100%,1.7rem 67%,0 67%,.7rem 34%,1rem 34%)}
+.band .wrap{position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:2rem}
+.top h1{font-size:1.125rem;font-weight:600}
+.streak{display:flex;align-items:center;gap:.3rem;font-weight:600}
+.streak svg{width:1.1rem;height:1.1rem;fill:var(--red)}
+.score{display:flex;align-items:flex-end;gap:.75rem;margin-top:.5rem;flex-wrap:wrap}
+.score b{font:700 7rem/.78 var(--big);letter-spacing:-.01em}
+.score span{font-size:1.125rem;font-weight:600;line-height:1.3;padding-bottom:.15rem}
+.score small{display:block;font-size:1rem;font-weight:400}
+.tally{display:flex;flex-wrap:wrap;gap:.25rem 1.1rem;margin-top:1rem;font-size:.9375rem}
+.tally li{display:flex;align-items:center;gap:.4rem}
+.sw{width:1.15rem;height:.8rem;flex:none;clip-path:polygon(22% 0,100% 0,78% 100%,0 100%)}
+.tally .sw,.on-ink .sw{box-shadow:inset 0 0 0 9px var(--c)}
+.c-work{--c:var(--work)}.c-study{--c:var(--study)}.c-train{--c:var(--train)}.c-rest{--c:var(--rest)}.c-other{--c:var(--other)}
+.sw{background:var(--c)}
+.tally .c-work{--c:#7f90ff}.tally .c-study{--c:#17b7dc}.tally .c-train{--c:#ff6d9f}.tally .c-rest{--c:#3fc044}.tally .c-other{--c:#8b93ad}
+
+/* right now */
+.now{background:var(--pen);color:#fff}
+.now .wrap{display:flex;align-items:center;gap:1rem;padding-block:.8rem}
+.now div div{font-size:.9375rem}
+.now strong{display:block;font-size:1.25rem;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.now .txt{flex:1}
+.now button{flex:none;min-height:3rem;padding:0 1.2rem;border:0;border-radius:.6rem;background:#fff;color:var(--pen);font-weight:700}
+.now :focus-visible{outline-color:#fff}
 
 /* sections */
-section{margin-top:22px}
-.sh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.sh h3{margin:0;font-size:19px;font-weight:700}
-.btn{border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--hl);color:var(--ink);font-weight:500}
-.btn.pri{background:var(--blue);color:#fff}
-.btn.red{background:var(--redhl);color:var(--red)}
-.btn.ghost{background:transparent;border:1.5px solid var(--line)}
-.paper{background:var(--paper);border:1px solid var(--line);box-shadow:0 2px 10px rgba(20,40,120,.06);border-radius:16px;overflow:hidden}
+.sec{padding-top:1.75rem}
+.sec h2{font-size:1.25rem;font-weight:700}
+.hint{color:var(--mute);font-size:.9375rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:.4rem 1.15rem;border-radius:.6rem;border:1.5px solid var(--edge);background:var(--paper);font-weight:600;text-align:center}
+.btn.pri{background:var(--pen);border-color:var(--pen);color:#fff}
+.btn.del{color:var(--red);border-color:currentColor}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{color:var(--mute);border-color:var(--line);cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.9rem}
 
-/* schedule */
-.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 10px 6px 6px;border-bottom:1px solid var(--line);min-height:58px;position:relative}
-.row:last-child{border-bottom:0}
-#sched .row,.mis .row{grid-template-columns:44px minmax(0,1fr) auto 34px}
-.grip{width:34px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0;color:var(--mute);touch-action:none;cursor:grab}
-.grip svg{width:20px;height:20px;fill:currentColor}
-.row.lift{z-index:3;background:var(--paper);box-shadow:0 8px 24px rgba(20,40,120,.22);transition:none}
-.row.slide{transition:transform .15s}
-.row.now{background:#eef2ff}
-.row.now::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--blue)}
-.chk{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0}
-.chk span{width:24px;height:24px;border:2px solid var(--mute);border-radius:7px;display:grid;place-items:center}
-.row.done .chk span{background:var(--green);border-color:var(--green)}
-.chk svg{width:15px;height:15px;stroke:#fff;stroke-width:3;fill:none;opacity:0}
-.row.done .chk svg{opacity:1}
-.body{border:0;background:none;text-align:start;padding:4px 0;display:block;width:100%}
-.tm{font-size:13px;color:var(--mute);direction:ltr;text-align:right;display:block;font-variant-numeric:tabular-nums}
-.tx{display:block;font-size:16px;overflow-wrap:anywhere}
-.row.imp .tx{color:var(--red);font-weight:500}
-.row.done .tx{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;color:var(--mute)}
-.tag{font-size:12px;border-radius:99px;padding:3px 9px;white-space:nowrap;font-weight:500}
-.c-work{background:var(--hl);color:var(--blue)}
-.c-study{background:#dff3e6;color:var(--green)}
-.c-train{background:var(--redhl);color:var(--red)}
-.c-rest,.c-other{background:#eeeef0;color:var(--mute)}
-.empty{padding:22px 16px;text-align:center;color:var(--mute)}
-.empty .btn{margin:6px 4px 0}
+/* the day */
+.start{display:flex;align-items:center;gap:.6rem;margin:.6rem 0 .5rem}
+.start label{flex:none}.start input.short{width:5.5rem}
+.row{display:grid;grid-template-columns:3.1rem minmax(0,1fr);padding-bottom:.45rem;position:relative}
+.at{padding-top:.75rem;font-size:.9375rem;color:var(--mute);text-align:right}
+.card{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-start;min-height:max(3.75rem,var(--h,0px));background:var(--paper);border:1.5px solid var(--line);border-radius:.6rem}
+.card::before{content:"";position:absolute;z-index:-1;inset:0 -.1rem 0 -2.2rem;background:var(--c);transform:translateX(105%);clip-path:polygon(1.6rem 0,100% 0,100% 100%,.6rem 100%)}
+.done .card::before{transform:none}
+.done .card{border-color:var(--c)}
+.chk{flex:none;width:3.1rem;height:3.6rem;border:0;background:none;display:grid;place-items:center;padding:0}
+.chk i{width:1.6rem;height:1.6rem;border:2px solid var(--edge);border-radius:.4rem;background:var(--paper);display:grid;place-items:center}
+.chk svg{width:1.1rem;height:1.1rem;stroke:#fff;stroke-width:3.4;visibility:hidden}
+.done .chk i{background:var(--ink);border-color:var(--ink)}
+.done .chk svg{visibility:visible}
+.open{flex:1;align-self:stretch;border:0;background:none;text-align:start;padding:.65rem 0;display:flex;flex-direction:column;justify-content:flex-start}
+.open .t{display:block;font-size:1.0625rem;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.open .m{display:flex;flex-wrap:wrap;align-items:center;gap:.1rem .45rem;font-size:.9375rem;color:var(--mute)}
+.done .open .m{color:var(--ink)}
+.imp .t{font-weight:700}
+.imp:not(.done) .t{color:var(--red)}
+.done .sw{background:var(--ink)}
+.is-now .card{border:2.5px solid var(--pen)}
+.is-now .at{color:var(--pen);font-weight:700}
+.grip,.x{flex:none;width:2.75rem;height:3.6rem;border:0;background:none;display:grid;place-items:center;padding:0;color:var(--mute)}
+.done .grip,.done .x{color:var(--ink)}
+.grip{touch-action:none;cursor:grab}
+.grip svg{width:1.25rem;height:1.25rem;fill:currentColor}
+.row.lift{z-index:3}.row.lift .card{box-shadow:0 .6rem 1.6rem rgba(20,27,60,.28);border-color:var(--pen)}
+.endday{padding-inline-start:3.1rem;color:var(--mute);font-size:.9375rem}
+.flat .row{grid-template-columns:minmax(0,1fr)}
+.flat .card{--h:0px}
+.amount{align-self:center;font-weight:700;padding-inline:.4rem}
+.empty{padding:1.5rem 0 .5rem}
+.empty h3{font-size:1.375rem;font-weight:700;line-height:1.25}
+.empty p{margin-top:.35rem;color:var(--mute);max-width:32ch}
 
-/* log */
-.quick{padding:12px;display:grid;gap:10px}
-.qrow{display:flex;gap:8px;flex-wrap:wrap}
-.qrow input{flex:1 1 180px}
-input.tmin{text-align:center;letter-spacing:.04em;direction:ltr}
-.startrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:15px}
-.startrow input.tmin{width:84px}
-#fDurChips{margin-top:6px}
-.microw{display:flex;gap:6px;align-items:center;flex:1 1 180px;min-width:0}
-.microw input{flex:1;min-width:0}
-.mic{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);display:grid;place-items:center;padding:0;color:var(--ink)}
-.mic svg{width:20px;height:20px;fill:currentColor}
+/* fields */
+input[type=text],textarea{width:100%;min-height:3rem;padding:.55rem .8rem;border:1.5px solid var(--edge);border-radius:.6rem;background:var(--paper);font-size:1.0625rem}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:1}
+input.short{text-align:center;direction:ltr;font-variant-numeric:tabular-nums;font-weight:600}
+textarea{min-height:9rem;resize:vertical;display:block}
+label.l,legend.l{display:block;font-weight:600;margin-bottom:.35rem;padding:0}
+.f{margin-top:1.1rem}
+.err{color:var(--red);font-weight:500;margin-top:.3rem}
+[aria-invalid=true]{border-color:var(--red)!important}
+.addline{display:flex;gap:.5rem;margin-top:.6rem;align-items:flex-end}
+.microw{display:flex;gap:.5rem;flex:1}
+.mic{flex:none;width:3rem;height:3rem;border-radius:.6rem;border:1.5px solid var(--edge);background:var(--paper);display:grid;place-items:center;padding:0}
 .mic.on{background:var(--red);border-color:var(--red);color:#fff}
-input[type=text],input[type=time],input[type=number],select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px;font-size:16px;width:100%}
-textarea{min-height:110px;resize:vertical;line-height:1.5}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:99px;min-height:40px;padding:0 14px;font-size:15px}
-.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-.li{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line)}
-.li .tx{flex:1}
-.x{border:0;background:none;width:40px;height:40px;color:var(--mute);font-size:20px;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.chips label{position:relative}
+.chips input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.chips span,.chip{display:flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:.3rem .9rem;border:1.5px solid var(--edge);border-radius:.6rem;background:var(--paper);font-weight:500}
+.chips input:checked+span{background:var(--c,var(--ink));border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
+.chips input:checked+span .sw{background:var(--ink)}
+.chips.dur input:checked+span{color:#fff}
+.chips input:focus-visible+span{outline:3px solid var(--pen);outline-offset:2px}
+.tick{display:flex;align-items:center;gap:.7rem;min-height:3rem;font-weight:500}
+.tick input{width:1.5rem;height:1.5rem;accent-color:var(--ink);margin:0}
+.durrow{display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem}
+.durrow label{flex:none}.durrow input.short{width:6rem;flex:none}
 
-/* missions */
-.addline{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+/* sheet */
+dialog{width:100%;max-width:40rem;margin:auto auto 0;border:0;padding:0;border-radius:1.25rem 1.25rem 0 0;color:inherit;background:var(--paper);max-height:94dvh;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(20,27,60,.55)}
+dialog form{padding:.6rem var(--gut) 0}
+.shead{display:flex;align-items:center;justify-content:space-between}
+.shead h2{font-size:1.375rem;font-weight:700}
+.shead h2:focus{outline:0}
+.shead button{width:3rem;height:3rem;margin-inline-end:-.6rem;border:0;background:none;display:grid;place-items:center;padding:0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--wash);border-radius:.75rem;padding:.25rem;margin-top:.3rem}
+.seg label{position:relative}
+.seg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:2.75rem;padding:.2rem .3rem;border-radius:.55rem;font-weight:600;text-align:center;line-height:1.2}
+.seg input:checked+span{background:var(--ink);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--pen);outline-offset:2px}
+.sfoot{position:sticky;bottom:0;background:var(--paper);display:flex;flex-wrap:wrap;gap:.6rem;padding:.9rem 0 max(.9rem,env(safe-area-inset-bottom));margin-top:.6rem}
+.sfoot .btn{flex:1 1 auto}
 
-/* tomorrow */
+/* settings */
+.set{padding-block:1.5rem;border-bottom:1.5px solid var(--line)}
+.set:last-child{border:0}
+.set h2{font-size:1.1875rem;font-weight:700}
+.step{display:flex;align-items:center;gap:1rem;margin-top:.8rem}
+.step button{width:3rem;height:3rem;padding:0;font-size:1.5rem;line-height:1}
+.step output{font:700 3.25rem/1 var(--big);min-width:3.2rem;text-align:center}
+.file{position:relative}
+.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.file:focus-within{outline:3px solid var(--pen);outline-offset:2px}
 
-.tools{display:flex;gap:8px;flex-wrap:wrap}
-.foot{margin-top:10px;font-size:13px;color:var(--mute)}
+/* bottom bar */
+.nav{position:fixed;z-index:5;inset:auto 0 0;background:var(--paper);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:center;height:var(--nav);gap:.25rem}
+.nav .tab{border:0;background:none;height:100%;padding:0;display:grid;place-content:center;justify-items:center;gap:.1rem;font-size:min(.875rem,4.2vw);font-weight:500;color:var(--mute)}
+.nav .tab span{padding:0 .6em}.nav .tab svg{width:min(1.5rem,8vw)}
+.nav [aria-current]{color:var(--ink);font-weight:700}
+.nav [aria-current] span{background:var(--goal);clip-path:polygon(.35rem 0,100% 0,calc(100% - .35rem) 100%,0 100%)}
+.nav .add{width:min(3.5rem,18vw);height:min(3.5rem,18vw);margin-inline-start:.5rem;border:0;border-radius:1rem;background:var(--pen);color:#fff;display:grid;place-items:center;padding:0}
+.nav .add svg{width:1.9rem;height:1.9rem}
+body:has(main :is(input[type=text],textarea):focus) .nav{display:none}
 
-/* fab + sheet */
-.fab{position:fixed;inset-inline-end:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:60px;height:60px;border-radius:20px;border:0;background:var(--red);color:#fff;font-size:32px;line-height:1;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:5}
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:10}
-.scrim.open{display:block}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--paper);border-radius:22px 22px 0 0;padding:18px max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:11;display:none;max-height:92%;overflow:auto}
-.sheet.open{display:block}
-.sheet h3{margin:0 0 12px;font-size:20px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.fld{display:grid;gap:4px;font-size:14px;color:var(--mute);margin-bottom:10px}
-.sw{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
-.sw input{width:22px;height:22px;accent-color:var(--red)}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.acts .btn{flex:1 1 auto}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(90px,calc(env(safe-area-inset-bottom) + 90px));background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:10px;z-index:20;font-size:15px;max-width:92vw}
-.toast.open{display:flex}
-.toast button{background:transparent;border:0;color:var(--hl);font-weight:700;min-height:40px;padding:0 10px}
-@media(prefers-reduced-motion:no-preference){.ring circle{transition:stroke-dashoffset .5s}.bar u{transition:width .5s}}
+.toast{position:fixed;z-index:20;inset:auto var(--gut) calc(var(--nav) + .75rem + env(safe-area-inset-bottom));max-width:32rem;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:3.25rem;padding:.25rem 1rem;background:var(--ink);color:#fff;border-radius:.75rem;font-weight:500;border:0}
+.toast button{flex:none;min-height:2.75rem;padding:0 .75rem;border:0;background:none;color:var(--goal);font-weight:700}
+.toast :focus-visible{outline-color:var(--goal)}
+
+@media (prefers-reduced-motion:no-preference){
+  .band .fill{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+  .swipe .card::before{animation:swipe .38s cubic-bezier(.3,.7,.2,1)}
+  @keyframes swipe{from{transform:translateX(105%)}}
+  .row.slide{transition:transform .15s}
+  dialog[open]{animation:up .24s cubic-bezier(.2,.8,.2,1)}
+  @keyframes up{from{transform:translateY(3rem)}}
+}
+@media (forced-colors:active){.done .chk i{background:CanvasText}.chips input:checked+span,.seg input:checked+span{outline:3px solid Highlight}}
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <div>
-      <div class="date"><b id="dateTxt"></b> · <span id="dayTxt"></span></div>
-      <h1>תכנית להיום</h1>
-    </div>
-    <div style="display:grid;justify-items:end;gap:4px">
-      <div class="streak" title="ימים ברצף שבהם עמדת ביעד"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.2 1.6 1 2.6 2 3 0-3 0-6 1-9.5z"/></svg><span>רצף</span> <span id="streak">0</span></div>
-      <div class="save" id="saveTxt"></div>
-    </div>
-  </header>
 
-  <div class="hero">
-    <div class="ring">
-      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
-      <div class="n"><div><b id="prodTxt">0:00</b><small id="goalTxt">מתוך 6 ש׳</small></div></div>
-    </div>
-    <div>
-      <h2>שעות עבודה פרודוקטיביות</h2>
-      <p id="leftTxt"></p>
-      <div class="bars" id="bars"></div>
-      <div class="goal">יעד יומי: <button id="goalDown" aria-label="הורד יעד">−</button><b id="goalVal">6</b> ש׳<button id="goalUp" aria-label="העלה יעד">+</button></div>
-    </div>
+  <!-- today -->
+  <div id="v-today">
+    <header class="band">
+      <div class="fill" id="fill"></div>
+      <div class="wrap">
+        <div class="top">
+          <h1 id="dateTxt" tabindex="-1"></h1>
+          <p class="streak" id="streakBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2.4 1.2-4 2.4-5.2.2 1.8 1 3 2 3.4C10.300 9 10.500 5.500 12 2z"/></svg><span id="streak"></span></p>
+        </div>
+        <p class="score"><b class="num" id="prodTxt">0:00</b><span><span id="goalTxt"></span><small id="leftTxt"></small></span></p>
+        <ul class="tally" id="tally" aria-label="מה עשית היום לפי סוג"></ul>
+      </div>
+    </header>
+    <section class="now" id="now" aria-label="עכשיו" hidden></section>
+
+    <section class="sec wrap" aria-labelledby="h-sched">
+      <h2 id="h-sched">הלו״ז</h2>
+      <div class="start" id="startRow"><label for="dayStart">מתחילים ב־</label><input type="text" class="short" id="dayStart" inputmode="decimal" maxlength="5" placeholder="08:00" autocomplete="off"></div>
+      <ol id="sched"></ol>
+      <p class="endday" id="endday"></p>
+      <div id="schedEmpty"></div>
+    </section>
+
+    <section class="sec wrap flat" id="extraSec" aria-labelledby="h-extra" hidden>
+      <h2 id="h-extra" style="margin-bottom:.6rem">מחוץ ללו״ז</h2>
+      <ul id="extras"></ul>
+    </section>
   </div>
 
-  <section>
-    <div class="sh"><h3>לו״ז</h3><button class="btn" id="addBlock">+ בלוק</button></div>
-    <div class="startrow">היום מתחיל ב־<input type="text" class="tmin" id="dayStart" inputmode="decimal" maxlength="5" placeholder="08:00" autocomplete="off" dir="ltr" aria-label="שעת התחלה של היום"><span class="foot" style="margin:0">כל בלוק מתחיל כשהקודם נגמר</span></div>
-    <div class="paper" id="sched"></div>
-  </section>
-
-  <section>
-    <div class="sh"><h3>סיימתי משהו שלא היה בתכנית</h3></div>
-    <div class="paper">
-      <form class="quick" id="qForm">
-        <div class="qrow"><input type="text" id="qText" placeholder="מה עשית? למשל: תרגול באלגברה" autocomplete="off"></div>
-        <div class="chips" id="qMin"></div>
-        <div class="chips" id="qCat"></div>
-        <button class="btn pri" type="submit">הוסף לסיכום היומי</button>
+  <!-- tasks -->
+  <div id="v-tasks" hidden>
+    <header class="band">
+      <div class="fill" id="mFill"></div>
+      <div class="wrap">
+        <div class="top"><h1 id="h-tasks" tabindex="-1">משימות</h1></div>
+        <p class="score"><b class="num" id="mCount" style="font-size:4.5rem">0</b><span id="mTxt"></span></p>
+      </div>
+    </header>
+    <section class="wrap flat" style="padding-top:1.25rem" aria-labelledby="h-tasks">
+      <ul id="missions"></ul>
+      <form id="mForm" style="margin-top:.8rem">
+        <label class="l" for="mText">משימה חדשה</label>
+        <div class="addline" style="margin-top:0"><input type="text" id="mText" autocomplete="off" enterkeyhint="done"><button class="btn pri" type="submit">הוסף</button></div>
       </form>
-      <div id="extras"></div>
-    </div>
-  </section>
+    </section>
+    <section class="sec wrap">
+      <h2><label for="notes" lang="en">EGO, GOD MODE</label></h2>
+      <p class="hint" id="notesHint" style="margin:.1rem 0 .6rem">הפתק הקבוע שלך. נשאר אותו דבר בכל יום.</p>
+      <textarea id="notes" aria-describedby="notesHint" placeholder="מה חייב להשתנות?"></textarea>
+    </section>
+  </div>
 
-  <section class="mis">
-    <div class="sh"><h3>משימות</h3></div>
-    <div class="paper">
-      <div id="missions"></div>
-      <form class="addline" id="mForm"><input type="text" id="mText" placeholder="משימה חדשה" autocomplete="off"><button class="btn" type="submit">הוסף</button></form>
+  <!-- settings -->
+  <div id="v-more" hidden>
+    <header class="band" style="--p:1"><div class="fill"></div><div class="wrap"><div class="top"><h1 id="h-more" tabindex="-1">הגדרות</h1></div></div></header>
+    <div class="wrap">
+      <section class="set">
+        <h2 id="h-goal">יעד יומי</h2>
+        <p class="hint">רק עבודה ולימודים נספרים. שינוי היעד לא פוגע ברצף הקיים.</p>
+        <div class="step" role="group" aria-labelledby="h-goal">
+          <button class="btn" id="goalDown" aria-label="הורד חצי שעה">−</button>
+          <output id="goalVal" class="num" aria-live="polite"></output><span>שעות</span>
+          <button class="btn" id="goalUp" aria-label="הוסף חצי שעה">+</button>
+        </div>
+      </section>
+      <section class="set">
+        <h2>תבנית</h2>
+        <p class="hint" id="tplNote"></p>
+        <div class="btns"><button class="btn pri" id="saveTpl">שמור את היום כתבנית</button><button class="btn" id="loadTpl">טען את התבנית להיום</button></div>
+      </section>
+      <section class="set">
+        <h2>גיבוי</h2>
+        <p class="hint">הכל נשמר רק בטלפון הזה, ומחיקת נתוני הדפדפן מוחקת גם את התכנית. <span id="bkNote"></span></p>
+        <div class="btns"><button class="btn" id="expBtn">שמור קובץ גיבוי</button><label class="btn file">שחזר מגיבוי<input type="file" id="impFile" accept=".json,application/json"></label></div>
+      </section>
+      <section class="set">
+        <h2>התחלה מחדש</h2>
+        <p class="hint">מוחק את הלו״ז והמשימות של היום. התבנית והפתק נשארים. יום חדש מתחיל לבד ב־<span class="num">04:00</span>.</p>
+        <div class="btns"><button class="btn del" id="clearDay">נקה את היום</button></div>
+      </section>
     </div>
-  </section>
-
-  <section>
-    <div class="sh"><h3>EGO · GOD MODE</h3></div>
-    <textarea id="notes" placeholder="מה חייב להשתנות? כללים, תזכורות, מנטרה…" aria-label="הערות קבועות"></textarea>
-    <div class="foot">הפתק הזה נשאר אותו דבר בכל יום.</div>
-  </section>
-
-  <section>
-    <div class="sh"><h3>תבנית יום</h3></div>
-    <div class="tools">
-      <button class="btn" id="saveTpl">שמור את היום כתבנית</button>
-      <button class="btn ghost" id="loadTpl">טען תבנית להיום</button>
-      <button class="btn red" id="clearDay">נקה את היום</button>
-    </div>
-    <div class="foot" id="tplNote">יום חדש מתחיל אוטומטית מהתבנית, בלי סימוני ✓. היום מתחלף ב־04:00, כך שעבודה אחרי חצות נספרת ליום הקודם.</div>
-  </section>
-
-  <section>
-    <div class="sh"><h3>גיבוי</h3></div>
-    <div class="tools">
-      <button class="btn" id="expBtn">שמור קובץ גיבוי</button>
-      <label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">שחזר מגיבוי<input type="file" id="impFile" accept=".json,application/json" hidden></label>
-    </div>
-    <div class="foot">הכל נשמר רק בטלפון הזה. מחיקת נתוני הדפדפן מוחקת גם את התכנית, אז כדאי לשמור גיבוי מדי פעם.</div>
-  </section>
+  </div>
 </main>
 
-<button class="fab" id="fab" aria-label="הוסף בלוק">+</button>
-<div class="scrim" id="scrim"></div>
-<form class="sheet" id="sheet">
-  <h3 id="shTitle">בלוק חדש</h3>
-  <div class="fld">מה<input type="text" id="fText" autocomplete="off" required></div>
-  <div class="fld">כמה זמן (בדקות, או שעות:דקות)<input type="text" class="tmin" id="fDur" inputmode="decimal" maxlength="5" placeholder="30" autocomplete="off" dir="ltr" required>
-    <div class="chips" id="fDurChips"></div></div>
-  <div class="fld">סוג<div class="chips" id="fCat"></div></div>
-  <div class="grid2">
-    <label class="sw"><input type="checkbox" id="fImp"> חשוב (באדום)</label>
-    <label class="sw"><input type="checkbox" id="fDone"> בוצע</label>
-  </div>
-  <div class="fld">דקות בפועל (ריק = לפי השעות)<input type="number" id="fAct" min="0" max="1440" inputmode="numeric"></div>
-  <div class="acts">
-    <button class="btn pri" type="submit">שמור</button>
-    <button class="btn ghost" type="button" id="fCancel">ביטול</button>
-    <button class="btn red" type="button" id="fDel">מחק</button>
-  </div>
-</form>
-<div class="toast" id="toast"><span id="toastTxt"></span><button id="toastUndo">ביטול</button></div>
+<nav class="nav" aria-label="ניווט ראשי"><div class="wrap">
+  <button class="tab" data-tab="today" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h13M11 12h9M5 19h15"/></svg><span>היום</span></button>
+  <button class="tab" data-tab="tasks"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500l5 5L20 6.500"/></svg><span>משימות</span></button>
+  <button class="tab" data-tab="more"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg><span>הגדרות</span></button>
+  <button class="add" id="add" aria-label="הוסף"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div></nav>
+
+<dialog id="sheet" aria-labelledby="shTitle">
+  <form id="form" novalidate>
+    <div class="shead"><h2 id="shTitle" tabindex="-1"></h2><button type="button" id="fClose" aria-label="סגור"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <fieldset class="seg" id="fMode"><legend class="sr">מה להוסיף</legend>
+      <label><input type="radio" name="mode" value="block"><span>ללו״ז</span></label>
+      <label><input type="radio" name="mode" value="log"><span>כבר עשיתי</span></label>
+      <label><input type="radio" name="mode" value="task"><span>משימה</span></label>
+    </fieldset>
+    <div class="f"><label class="l" for="fText">מה?</label><input type="text" id="fText" autocomplete="off" enterkeyhint="done"><p class="err" id="fTextErr" hidden>כתוב מה עושים.</p></div>
+    <div class="f" id="fRecentBox"><p class="l hint" style="margin-bottom:.35rem" id="fRecentL">מהימים האחרונים</p><div class="chips" id="fRecent" role="group" aria-labelledby="fRecentL"></div></div>
+    <fieldset class="f" id="fDurBox"><legend class="l">כמה זמן?</legend>
+      <div class="chips dur" id="fDurChips"></div>
+      <div class="durrow" style="margin:.5rem 0 0"><label for="fDur">או בדיוק</label><input type="text" class="short" id="fDur" inputmode="decimal" maxlength="5" autocomplete="off" aria-describedby="fDurHint"><span class="hint" id="fDurHint">דקות, או 1:30</span></div>
+      <p class="err" id="fDurErr" hidden>כתוב מספר דקות, למשל 30, או שעות ודקות, למשל 1:30.</p>
+    </fieldset>
+    <fieldset class="f" id="fCatBox"><legend class="l">סוג</legend><div class="chips" id="fCat"></div><p class="hint" id="fCatHint" style="margin-top:.35rem"></p></fieldset>
+    <div class="f" id="fFlags">
+      <label class="tick"><input type="checkbox" id="fImp"> חשוב, סמן באדום</label>
+      <label class="tick" id="fDoneL"><input type="checkbox" id="fDone"> בוצע</label>
+      <div class="durrow" id="fActL" style="margin:0"><label for="fAct">כמה זה לקח בפועל?</label><input type="text" class="short" id="fAct" inputmode="decimal" maxlength="5" autocomplete="off" aria-describedby="fDurHint"></div>
+    </div>
+    <div class="f" id="fMove" role="group" aria-label="שינוי סדר"><div class="btns" style="margin:0"><button class="btn" type="button" id="fUp">הזז למעלה</button><button class="btn" type="button" id="fDown">הזז למטה</button></div></div>
+    <div class="sfoot"><button class="btn pri" type="submit" id="fSave"></button><button class="btn" type="button" id="fMore">הוסף ועוד אחד</button><button class="btn del" type="button" id="fDel">מחק</button></div>
+  </form>
+</dialog>
+
+<div role="status" aria-live="polite" id="live" class="sr"></div>
+<div class="toast" id="toast" role="region" aria-label="הודעה" hidden><span id="toastTxt"></span><button id="toastUndo">בטל</button></div>
 
 <script>
 {
@@ -242,16 +327,16 @@ const $=i=>document.getElementById(i);
 const CATS=[["work","עבודה"],["study","לימודים"],["train","אימון/פיזיו"],["rest","אוכל/מנוחה"],["other","אחר"]];
 const CATN=Object.fromEntries(CATS);
 const PROD=new Set(["work","study"]);
+const ROLL=4; // a day starts at 04:00
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cls=c=>"c-"+(CATN[c]?c:"other");
 const uid=()=>Math.random().toString(36).slice(2,9);
 const pad=n=>String(n).padStart(2,"0");
-const DAYS=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
-const ROLL=4; // day starts at 04:00
+const copy=o=>JSON.parse(JSON.stringify(o));
+const isoDay=x=>x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate());
+const dayKey=(d=new Date())=>isoDay(new Date(d.getTime()-ROLL*3600e3));
 
-let key=dayKey(),day=null,set={goal:6,notes:"",template:null,hist:{}},undo=null,editing=null;
-
-function dayKey(d=new Date()){const x=new Date(d.getTime()-ROLL*3600e3);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())}
-function emptyDay(){return{blocks:[],extra:[],missions:[]}}
+/* ---------- times and lengths ---------- */
 // typed time: "930", "9.30", "9:30", "14", "1430" -> "09:30" / "14:00" / "14:30"; null if not a real time
 const parseTime=v=>{const t=String(v||"").trim().replace(/[.,;\s-]/g,":");let h,m;
   if(/^\d{1,2}$/.test(t)){h=+t;m=0}
@@ -268,216 +353,287 @@ const ord=t=>{const m=toMin(t);return m<ROLL*60?m+1440:m};
 const dur=b=>{let a=toMin(b.s),z=toMin(b.e);if(a==null||z==null)return 0;if(z<a)z+=1440;return z-a};
 const mins=b=>b.act!=null&&b.act!==""?Number(b.act):dur(b);
 const hm=m=>Math.floor(m/60)+":"+pad(Math.round(m%60));
+const WORDS={60:"שעה",90:"שעה וחצי",120:"שעתיים"};
+const lenTxt=m=>WORDS[m]||(m<60?m+" דק׳":m%60?hm(m)+" ש׳":m/60+" שעות");
+const nowMin=()=>{const d=new Date();return ord(pad(d.getHours())+":"+pad(d.getMinutes()))};
 const guess=t=>/פיזיו|אימון|כושר|ריצה|אופניים|מתיחות|שחייה|חדר/.test(t)?"train":/אוכל|ארוח|מקלחת|מנוחה|שינה|השכמה|התארגנות/.test(t)?"rest":/הרצא|תרגול|תרגיל|לימוד|קריא|אנליזה|אלגברה|ספר|מבחן|קורס|שיעור|חוקים/.test(t)?"study":/פרויקט|עבודה|קוד|אפליקציה/.test(t)?"work":"other";
-const fresh=src=>({start:src.start,blocks:(src.blocks||[]).map(b=>({...b,id:uid(),done:false,act:null})),extra:[],missions:(src.missions||[]).map(m=>({...m,id:uid(),done:false}))});
 
-/* ---------- storage: on this device ---------- */
+/* ---------- state, kept on this phone only ---------- */
 const LS="dayplanner:";
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(LS+k))}catch{return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v));return true}catch{return false}};
-async function rd(k){return lsGet(k)}
-function wr(k,v){status(lsSet(k,v)?"נשמר ✓":"שמירה נכשלה")}
-// keep only the last 3 days of full day plans; streak history lives in settings
-function pruneDays(){try{const ks=Object.keys(localStorage).filter(k=>k.startsWith(LS+"d")).sort();while(ks.length>3)localStorage.removeItem(ks.shift())}catch{}}
-const status=t=>$("saveTxt").textContent=t;
-const saveDay=()=>{set.hist[key]=prodMin();trimHist();wr("d"+key,{...day,date:key,total:prodMin()});wr("settings",set)};
+const dayFiles=()=>{try{return Object.keys(localStorage).filter(k=>/^dayplanner:d\d{4}-/.test(k)).sort()}catch{return[]}};
+let key=dayKey(),day=null,set={goal:6,notes:"",template:null,hist:{},goals:{}},tab="today",dragging=false;
+const emptyDay=()=>({blocks:[],extra:[],missions:[]});
+const fresh=src=>({start:src.start,blocks:(src.blocks||[]).map(b=>({...b,id:uid(),done:false,act:null})),extra:[],missions:(src.missions||[]).map(m=>({...m,id:uid(),done:false}))});
+const wr=(k,v)=>{if(!lsSet(k,v))toast("השמירה נכשלה. אין מספיק מקום בטלפון או שהאחסון חסום.")};
 const saveSet=()=>wr("settings",set);
-function trimHist(){const ks=Object.keys(set.hist).sort();while(ks.length>90)delete set.hist[ks.shift()]}
+// hist = productive minutes per day, goals = the goal that applied that day (so changing the goal keeps the streak)
+function saveDay(){set.hist[key]=prodMin();set.goals[key]=set.goal;
+  const ks=Object.keys(set.hist).sort();while(ks.length>90){const k=ks.shift();delete set.hist[k];delete set.goals[k]}
+  wr("d"+key,{...day,date:key,total:prodMin()});saveSet()}
 
-/* ---------- calc ---------- */
-function prodMin(){if(!day)return 0;return day.blocks.filter(b=>b.done&&PROD.has(b.c)).reduce((a,b)=>a+mins(b),0)+day.extra.filter(x=>PROD.has(x.c)).reduce((a,x)=>a+Number(x.m||0),0)}
-function catMin(){const r={};for(const b of day.blocks)if(b.done)r[b.c]=(r[b.c]||0)+mins(b);for(const x of day.extra)r[x.c]=(r[x.c]||0)+Number(x.m||0);return r}
-function streak(){const g=set.goal*60;let n=0,d=new Date();d=new Date(d.getTime()-ROLL*3600e3);
-  const k=x=>x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate());
-  const today=prodMin()>=g;d.setDate(d.getDate()-1);
-  while((set.hist[k(d)]||0)>=g){n++;d.setDate(d.getDate()-1)}return n+(today?1:0)}
-
-/* ---------- render ---------- */
-function render(){
-  const d=new Date(key+"T12:00");
-  $("dateTxt").textContent=d.getDate()+"."+(d.getMonth()+1)+"."+d.getFullYear();
-  $("dayTxt").textContent="יום "+DAYS[d.getDay()];
-  if(!day){$("sched").innerHTML='<div class="empty">טוען…</div>';return}
-  const p=prodMin(),g=set.goal*60,frac=Math.min(1,p/g);
-  $("prodTxt").textContent=hm(p);$("goalTxt").textContent="מתוך "+set.goal+" ש׳";$("goalVal").textContent=set.goal;
-  $("ringArc").style.strokeDashoffset=326.7*(1-frac);
-  $("leftTxt").textContent=p>=g?"עמדת ביעד היום. כל דקה מעכשיו היא בונוס.":"נשארו "+hm(g-p)+" ליעד. רק עבודה ולימודים נספרים, לא אימון ופיזיו.";
-  const cm=catMin();
-  $("bars").innerHTML=CATS.filter(([c])=>c!=="other"&&c!=="rest").map(([c,n])=>{const m=cm[c]||0;return`<div class="bar"><span>${n}</span><i><u style="width:${Math.min(100,m/g*100)}%"></u></i><span>${hm(m)}</span></div>`}).join("");
-  $("streak").textContent=streak();
-  // schedule
-  const now=new Date(),nm=ord(pad(now.getHours())+":"+pad(now.getMinutes())),live=key===dayKey();
-  norm();const bl=day.blocks;
-  if(document.activeElement!==$("dayStart"))$("dayStart").value=day.start||"";
-  
-  $("sched").innerHTML=bl.length?bl.map(b=>{const a=ord(b.s),z=a+dur(b),isNow=live&&nm>=a&&nm<z;
-    return`<div class="row${b.done?" done":""}${b.imp?" imp":""}${isNow?" now":""}" data-id="${esc(b.id)}">
-      <button class="chk" data-act="tog" aria-label="סמן כבוצע"><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></button>
-      <button class="body" data-act="edit"><span class="tm">${esc(b.s)} → ${esc(b.e)}${b.act!=null&&b.act!==""?" · בפועל "+esc(hm(b.act)):""}</span><span class="tx">${esc(b.t)}</span></button>
-      <span class="tag c-${esc(b.c)}">${esc(CATN[b.c]||"")}</span><button type="button" class="grip" aria-label="גרור כדי לשנות סדר"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button></div>`}).join("")
-    :`<div class="empty">אין עדיין תכנית להיום.<br>${set.template?'<button class="btn pri" data-act="tpl">טען מהתבנית</button>':""}<button class="btn ghost" data-act="new">בלוק ראשון</button></div>`;
-  // extras
-  $("extras").innerHTML=day.extra.map(x=>`<div class="li" data-id="${esc(x.id)}"><span class="tag c-${esc(x.c)}">${esc(CATN[x.c])}</span><span class="tx">${esc(x.t||"משימה")}</span><b style="direction:ltr">${esc(hm(x.m))}</b><button class="x" data-act="delx" aria-label="מחק">×</button></div>`).join("");
-  // missions
-  $("missions").innerHTML=day.missions.length?day.missions.map(m=>`<div class="row${m.done?" done":""}" data-id="${esc(m.id)}">
-    <button class="chk" data-act="mtog" aria-label="סמן כבוצע"><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></button>
-    <span class="tx">${esc(m.t)}</span><button class="x" data-act="mdel" aria-label="מחק">×</button><button type="button" class="grip" aria-label="גרור כדי לשנות סדר"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></button></div>`).join(""):'<div class="empty">אין משימות. מה הדבר הגדול של היום?</div>';
-  if(document.activeElement!==$("notes"))$("notes").value=set.notes||"";
-  $("loadTpl").disabled=!set.template;$("loadTpl").style.opacity=set.template?1:.5;
-}
-
-/* ---------- actions ---------- */
-function toast(t,fn){$("toastTxt").textContent=t;undo=fn;$("toastUndo").style.display=fn?"":"none";$("toast").classList.toggle("open",!!t);clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").classList.remove("open"),5000)}
-$("toastUndo").onclick=()=>{undo&&undo();$("toast").classList.remove("open")};
-function snapshotDay(){return JSON.parse(JSON.stringify(day))}
-function change(fn,msg){const before=snapshotDay();fn();saveDay();render();if(msg)toast(msg,()=>{day=before;saveDay();render()})}
-
-document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const id=el.closest("[data-id]")?.dataset.id,a=el.dataset.act;
-  if(a==="tog")change(()=>{const b=day.blocks.find(b=>b.id===id);b.done=!b.done});
-  if(a==="edit")openSheet(day.blocks.find(b=>b.id===id));
-  if(a==="new")openSheet();
-  if(a==="tpl")change(()=>{day=fresh(set.template)});
-  if(a==="delx")change(()=>{day.extra=day.extra.filter(x=>x.id!==id)},"נמחק");
-  if(a==="mtog")change(()=>{const m=day.missions.find(m=>m.id===id);m.done=!m.done});
-  if(a==="mdel")change(()=>{day.missions=day.missions.filter(m=>m.id!==id)},"המשימה נמחקה");
-});
-
-// quick log
-let qMin=30,qCat="study";
-const chips=(el,list,cur,on)=>{el.innerHTML=list.map(([v,n])=>`<button type="button" class="chip" aria-pressed="${v===cur}" data-v="${v}">${n}</button>`).join("");el.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;on(b.dataset.v);[...el.children].forEach(c=>c.setAttribute("aria-pressed",c===b))}};
-chips($("qMin"),[15,30,45,60,90,120].map(m=>[String(m),m<60?m+" דק׳":hm(m)+" ש׳"]),"30",v=>qMin=Number(v));
-const drawQCat=()=>chips($("qCat"),CATS,qCat,v=>qCat=v);drawQCat();
-$("qText").addEventListener("input",()=>{const g=guess($("qText").value);if(g!=="other"&&g!==qCat){qCat=g;drawQCat()}});
-$("qForm").onsubmit=e=>{e.preventDefault();if(!day)return;const t=$("qText").value.trim();
-  change(()=>day.extra.push({id:uid(),t:t||"משימה",m:qMin,c:qCat}));$("qText").value="";
-  toast("נוסף "+hm(qMin)+(PROD.has(qCat)?" לשעות הפרודוקטיביות":""),null)};
-
-// missions
-$("mForm").onsubmit=e=>{e.preventDefault();const t=$("mText").value.trim();if(!t||!day)return;change(()=>day.missions.push({id:uid(),t,done:false}));$("mText").value=""};
-// tomorrow
-// notes
-$("notes").addEventListener("input",()=>{set.notes=$("notes").value;saveSet()});
-// goal
-$("goalUp").onclick=()=>{set.goal=Math.min(16,set.goal+.5);saveDay();render()};
-$("goalDown").onclick=()=>{set.goal=Math.max(.5,set.goal-.5);saveDay();render()};
-// template
-$("saveTpl").onclick=()=>{if(!day)return;set.template={blocks:day.blocks.map(({s,e,d,t,c,imp})=>({s,e,d,t,c,imp})),start:day.start,missions:day.missions.map(({t})=>({t}))};saveSet();render();toast("התבנית נשמרה. כל יום חדש יתחיל ממנה.",null)};
-$("loadTpl").onclick=()=>{if(set.template&&day)change(()=>{day=fresh(set.template)},"היום הוחלף בתבנית")};
-$("clearDay").onclick=()=>{if(day)change(()=>{day=emptyDay()},"היום נוקה")};
-
-// sheet
-let fCat="study";
-const drawFCat=()=>chips($("fCat"),CATS,fCat,v=>fCat=v);
-// day = blocks in order; each block has a length (d, minutes) and starts when the one before ends
-const lenTxt=m=>m<60?m+" דק׳":hm(m)+" ש׳";
+// a day is blocks in order: each has a length (d, minutes) and starts when the one before ends
 function norm(){if(!day)return;
   if(!day.seq){day.blocks.sort((a,b)=>ord(a.s)-ord(b.s));day.seq=true}
   for(const b of day.blocks)if(!(b.d>0))b.d=dur(b)||30;
   if(!day.start&&day.blocks[0])day.start=day.blocks[0].s}
-function relayout(){norm();let t=toMin(day.start||"08:00");if(!day.start)day.start="08:00";
+function relayout(){if(!day.start)day.start=day.blocks.find(b=>b.s)?.s||"08:00";norm();let t=toMin(day.start);
   for(const b of day.blocks){b.s=fmtT(t);b.e=fmtT(t+b.d);t+=b.d}}
-const DURS=[15,30,45,60,90,120];
-const drawDur=()=>{const cur=parseDur($("fDur").value);chips($("fDurChips"),DURS.map(m=>[String(m),lenTxt(m)]),String(cur),v=>{$("fDur").value=v;$("fDur").setCustomValidity("")})};
-function openSheet(b){editing=b||null;$("shTitle").textContent=b?"עריכת בלוק":"בלוק חדש";
-  $("fText").value=b?.t||"";$("fDur").value=b?(b.d||dur(b)):30;$("fDur").setCustomValidity("");drawDur();
-  fCat=b?.c||"study";drawFCat();$("fImp").checked=!!b?.imp;$("fDone").checked=!!b?.done;$("fAct").value=b?.act??"";
-  $("fDel").style.display=b?"":"none";
-  $("sheet").classList.add("open");$("scrim").classList.add("open");setTimeout(()=>$("fText").focus(),50)}
-const closeSheet=()=>{$("sheet").classList.remove("open");$("scrim").classList.remove("open");editing=null};
-$("fText").addEventListener("input",()=>{if(editing)return;const g=guess($("fText").value);if(g!=="other"&&g!==fCat){fCat=g;drawFCat()}});
-$("fCancel").onclick=closeSheet;$("scrim").onclick=closeSheet;
-addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
-$("fDel").onclick=()=>{const id=editing.id;closeSheet();change(()=>{day.blocks=day.blocks.filter(b=>b.id!==id);relayout()},"הבלוק נמחק")};
-// typed boxes: no picker. Tapping selects the value so typing replaces it.
-const fDur=$("fDur"),checkDur=()=>fDur.setCustomValidity(parseDur(fDur.value)?"":"כמה דקות? למשל 30 או 1:30");
-fDur.addEventListener("focus",()=>setTimeout(()=>fDur.select(),0));
-fDur.addEventListener("input",()=>{checkDur();drawDur()});
-fDur.addEventListener("blur",checkDur);
+
+/* ---------- sums ---------- */
+const sum=(a,f)=>a.reduce((n,x)=>n+f(x),0);
+function catMin(){const r={};if(day){for(const b of day.blocks)if(b.done)r[b.c]=(r[b.c]||0)+mins(b);for(const x of day.extra)r[x.c]=(r[x.c]||0)+Number(x.m||0)}return r}
+function prodMin(){const c=catMin();return sum([...PROD],k=>c[k]||0)}
+function streak(){const met=k=>(set.hist[k]||0)>=(set.goals[k]||set.goal)*60;
+  const d=new Date(key+"T12:00");let n=prodMin()>=set.goal*60?1:0;d.setDate(d.getDate()-1);
+  while(met(isoDay(d))){n++;d.setDate(d.getDate()-1)}return n}
+
+/* ---------- drawing ---------- */
+const I={check:'<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>',
+  grip:'<svg viewBox="0 0 24 24" aria-hidden="true">'+[6,12,18].map(y=>`<circle cx="9" cy="${y}" r="1.800"/><circle cx="15" cy="${y}" r="1.800"/>`).join("")+'</svg>',
+  mic:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>'};
+// only touch the page when something changed, and keep keyboard / screen-reader focus on the same control
+const drawn=new Map();
+function put(id,html){if(drawn.get(id)===html)return;drawn.set(id,html);const el=$(id),f=document.activeElement;
+  const back=el.contains(f)&&f.dataset.act?[f.closest("[data-id]")?.dataset.id,f.dataset.act]:null;
+  el.innerHTML=html;
+  if(back){const t=[...el.querySelectorAll(`[data-act="${back[1]}"]`)].find(x=>x.closest("[data-id]")?.dataset.id===back[0]);t?.focus({preventScroll:true})}}
+const box=(act,done,name)=>`<button class="chk" data-act="${act}" role="checkbox" aria-checked="${!!done}" aria-label="${esc(name)}"><i>${I.check}</i></button>`;
+const grip=name=>`<button type="button" class="grip" data-act="grip" aria-label="שנה מיקום: ${esc(name)}. חצים למעלה ולמטה">${I.grip}</button>`;
+let swipe=null; // id of the row that was just ticked, so only it animates
+function render(){
+  if(dragging||!day)return;
+  const d=new Date(key+"T12:00"),p=prodMin(),g=set.goal*60,cm=catMin();norm();
+  $("dateTxt").textContent=d.toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long"});
+  $("prodTxt").textContent=hm(p);$("goalTxt").textContent=`מתוך ${set.goal} שעות`;
+  $("leftTxt").textContent=p>=g?(p>g?`הגעת ליעד, ועוד ${lenTxt(p-g)}`:"הגעת ליעד"):`עוד ${lenTxt(g-p)} ליעד`;
+  $("fill").style.setProperty("--p",Math.min(1,p/g));
+  const st=streak();$("streakBox").hidden=!st;$("streak").textContent=st===1?"יום אחד ברצף":st===2?"יומיים ברצף":st+" ימים ברצף";
+  put("tally",CATS.filter(([c])=>cm[c]).map(([c,n])=>`<li class="${cls(c)}"><i class="sw"></i>${n} <span class="num">${hm(cm[c])}</span></li>`).join(""));$("tally").hidden=!$("tally").children.length;
+
+  // schedule
+  const bl=day.blocks,nm=nowMin(),cur=bl.find(b=>{const a=ord(b.s);return nm>=a&&nm<a+dur(b)});
+  put("sched",bl.map(b=>{const m=dur(b),took=b.act!=null&&b.act!==""?`, לקח ${lenTxt(+b.act)}`:"";
+    return`<li class="row ${cls(b.c)}${b.done?" done":""}${b.imp?" imp":""}${b===cur?" is-now":""}${swipe===b.id?" swipe":""}" data-id="${esc(b.id)}"${b===cur?' aria-current="time"':""}>
+      <span class="at num">${esc(b.s)}</span>
+      <div class="card" style="--h:${Math.min(9,2.6+m/38).toFixed(2)}rem">${box("tog",b.done,b.t)}
+        <button class="open" data-act="edit"><span class="t">${b.imp?'<span class="sr">חשוב: </span>':""}${esc(b.t)}</span><span class="m"><i class="sw"></i>${esc(CATN[b.c]||"אחר")}, ${lenTxt(m)}${took}</span><span class="sr">עריכה</span></button>
+        ${grip(b.t)}</div></li>`}).join(""));
+  $("startRow").hidden=!bl.length;if(document.activeElement!==$("dayStart"))$("dayStart").value=day.start||"";
+  $("endday").innerHTML=bl.length?`סוף היום ב־<span class="num">${esc(bl.at(-1).e)}</span>`:"";
+  put("schedEmpty",bl.length?"":`<div class="empty"><h3>היום עוד ריק</h3><p>${set.template?"אפשר להתחיל מהתבנית שלך או לבנות יום חדש.":"הוסף את הבלוקים לפי הסדר. השעות מסתדרות לבד."}</p><div class="btns">${set.template?'<button class="btn pri" data-act="tpl">טען את התבנית</button>':""}<button class="btn${set.template?"":" pri"}" data-act="new">הוסף בלוק ראשון</button></div></div>`);
+
+  // now / next strip
+  const next=bl.find(b=>!b.done&&ord(b.s)>nm);let n="";
+  if(cur&&!cur.done){const l=ord(cur.s)+dur(cur)-nm;n=`<div class="txt"><div>עכשיו, עוד ${lenTxt(l)}</div><strong>${esc(cur.t)}</strong></div><button data-act="tog">סיימתי</button>`}
+  else if(next){const w=ord(next.s)-nm;n=`<div class="txt"><div>הבא בתור, בעוד ${lenTxt(w)}</div><strong>${esc(next.t)}</strong></div>`}
+  $("now").hidden=!n;put("now",n?`<div class="wrap"${cur&&!cur.done?` data-id="${esc(cur.id)}"`:""}>${n}</div>`:"");
+
+  // extra work, tasks
+  $("extraSec").hidden=!day.extra.length;
+  put("extras",day.extra.map(x=>`<li class="row done ${cls(x.c)}${swipe===x.id?" swipe":""}" data-id="${esc(x.id)}"><div class="card"><button class="open" data-act="editx" style="padding-inline-start:.9rem"><span class="t">${esc(x.t||"משימה")}</span><span class="m"><i class="sw"></i>${esc(CATN[x.c]||"אחר")}</span><span class="sr">עריכה</span></button><span class="amount">${lenTxt(+x.m)}</span><button class="x" data-act="delx" aria-label="מחק: ${esc(x.t)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div></li>`).join(""));
+  const ms=day.missions,md=ms.filter(m=>m.done).length;
+  $("mCount").textContent=md;$("mTxt").textContent=!ms.length?"אין עדיין משימות":md===ms.length?`מתוך ${ms.length}. סיימת הכל`:`מתוך ${ms.length} בוצעו`;
+  $("mFill").style.setProperty("--p",ms.length?md/ms.length:0);
+  put("missions",ms.map(m=>`<li class="row c-goal${m.done?" done":""}${swipe===m.id?" swipe":""}" style="--c:var(--goal)" data-id="${esc(m.id)}"><div class="card">${box("mtog",m.done,m.t)}<button class="open" data-act="medit" style="padding-top:1.05rem"><span class="t">${esc(m.t)}</span><span class="sr">עריכה</span></button>${grip(m.t)}</div></li>`).join(""));
+  swipe=null;
+
+  if(document.activeElement!==$("notes"))$("notes").value=set.notes||"";
+  $("goalVal").textContent=set.goal;
+  const tp=set.template,tc=tp?.blocks?.length||0;
+  $("tplNote").textContent=tp?`כל יום חדש מתחיל מהתבנית שלך: ${tc===1?"בלוק אחד":tc+" בלוקים"}${tp.missions?.length?" ו־"+(tp.missions.length===1?"משימה אחת":tp.missions.length+" משימות"):""}.`:"בנה יום אחד, שמור אותו כתבנית, וכל יום חדש יתחיל ממנה.";
+  $("loadTpl").disabled=!tp;$("saveTpl").disabled=!bl.length&&!ms.length;
+  $("bkNote").textContent=set.bk?"גיבוי אחרון: "+new Date(set.bk+"T12:00").toLocaleDateString("he-IL")+".":"עוד לא שמרת גיבוי.";
+}
+
+/* ---------- messages and undo ---------- */
+let undo=null,toastT=0;
+const hideToast=()=>{$("toast").hidden=true;undo=null};
+const armToast=()=>{clearTimeout(toastT);toastT=setTimeout(()=>$("toast").matches(":hover,:focus-within")?armToast():hideToast(),undo?8000:4000)};
+function toast(t,fn){undo=fn||null;$("toastTxt").textContent=t;$("toastUndo").hidden=!fn;$("toast").hidden=false;
+  $("live").textContent="";setTimeout(()=>$("live").textContent=t,60);armToast()}
+$("toastUndo").onclick=()=>{const f=undo;hideToast();f?.();$("live").textContent="בוטל"};
+function change(fn,msg){const before=copy(day),k=key;fn();saveDay();render();
+  if(msg)toast(msg,()=>{if(k!==key)return;day=before;saveDay();render()})}
+function tick(item){item.done=!item.done;if(item.done){swipe=item.id;try{navigator.vibrate?.(12)}catch{}}}
+const by=(list,id)=>list.find(x=>x.id===id);
+
+function toggleBlock(id){const was=prodMin(),b=by(day.blocks,id);change(()=>tick(b));celebrate(was)}
+function celebrate(was){const g=set.goal*60;if(was<g&&prodMin()>=g)toast(`הגעת ליעד של ${set.goal} שעות`)}
+function move(kind,id,dir){const l=kind==="block"?day.blocks:day.missions,i=l.findIndex(x=>x.id===id),j=i+dir;if(i<0||j<0||j>=l.length)return false;
+  change(()=>{const[x]=l.splice(i,1);l.splice(j,0,x);if(kind==="block")relayout()});
+  const x=by(kind==="block"?day.blocks:day.missions,id);$("live").textContent=kind==="block"?`${x.t}, מתחיל ב־${x.s}`:`${x.t}, מקום ${j+1}`;return true}
+
+document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el||!day)return;const id=el.closest("[data-id]")?.dataset.id;
+  ({tog:()=>toggleBlock(id),
+    mtog:()=>change(()=>tick(by(day.missions,id))),
+    edit:()=>openSheet("block",by(day.blocks,id)),
+    editx:()=>openSheet("log",by(day.extra,id)),
+    medit:()=>openSheet("task",by(day.missions,id)),
+    new:()=>openSheet("block"),
+    tpl:()=>change(()=>{day=fresh(set.template);relayout()},"התבנית נטענה"),
+    delx:()=>change(()=>{day.extra=day.extra.filter(x=>x.id!==id)},"נמחק")})[el.dataset.act]?.()});
+document.addEventListener("keydown",e=>{const g=e.target.closest?.(".grip");if(!g||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();
+  move(g.closest("#sched")?"block":"task",g.closest("[data-id]").dataset.id,e.key==="ArrowUp"?-1:1)});
+
+/* ---------- tabs ---------- */
+function go(t){tab=t;for(const v of["today","tasks","more"])$("v-"+v).hidden=v!==t;
+  document.querySelectorAll(".tab").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  scrollTo(0,0);render()}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{if(b.dataset.tab!==tab)go(b.dataset.tab);else scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
+$("add").onclick=()=>day&&openSheet(tab==="tasks"?"task":"block");
+
+/* ---------- add / edit sheet ---------- */
+const sheet=$("sheet"),fText=$("fText"),fDur=$("fDur");
+let mode="block",editing=null,catTouched=false;
+const radios=(name,list,extra)=>list.map(([v,n])=>`<label><input type="radio" name="${name}" value="${v}"><span${extra?extra(v):""}>${n}</span></label>`).join("");
+$("fDurChips").innerHTML=radios("dur",[15,30,45,60,90,120].map(m=>[m,lenTxt(m)]));
+$("fCat").innerHTML=radios("cat",CATS,v=>` class="${cls(v)}"`);
+document.querySelectorAll("#fCat span").forEach(s=>s.insertAdjacentHTML("afterbegin",'<i class="sw"></i>'));
+const pick=(name,v)=>document.querySelectorAll(`#form [name=${name}]`).forEach(r=>r.checked=r.value===String(v));
+const val=name=>document.querySelector(`#form [name=${name}]:checked`)?.value;
+const setDur=m=>{fDur.value=m;pick("dur",m);fail("fDur",false)};
+const setCat=c=>{pick("cat",c);$("fCatHint").textContent=PROD.has(c)?"נספר ליעד היומי.":"לא נספר ליעד היומי."};
+const fail=(id,on)=>{$(id+"Err").hidden=!on;on?$(id).setAttribute("aria-invalid","true"):$(id).removeAttribute("aria-invalid");
+  const d=[id==="fDur"?"fDurHint":"",on?id+"Err":""].filter(Boolean).join(" ");d?$(id).setAttribute("aria-describedby",d):$(id).removeAttribute("aria-describedby")};
+
+// names used in the template and recent days, so a repeated block is one tap
+function recents(){const seen=new Map(),add=(t,d,c)=>{if(t&&!seen.has(t))seen.set(t,{t,d,c})};
+  const used=new Set(day.blocks.map(b=>b.t));
+  for(const k of dayFiles().reverse())for(const b of lsGet(k.slice(LS.length))?.blocks||[])add(b.t,b.d||dur(b)||30,b.c);
+  for(const b of set.template?.blocks||[])add(b.t,b.d||dur(b)||30,b.c);
+  return[...seen.values()].filter(x=>mode==="log"||!used.has(x.t)).slice(0,6)}
+let recent=[];
+function drawMode(){const b=mode==="block",t=mode==="task",ed=!!editing;
+  pick("mode",mode);$("fMode").hidden=ed;
+  $("fDurBox").hidden=$("fCatBox").hidden=t;$("fFlags").hidden=!b;$("fDoneL").hidden=$("fActL").hidden=!ed;
+  $("fMove").hidden=!ed||mode==="log";
+  recent=!ed&&!t?recents():[];$("fRecentBox").hidden=!recent.length;
+  $("fRecent").innerHTML=recent.map((r,i)=>`<button type="button" class="chip" data-r="${i}"><i class="sw ${cls(r.c)}"></i>${esc(r.t)}</button>`).join("");
+  $("shTitle").textContent=ed?{block:"עריכת בלוק",log:"עריכה",task:"עריכת משימה"}[mode]:"הוספה";
+  $("fSave").textContent=ed?"שמור":"הוסף";$("fMore").hidden=ed||mode==="log";$("fDel").hidden=!ed;
+  if(ed){const l=mode==="block"?day.blocks:day.missions,i=l.indexOf(editing);$("fUp").disabled=i<=0;$("fDown").disabled=i===l.length-1}}
+function openSheet(m,item){mode=m;editing=item||null;catTouched=!!item;
+  fText.value=item?.t||"";fail("fText",false);setDur(item?(m==="log"?item.m:item.d||dur(item)):30);
+  setCat(item?.c||"study");$("fImp").checked=!!item?.imp;$("fDone").checked=!!item?.done;$("fAct").value=item?.act??"";
+  drawMode();sheet.showModal();sheet.scrollTop=0;(item?$("shTitle"):fText).focus()}
+const closeSheet=()=>sheet.close();
+sheet.addEventListener("close",()=>{editing=null;stopMic?.()});
+sheet.addEventListener("click",e=>{if(e.target===sheet)closeSheet()});
+$("fClose").onclick=closeSheet;
+$("fMode").onchange=()=>{mode=val("mode");drawMode()};
+$("fDurChips").onchange=()=>setDur(+val("dur"));
+$("fCat").onchange=()=>{catTouched=true;setCat(val("cat"))};
+$("fRecent").onclick=e=>{const r=recent[e.target.closest("[data-r]")?.dataset.r];if(!r)return;fText.value=r.t;setDur(r.d);setCat(r.c);catTouched=true;fail("fText",false);$("fSave").focus()};
+fText.addEventListener("input",()=>{if(fText.value.trim())fail("fText",false);if(!catTouched){const g=guess(fText.value);if(g!=="other")setCat(g)}});
+fDur.addEventListener("input",()=>{const m=parseDur(fDur.value);pick("dur",m);if(m)fail("fDur",false)});
+for(const i of[fDur,$("fAct"),$("dayStart")])i.addEventListener("focus",()=>setTimeout(()=>i.select(),0));
+
+function save(again){
+  const t=fText.value.trim(),d=parseDur(fDur.value),c=val("cat")||"study",ed=editing,was=prodMin();
+  fail("fText",!t);const badD=mode!=="task"&&!d;fail("fDur",badD);
+  if(!t){fText.focus();return}if(badD){fDur.focus();return}
+  if(mode==="block"){const v={t,d,c,imp:$("fImp").checked,done:$("fDone").checked,act:ed?parseDur($("fAct").value):null};
+    change(()=>{if(ed){if(v.done&&!ed.done)swipe=ed.id;Object.assign(ed,v)}else day.blocks.push({id:uid(),...v});relayout()});
+    if(!ed)$("live").textContent=`${t} נוסף, מתחיל ב־${day.blocks.at(-1).s}`}
+  else if(mode==="log"){const id=ed?.id||uid();change(()=>{swipe=id;if(ed)Object.assign(ed,{t,m:d,c});else day.extra.push({id,t,m:d,c})});
+    if(!ed)toast(PROD.has(c)?`נוספו ${lenTxt(d)} ליעד`:`נוסף: ${t}`)}
+  else{change(()=>{if(ed)ed.t=t;else day.missions.push({id:uid(),t,done:false})});if(!ed)$("live").textContent=`${t} נוסף`}
+  celebrate(was);
+  if(again){fText.value="";$("fImp").checked=false;catTouched=false;drawMode();fText.focus()}
+  else{closeSheet();if(!ed&&mode!=="log"&&tab!==(mode==="task"?"tasks":"today"))go(mode==="task"?"tasks":"today")}}
+$("form").onsubmit=e=>{e.preventDefault();save(false)};
+$("fMore").onclick=()=>save(true);
+$("fDel").onclick=()=>{const id=editing.id,m=mode,l={block:"blocks",log:"extra",task:"missions"}[m];closeSheet();
+  change(()=>{day[l]=day[l].filter(x=>x.id!==id);if(m==="block")relayout()},{block:"הבלוק נמחק",log:"נמחק",task:"המשימה נמחקה"}[m])};
+for(const[b,dir]of[["fUp",-1],["fDown",1]])$(b).onclick=()=>{const m=mode,id=editing.id;move(m,id,dir);editing=by(m==="block"?day.blocks:day.missions,id);drawMode()};
+
+/* ---------- tasks tab, note, start time, settings ---------- */
+$("mForm").onsubmit=e=>{e.preventDefault();const i=$("mText"),t=i.value.trim();if(!t||!day)return;change(()=>day.missions.push({id:uid(),t,done:false}));i.value="";$("live").textContent=`${t} נוסף`};
+$("notes").addEventListener("input",()=>{set.notes=$("notes").value;saveSet()});
 const ds=$("dayStart");
-ds.addEventListener("focus",()=>setTimeout(()=>ds.select(),0));
 ds.addEventListener("input",()=>{if(/^\d{4}$/.test(ds.value))ds.value=ds.value.slice(0,2)+":"+ds.value.slice(2)});
-ds.addEventListener("change",()=>{const t=parseTime(ds.value);if(!t||!day){ds.value=day?.start||"";return}ds.value=t;if(t!==day.start)change(()=>{day.start=t;relayout()})});
+ds.addEventListener("change",()=>{const t=parseTime(ds.value);if(!t){ds.value=day?.start||"";toast("זו לא שעה. למשל 8:30 או 830.");return}ds.value=t;if(t!==day.start)change(()=>{day.start=t;relayout()},`היום מתחיל ב־${t}`)});
 ds.addEventListener("keydown",e=>{if(e.key==="Enter")ds.blur()});
-$("sheet").onsubmit=e=>{e.preventDefault();
-  const v={t:$("fText").value.trim(),d:parseDur(fDur.value),c:fCat,imp:$("fImp").checked,done:$("fDone").checked,act:$("fAct").value===""?null:Number($("fAct").value)};
-  const id=editing?.id;closeSheet();
-  change(()=>{if(id)Object.assign(day.blocks.find(b=>b.id===id),v);else day.blocks.push({id:uid(),...v});relayout()})};
-$("addBlock").onclick=()=>day&&openSheet();$("fab").onclick=()=>day&&openSheet();
+const goal=d=>{set.goal=Math.min(16,Math.max(.5,set.goal+d));saveDay();render()};
+$("goalUp").onclick=()=>goal(.5);$("goalDown").onclick=()=>goal(-.5);
+$("saveTpl").onclick=()=>{const old=set.template;norm();
+  set.template={blocks:day.blocks.map(({s,e,d,t,c,imp})=>({s,e,d,t,c,imp})),start:day.start,missions:day.missions.map(({t})=>({t}))};saveSet();render();
+  toast("התבנית נשמרה",()=>{set.template=old;saveSet();render()})};
+$("loadTpl").onclick=()=>{if(set.template)change(()=>{day=fresh(set.template);relayout()},"היום הוחלף בתבנית")};
+$("clearDay").onclick=()=>change(()=>{day=emptyDay()},"היום נוקה");
+
+/* ---------- backup ---------- */
+$("expBtn").onclick=()=>{set.bk=isoDay(new Date());saveSet();const data={app:"dayplanner",v:1,settings:set,days:{}};
+  for(const k of dayFiles())data.days[k.slice(LS.length)]=lsGet(k.slice(LS.length));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));
+  a.download="planner-backup-"+key+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);render()};
+$("impFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  let d;try{d=JSON.parse(await f.text());if(d.app!=="dayplanner"||typeof d.settings!=="object")throw 0}catch{toast("זה לא קובץ גיבוי של התכנית");return}
+  const oldSet=copy(set),oldDays={};
+  const days=Object.entries(d.days||{}).filter(([k])=>/^d\d{4}-\d\d-\d\d$/.test(k));
+  for(const[k]of days)oldDays[k]=lsGet(k);
+  applySet(d.settings);saveSet();for(const[k,v]of days)lsSet(k,v);loadDay();
+  toast("הגיבוי שוחזר",()=>{set=oldSet;saveSet();for(const k in oldDays){if(oldDays[k])lsSet(k,oldDays[k]);else try{localStorage.removeItem(LS+k)}catch{}}loadDay()})};
 
 /* ---------- voice input (Chrome's speech recognition, Hebrew) ---------- */
 // "ארוחת בוקר חצי שעה" -> text "ארוחת בוקר", length 30
 function spokenLen(t){const R=[[/שעה וחצי/,90],[/שעה ורבע/,75],[/שלושת רבעי שעה/,45],[/רבע שעה/,15],[/חצי שעה/,30],[/שעתיים/,120],[/(\d+(?:\.\d+)?)\s*שעות/,x=>Math.round(+x*60)],[/(\d+)\s*(?:דקות|דק׳|דק)/,x=>+x],[/(?:^|\s)שעה(?=\s|$)/,60]];
   for(const[re,v]of R){const m=t.match(re);if(m){const len=typeof v==="function"?v(m[1]):v;if(len>0&&len<=1440)return{len,text:t.replace(m[0]," ").replace(/\s+(של|למשך|במשך)?\s*$/,"").replace(/\s+/g," ").trim()}}}return null}
+let stopMic=null;
 function addMic(input,onFinal){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
-  const wrap=document.createElement("div");wrap.className="microw";input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
-  const btn=document.createElement("button");btn.type="button";btn.className="mic";btn.setAttribute("aria-label","הקלטה קולית");
-  btn.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>';wrap.appendChild(btn);
-  let r=null;
+  const wrap=document.createElement("div");wrap.className="microw";input.before(wrap);wrap.append(input);
+  const btn=document.createElement("button");btn.type="button";btn.className="mic";btn.setAttribute("aria-label","הכתבה קולית");btn.setAttribute("aria-pressed","false");btn.innerHTML=I.mic;wrap.append(btn);
+  let r=null;const state=on=>{btn.classList.toggle("on",on);btn.setAttribute("aria-pressed",on)};
   btn.onclick=()=>{if(r){r.stop();return}
     r=new SR();r.lang="he-IL";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
     const base=input.value.trim()?input.value.trim()+" ":"";
-    r.onresult=e=>{let t="",fin=false;for(let i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=true}
-      input.value=base+t.trim();input.dispatchEvent(new Event("input"));if(fin&&onFinal)onFinal()};
-    r.onerror=e=>toast(e.error==="not-allowed"||e.error==="service-not-allowed"?"צריך לאשר גישה למיקרופון":e.error==="network"?"הקלטה קולית צריכה אינטרנט":e.error==="no-speech"?"לא שמעתי כלום":"ההקלטה לא הצליחה",null);
-    r.onend=()=>{r=null;btn.classList.remove("on")};
-    btn.classList.add("on");try{r.start()}catch{r=null;btn.classList.remove("on")}}}
-addMic($("fText"),()=>{const p=spokenLen($("fText").value);if(p){$("fText").value=p.text;$("fDur").value=p.len;$("fDur").setCustomValidity("");drawDur()}});
-addMic($("qText"));addMic($("mText"));
+    r.onresult=e=>{let t="",fin=false;for(const x of e.results){t+=x[0].transcript;if(x.isFinal)fin=true}
+      input.value=base+t.trim();input.dispatchEvent(new Event("input"));if(fin)onFinal?.()};
+    r.onerror=e=>{if(e.error!=="aborted")toast({"not-allowed":"צריך לאשר גישה למיקרופון בהגדרות הטלפון","service-not-allowed":"צריך לאשר גישה למיקרופון בהגדרות הטלפון",network:"הכתבה קולית צריכה אינטרנט","no-speech":"לא נשמע כלום. נסה שוב."}[e.error]||"ההקלטה לא הצליחה. נסה שוב.")};
+    r.onend=()=>{r=null;stopMic=null;state(false)};
+    state(true);stopMic=()=>r?.abort();try{r.start()}catch{r=null;state(false)}}}
+addMic(fText,()=>{if(mode==="task")return;const p=spokenLen(fText.value);if(p){fText.value=p.text;setDur(p.len)}});
+addMic($("mText"));
 
-/* ---------- drag to reorder (blocks and tasks) ---------- */
-function reorderBlocks(ids){norm();const by=Object.fromEntries(day.blocks.map(b=>[b.id,b]));day.blocks=ids.map(i=>by[i]);relayout()}
-function startDrag(e,grip){
-  const row=grip.closest(".row"),list=row.parentElement,rows=[...list.querySelectorAll(".row[data-id]")];
-  if(rows.length<2)return;e.preventDefault();
-  const from=rows.indexOf(row),sy0=scrollY,mids=rows.map(r=>{const q=r.getBoundingClientRect();return q.top+sy0+q.height/2});
-  const h=row.getBoundingClientRect().height||58,y0=e.clientY;let to=from,lastY=y0,raf=0;
-  try{grip.setPointerCapture(e.pointerId)}catch{}
-  row.classList.add("lift");rows.forEach(r=>r!==row&&r.classList.add("slide"));
-  const update=()=>{const dy=lastY-y0+(scrollY-sy0);row.style.transform=`translateY(${dy}px)`;
-    const c=mids[from]+dy;to=0;rows.forEach((r,k)=>{if(k!==from&&mids[k]<c)to++});
-    rows.forEach((r,k)=>{if(k===from)return;r.style.transform=from<to&&k>from&&k<=to?`translateY(${-h}px)`:from>to&&k>=to&&k<from?`translateY(${h}px)`:""})};
-  const tick=()=>{const edge=70;if(lastY<edge)scrollBy(0,-10);else if(lastY>innerHeight-edge)scrollBy(0,10);update();raf=requestAnimationFrame(tick)};
-  const mv=ev=>{lastY=ev.clientY;update()};
-  const end=ev=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",end);removeEventListener("pointercancel",end);cancelAnimationFrame(raf);
-    rows.forEach(r=>{r.style.transform="";r.classList.remove("lift","slide")});
-    if(ev.type==="pointercancel"||to===from)return;
-    const ids=rows.map(r=>r.dataset.id);ids.splice(to,0,ids.splice(from,1)[0]);
-    if(list.id==="sched")change(()=>reorderBlocks(ids),"הסדר שונה");
-    else change(()=>{const by=Object.fromEntries(day.missions.map(m=>[m.id,m]));day.missions=ids.map(i=>by[i])},"הסדר שונה")};
-  addEventListener("pointermove",mv);addEventListener("pointerup",end);addEventListener("pointercancel",end);raf=requestAnimationFrame(tick)}
-document.addEventListener("pointerdown",e=>{const g=e.target.closest(".grip");if(g&&day&&(e.button===0||e.pointerType!=="mouse"))startDrag(e,g)});
+/* ---------- drag to reorder ---------- */
+document.addEventListener("pointerdown",e=>{const g=e.target.closest(".grip");if(g&&day&&!dragging&&(e.button===0||e.pointerType!=="mouse"))startDrag(e,g)});
+function startDrag(e,g){
+  const row=g.closest(".row"),list=row.parentElement,rows=[...list.children];if(rows.length<2)return;
+  const from=rows.indexOf(row),y0=e.clientY,sy0=scrollY,mids=rows.map(r=>{const q=r.getBoundingClientRect();return q.top+sy0+q.height/2}),h=row.getBoundingClientRect().height;
+  let to=from,lastY=y0,raf=0,on=false;
+  try{g.setPointerCapture(e.pointerId)}catch{}
+  const begin=()=>{on=dragging=true;row.classList.add("lift");rows.forEach(r=>r!==row&&r.classList.add("slide"));raf=requestAnimationFrame(loop)};
+  const update=()=>{const dy=lastY-y0+(scrollY-sy0),up=dy<0;row.style.transform=`translateY(${dy}px)`;
+    // the leading edge of the dragged row decides, so tall and short blocks swap naturally
+    const edge=mids[from]+dy+(up?-h/2:h/2);to=from;
+    rows.forEach((r,k)=>{if(up&&k<from&&edge<mids[k])to=Math.min(to,k);if(!up&&k>from&&edge>mids[k])to=k});
+    rows.forEach((r,k)=>{if(k!==from)r.style.transform=k>from&&k<=to?`translateY(${-h}px)`:k<from&&k>=to?`translateY(${h}px)`:""})};
+  const loop=()=>{if(lastY<80)scrollBy(0,-9);else if(lastY>innerHeight-130)scrollBy(0,9);update();raf=requestAnimationFrame(loop)};
+  const mv=ev=>{if(ev.pointerId!==e.pointerId)return;lastY=ev.clientY;if(!on&&Math.abs(lastY-y0)>4)begin();if(on)update()};
+  const end=ev=>{if(ev.pointerId!==e.pointerId)return;for(const[t,f]of[["pointermove",mv],["pointerup",end],["pointercancel",end]])removeEventListener(t,f);cancelAnimationFrame(raf);
+    if(!on)return;dragging=false;rows.forEach(r=>{r.style.transform="";r.classList.remove("lift","slide")});
+    if(ev.type==="pointercancel"||to===from){render();return}
+    const l=list.id==="sched"?"blocks":"missions";
+    change(()=>{const[x]=day[l].splice(from,1);day[l].splice(to,0,x);if(l==="blocks")relayout()},"הסדר שונה")};
+  addEventListener("pointermove",mv);addEventListener("pointerup",end);addEventListener("pointercancel",end)}
 
-/* ---------- load ---------- */
-async function loadDay(){
-  const d=await rd("d"+key);
-  if(d){day={...emptyDay(),...d}}
-  else if(set.template){day=fresh(set.template);saveDay()}
-  else day=emptyDay();
-  render()}
-async function boot(){
-  render();
-  try{const s=await rd("settings");if(s)set={...set,...s,hist:s.hist||{}}}catch{}
-  await loadDay();pruneDays();
-  status("נשמר בטלפון");
-  try{navigator.storage?.persist?.()}catch{}
-}
-boot();
-
-/* ---------- backup ---------- */
-$("expBtn").onclick=()=>{const data={app:"dayplanner",v:1,settings:set,days:{}};
-  try{for(const k of Object.keys(localStorage))if(k.startsWith(LS+"d"))data.days[k.slice(LS.length)]=JSON.parse(localStorage.getItem(k))}catch{}
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));
-  a.download="planner-backup-"+key+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-$("impFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
-  try{const d=JSON.parse(await f.text());if(d.app!=="dayplanner")throw 0;
-    set={...set,...d.settings,hist:d.settings?.hist||{}};lsSet("settings",set);
-    for(const [k,v] of Object.entries(d.days||{}))if(/^d\d{4}-\d\d-\d\d$/.test(k))lsSet(k,v);
-    await loadDay();toast("הגיבוי שוחזר",null)}catch{toast("הקובץ הזה הוא לא גיבוי של התכנית",null)}};
-
-/* ---------- offline ---------- */
+/* ---------- start ---------- */
+function applySet(s){set={goal:6,notes:"",template:null,...s,hist:{...s?.hist},goals:{...s?.goals}};
+  for(const k in set.hist)set.goals[k]??=set.goal} // days saved before goals were recorded keep the goal they were judged by
+function loadDay(){key=dayKey();const d=lsGet("d"+key);
+  if(d)day={...emptyDay(),...d};else if(set.template){day=fresh(set.template);saveDay()}else day=emptyDay();render()}
+applySet(lsGet("settings"));loadDay();
+try{const ks=dayFiles();while(ks.length>3)localStorage.removeItem(ks.shift())}catch{} // full plans: last 3 days only
+try{navigator.storage?.persist?.()}catch{}
+// refresh "now" every minute and on return to the app; roll to a new day at 04:00
+const refresh=()=>{if(dragging)return;if(dayKey()!==key){if(sheet.open)closeSheet();hideToast();loadDay()}else render()};
+setInterval(refresh,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+// app-icon shortcuts
+const want=new URLSearchParams(location.search).get("add");
+if(want==="block"||want==="log"){history.replaceState(null,"",location.pathname);openSheet(want)}
 if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-// tick: refresh "now" highlight and roll to a new day at 04:00
-setInterval(()=>{const k=dayKey();if(k!==key){key=k;day=null;loadDay()}else render()},60000);
 }
 </script>
 </body>
