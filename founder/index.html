@@ -497,11 +497,11 @@ const VIEWS = {};
 
 function loopRing(s, st) {
   const nodes = [["Talk", s.convos[0]], ["Pain", s.pains[0]], ["Try", s.attempts[0]], ["Post", s.posted[0]], ["Review", s.reviewed ? "✓" : 0]];
-  const cx = 170, cy = 150, R = 104;
+  const cx = 170, cy = 168, R = 104;
   const pt = (deg, rr) => { const a = deg * Math.PI / 180; return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)]; };
   const arrows = nodes.map((_, i) => { const deg = -90 + i * 72 + 36, [x, y] = pt(deg, R);
     return `<path class="arw" d="M-5 -5 L5 0 L-5 5 Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg + 90})"/>`; }).join("");
-  return `<svg class="ring" viewBox="0 0 340 310" role="img" aria-label="This week's loop: ${nodes.map(n => n[0] + " " + (n[1] === "✓" ? "done" : n[1])).join(", ")}. ${st.n} days in a row.">
+  return `<svg class="ring" viewBox="0 0 340 330" role="img" aria-label="This week's loop: ${nodes.map(n => n[0] + " " + (n[1] === "✓" ? "done" : n[1])).join(", ")}. ${st.n} days in a row.">
     <circle class="track" cx="${cx}" cy="${cy}" r="${R}"/>${arrows}
     ${nodes.map(([l, n], i) => { const [x, y] = pt(-90 + i * 72, R), [lx, ly] = pt(-90 + i * 72, R + 44); const on = n !== 0;
       return `<circle class="node ${on ? "on" : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="25"/><text class="num" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${n}</text><text class="lbl" x="${lx.toFixed(1)}" y="${(ly + 5).toFixed(1)}">${l}</text>`; }).join("")}
