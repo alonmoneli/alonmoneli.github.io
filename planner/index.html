@@ -19,7 +19,7 @@
 function setLook(l){const r=document.documentElement,m=l?.mode||"light";
   r.dataset.theme=m==="auto"?(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"):m;r.dataset.pal=l?.pal||"green";
   document.querySelector("meta[name=theme-color]").content=r.dataset.theme==="dark"?"#111513":"#f3f6f4"}
-try{setLook(JSON.parse(localStorage.getItem("dayplanner:settings"))?.look)}catch{}
+try{const s=JSON.parse(localStorage.getItem("dayplanner:settings"));setLook(s?.look);if(s?.lang==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}}catch{}
 </script>
 <style>
 /* Only hours that count get colour: study wears --a, work wears --b, the rest stays neutral. */
@@ -46,6 +46,7 @@ try{setLook(JSON.parse(localStorage.getItem("dayplanner:settings"))?.look)}catch
 
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+html[lang=en]:not([data-ready]) body{visibility:hidden} /* no flash of Hebrew before the English is in */
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.45 Heebo,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
@@ -83,7 +84,7 @@ main{overflow-wrap:break-word;max-width:34rem;margin:0 auto;padding:max(1.1rem,e
 .meter .mk{position:absolute;inset-block:0;inset-inline-start:var(--w);width:2px;background:var(--ink)}
 .left{font-weight:600}
 .tally{display:flex;flex-wrap:wrap;gap:.3rem 1.25rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--line);font-size:.9375rem}
-.tally li{display:flex;align-items:center;gap:.45rem}
+.tally li{overflow-wrap:anywhere;display:flex;align-items:center;gap:.45rem}
 .tally .num{font-weight:600}
 .ringbox{position:relative;flex:none;display:grid;place-content:center;text-align:center}
 .ring{position:absolute;inset:0;width:100%;height:100%;fill:none;transform:rotate(-90deg)}
@@ -99,6 +100,7 @@ main{overflow-wrap:break-word;max-width:34rem;margin:0 auto;padding:max(1.1rem,e
 .now.run{background:var(--fill);border-color:var(--fill);color:#fff}
 .now.run .lbl{color:inherit}
 .now .clock{display:block;font-size:2.5rem;font-weight:600;line-height:1.2;letter-spacing:-.02em;text-align:right;width:100%}
+[dir=ltr] .now .clock{text-align:left}
 .run .pill,.fc .pill{background:#fff;color:var(--fill)}
 .run .pill.gh,.fc .pill.gh{background:rgba(0,0,0,.22);color:#fff}
 .run :focus-visible{outline-color:#fff}
@@ -153,7 +155,7 @@ main{overflow-wrap:break-word;max-width:34rem;margin:0 auto;padding:max(1.1rem,e
 .ib{color:var(--mute)}
 .ib+.ib,.chk+.ib{margin-inline-start:-.4rem}
 .row.lift{z-index:3;background:var(--card);box-shadow:0 .4rem 1.2rem rgba(10,25,18,.22);border-radius:var(--s)}
-.gap{display:flex;align-items:center;gap:.75rem;padding:0 1rem 0 0;padding-inline:4.5rem 1rem;color:var(--mute);font-size:.9375rem}
+.gap{display:flex;align-items:center;gap:.75rem;padding-inline:min(4.5rem,23vw) 1rem;color:var(--mute);font-size:.9375rem}
 .gap button{margin-inline-start:auto}
 .endday{padding:.5rem 1rem 0;color:var(--mute);font-size:.9375rem}
 .empty h3{font-size:1.125rem;font-weight:600}
@@ -177,6 +179,7 @@ main{overflow-wrap:break-word;max-width:34rem;margin:0 auto;padding:max(1.1rem,e
 .btns{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
 input[type=text],input[type=date],textarea{width:100%;min-height:3rem;padding:.55rem .85rem;border:1px solid var(--edge);border-radius:var(--s);background:var(--card);font:inherit;font-size:1rem}
 input[type=text]:focus,input[type=date]:focus,textarea:focus{outline:2px solid var(--a);outline-offset:0;border-color:var(--a)}
+#fText,#mText,#dText,#notes{unicode-bidi:plaintext} /* Hebrew reads right to left even when the app is in English, and the other way round */
 ::placeholder{color:var(--mute);opacity:1}
 textarea{min-height:9rem;resize:vertical;display:block}
 label.l,legend.l,p.l{display:block;font-weight:600;margin-bottom:.45rem;padding:0}
@@ -210,10 +213,10 @@ dialog{overflow-wrap:break-word;color:inherit;border:0;padding:0;overscroll-beha
 .shead{display:flex;align-items:center;justify-content:space-between}
 .shead h2{font-size:1.25rem;font-weight:600}
 .shead button{width:3rem;height:3rem;margin-inline-end:-.6rem;display:grid;place-items:center;border-radius:9rem}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--wash);border-radius:var(--s);padding:.2rem;margin-top:.35rem}
-.seg button{min-height:2.75rem;padding:0 1rem;border-radius:.35rem;font-weight:500}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(4.9rem,100%),1fr));background:var(--wash);border-radius:var(--s);padding:.2rem;margin-top:.35rem}
+.seg button{min-height:2.75rem;padding:0 min(1rem,3vw);border-radius:.35rem;font-weight:500}
 .seg [aria-pressed=true]{background:var(--card);font-weight:600;box-shadow:0 1px 2px rgba(10,25,18,.18)}
-.top .seg{margin:0;flex:none}
+.top .seg{margin:0;flex:0 1 auto;grid-template-columns:repeat(2,minmax(auto,1fr))}
 .seg span{display:grid;place-items:center;min-height:2.75rem;padding:.2rem .3rem;border-radius:.35rem;font-weight:500;text-align:center;line-height:1.2}
 .seg input:checked+span{background:var(--card);font-weight:600;box-shadow:0 1px 3px rgba(10,25,18,.16)}
 .sfoot{position:sticky;bottom:0;background:var(--card);display:flex;flex-wrap:wrap;gap:.5rem;padding:.9rem 0 max(1rem,env(safe-area-inset-bottom));margin-top:.6rem}
@@ -240,7 +243,7 @@ dialog{overflow-wrap:break-word;color:inherit;border:0;padding:0;overscroll-beha
 .wk .bar{width:1.4rem;height:calc(var(--v)*(100% - 3.6rem));min-height:3px;border-radius:.3rem .3rem 0 0;background:var(--a)}
 .wk .z{background:var(--edge)}
 .wk .met{width:1.1rem;height:1.1rem;stroke-width:3;color:var(--a);margin-bottom:.2rem}
-.wk .d{height:1.9rem;display:grid;place-items:center;min-width:1.9rem;margin-top:.35rem;border-radius:.35rem}
+.wk .d{height:1.9rem;display:grid;place-items:center;min-width:min(1.9rem,100%);margin-top:.35rem;border-radius:.35rem}
 .wk [aria-pressed=true] .d{background:var(--ink);color:var(--card);font-weight:600}
 .wk .goal{position:absolute;inset-inline:0;bottom:calc(2.25rem + var(--g)*(100% - 3.6rem));border-top:1.5px dashed var(--edge);pointer-events:none}
 .wkh{font-size:1.375rem;font-weight:700;line-height:1.3}
@@ -299,21 +302,21 @@ dialog .toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
   <div id="v-today">
     <header class="top">
       <h1 id="dateTxt" tabindex="-1"></h1>
-      <div class="seg" role="group" aria-label="איזה יום להציג"><button data-act="day0" id="day0">היום</button><button data-act="day1" id="day1">מחר</button></div>
+      <div class="seg" role="group" aria-label="איזה יום להציג" data-en-label="Which day to show"><button data-act="day0" id="day0" data-en="Today">היום</button><button data-act="day1" id="day1" data-en="Tomorrow">מחר</button></div>
     </header>
-    <section class="card" aria-label="סיכום השעות">
+    <section class="card" aria-label="סיכום השעות" data-en-label="Hours summary">
       <div class="sumtop"><p class="big"><b class="num" id="prodTxt">0:00</b><span id="goalTxt"></span></p><button class="streak" id="streakBox" data-go="stats"></button></div>
       <div class="meter" id="meter" aria-hidden="true"></div>
       <p class="left" id="leftTxt"></p><p class="hint" id="fcst"></p>
       <ul class="tally" id="tally"></ul>
     </section>
     <div id="dueBar"></div>
-    <section id="now" aria-label="עכשיו"></section>
+    <section id="now" aria-label="עכשיו" data-en-label="Right now"></section>
     <div id="late"></div>
 
     <section class="sec" aria-labelledby="h-sched">
-      <div class="sh"><h2 id="h-sched">הלו״ז</h2>
-        <div class="start" id="startRow"><label for="dayStart">מ־</label><input type="text" id="dayStart" inputmode="decimal" maxlength="5" placeholder="08:00" autocomplete="off" aria-label="שעת תחילת היום"></div>
+      <div class="sh"><h2 id="h-sched" data-en="Schedule">הלו״ז</h2>
+        <div class="start" id="startRow"><label for="dayStart" data-en="From">מ־</label><input type="text" id="dayStart" inputmode="decimal" maxlength="5" placeholder="08:00" autocomplete="off" aria-label="שעת תחילת היום" data-en-label="Day start time"></div>
         <button class="link" data-act="order" id="ordS"></button></div>
       <ol id="sched"></ol>
       <p class="endday" id="endday"></p>
@@ -321,138 +324,152 @@ dialog .toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
     </section>
 
     <section class="sec" id="extraSec" aria-labelledby="h-extra" hidden>
-      <div class="sh"><h2 id="h-extra">מחוץ ללו״ז</h2></div>
+      <div class="sh"><h2 id="h-extra" data-en="Outside the schedule">מחוץ ללו״ז</h2></div>
       <ul id="extras" class="card list"></ul>
     </section>
   </div>
 
   <!-- tasks -->
   <div id="v-tasks" hidden>
-    <header class="top"><div><h1 id="h-tasks" tabindex="-1">משימות</h1><p class="sub" id="mTxt"></p></div><button class="link" data-act="order" id="ordM"></button></header>
+    <header class="top"><div><h1 id="h-tasks" tabindex="-1" data-en="Tasks">משימות</h1><p class="sub" id="mTxt"></p></div><button class="link" data-act="order" id="ordM"></button></header>
     <div id="leftBox"></div>
-    <form id="mForm"><label class="sr" for="mText">משימה חדשה</label>
-      <div class="addline"><input type="text" id="mText" placeholder="משימה חדשה" autocomplete="off" enterkeyhint="done"><button class="btn pri" type="submit" aria-label="הוסף משימה">הוסף</button></div></form>
+    <form id="mForm"><label class="sr" for="mText" data-en="New task">משימה חדשה</label>
+      <div class="addline"><input type="text" id="mText" placeholder="משימה חדשה" data-en-ph="New task" autocomplete="off" enterkeyhint="done"><button class="btn pri" type="submit" aria-label="הוסף משימה" data-en-label="Add task" data-en="Add">הוסף</button></div></form>
     <ul id="missions" class="card list" style="margin-top:.75rem"></ul>
     <section class="card" style="margin-top:.75rem" aria-labelledby="h-due">
-      <h2 class="h2" id="h-due">מבחנים והגשות</h2>
-      <p class="hint" id="dueNote">הספירה לאחור מופיעה במסך היום.</p>
+      <h2 class="h2" id="h-due" data-en="Exams and deadlines">מבחנים והגשות</h2>
+      <p class="hint" id="dueNote" data-en="The countdown shows on the Today screen.">הספירה לאחור מופיעה במסך היום.</p>
       <ul id="dues"></ul>
       <form id="dForm" novalidate style="margin-top:.7rem">
-        <label class="sr" for="dText">שם המבחן או ההגשה</label><input type="text" id="dText" placeholder="למשל: מבחן באנליזה" autocomplete="off">
-        <div class="addline" style="margin-top:.5rem"><input type="date" id="dDate" aria-label="תאריך" style="flex:1"><button class="btn" type="submit" aria-label="הוסף מבחן או הגשה">הוסף</button></div>
+        <label class="sr" for="dText" data-en="Exam or deadline name">שם המבחן או ההגשה</label><input type="text" id="dText" placeholder="למשל: מבחן באנליזה" data-en-ph="e.g. Calculus exam" autocomplete="off">
+        <div class="addline" style="margin-top:.5rem"><input type="date" id="dDate" aria-label="תאריך" data-en-label="Date" style="flex:1"><button class="btn" type="submit" aria-label="הוסף מבחן או הגשה" data-en-label="Add exam or deadline" data-en="Add">הוסף</button></div>
         <p class="err" id="dErr" role="alert" hidden></p>
       </form>
     </section>
     <section class="card" style="margin-top:.75rem">
       <h2 class="h2"><label for="notes" lang="en">EGO, GOD MODE</label></h2>
-      <p class="hint" id="notesHint" style="margin-bottom:.6rem">הפתק הקבוע שלך. נשאר אותו דבר בכל יום.</p>
-      <textarea id="notes" aria-describedby="notesHint" placeholder="מה חייב להשתנות?"></textarea>
+      <p class="hint" id="notesHint" style="margin-bottom:.6rem" data-en="Your permanent note. It stays the same every day.">הפתק הקבוע שלך. נשאר אותו דבר בכל יום.</p>
+      <textarea id="notes" aria-describedby="notesHint" placeholder="מה חייב להשתנות?" data-en-ph="What has to change?"></textarea>
     </section>
   </div>
 
   <!-- stats -->
   <div id="v-stats" hidden>
-    <header class="top"><div><h1 tabindex="-1">השבוע שלך</h1><p class="sub">שעות עבודה ולימודים, 7 ימים אחרונים</p></div></header>
-    <section class="card" aria-label="שעות לפי יום">
-      <p class="wkh num" id="wkVal" style="direction:rtl"></p><p class="hint" id="wkDay"></p>
+    <header class="top"><div><h1 tabindex="-1" data-en="Your week">השבוע שלך</h1><p class="sub" data-en="Work and study hours, last 7 days">שעות עבודה ולימודים, 7 ימים אחרונים</p></div></header>
+    <section class="card" aria-label="שעות לפי יום" data-en-label="Hours by day">
+      <p class="wkh" id="wkVal" style="font-variant-numeric:tabular-nums"></p><p class="hint" id="wkDay"></p>
       <div class="wk" id="wk"></div>
-      <p class="hint" style="margin-top:.75rem">הקו המקווקו הוא היעד. לחיצה על יום מציגה אותו.</p>
+      <p class="hint" style="margin-top:.75rem" data-en="The dashed line is your goal. Tap a day to see it.">הקו המקווקו הוא היעד. לחיצה על יום מציגה אותו.</p>
     </section>
     <dl class="stats card" id="stats"></dl>
-    <section class="card" style="margin-top:.75rem" aria-labelledby="h-top"><h2 class="h2" id="h-top">על מה הלך הזמן</h2><ul class="topics" id="topics"></ul></section>
+    <section class="card" style="margin-top:.75rem" aria-labelledby="h-top"><h2 class="h2" id="h-top" data-en="Where the time went">על מה הלך הזמן</h2><ul class="topics" id="topics"></ul></section>
   </div>
 
   <!-- settings -->
   <div id="v-more" hidden>
-    <header class="top"><h1 id="h-more" tabindex="-1">הגדרות</h1></header>
+    <header class="top"><h1 id="h-more" tabindex="-1" data-en="Settings">הגדרות</h1></header>
     <section class="card set">
-      <h2 class="h2" id="h-goal">יעד יומי</h2>
-      <p class="hint">רק עבודה ולימודים נספרים. שינוי היעד לא פוגע ברצף.</p>
+      <h2 class="h2" id="h-goal" data-en="Daily goal">יעד יומי</h2>
+      <p class="hint" data-en="Only work and study count. Changing the goal doesn't break your streak.">רק עבודה ולימודים נספרים. שינוי היעד לא פוגע ברצף.</p>
       <div class="goalrow" role="group" aria-labelledby="h-goal">
-        <button class="btn" id="goalDown" aria-label="הורד חצי שעה">−</button>
-        <output id="goalVal" class="num" aria-live="polite"></output><span>שעות</span>
-        <button class="btn" id="goalUp" aria-label="הוסף חצי שעה">+</button>
+        <button class="btn" id="goalDown" aria-label="הורד חצי שעה" data-en-label="Half an hour less">−</button>
+        <output id="goalVal" class="num" aria-live="polite"></output><span data-en="hours">שעות</span>
+        <button class="btn" id="goalUp" aria-label="הוסף חצי שעה" data-en-label="Half an hour more">+</button>
       </div>
     </section>
     <section class="card set">
-      <h2 class="h2">מראה</h2>
-      <fieldset class="seg" id="lookMode" style="margin-top:.7rem"><legend class="sr">בהיר או כהה</legend>
-        <label><input type="radio" name="lmode" value="light"><span>בהיר</span></label><label><input type="radio" name="lmode" value="dark"><span>כהה</span></label><label><input type="radio" name="lmode" value="auto"><span>כמו הטלפון</span></label></fieldset>
-      <fieldset class="pals" id="lookPal"><legend class="sr">צבע</legend>
-        <label><input type="radio" name="lpal" value="green"><span><i style="--x:#006b45;--y:#b36a17"></i>ירוק</span></label><label><input type="radio" name="lpal" value="sea"><span><i style="--x:#0074a6;--y:#d2592a"></i>ים</span></label><label><input type="radio" name="lpal" value="plum"><span><i style="--x:#7a3b8f;--y:#c46a1c"></i>שזיף</span></label><label><input type="radio" name="lpal" value="coral"><span><i style="--x:#c93f2b;--y:#0078a0"></i>אלמוג</span></label></fieldset>
+      <h2 class="h2">שפה, <span lang="en">Language</span></h2>
+      <fieldset class="seg" id="lang" style="margin-top:.7rem"><legend class="sr">שפה, Language</legend>
+        <label><input type="radio" name="lang" value="he"><span lang="he">עברית</span></label><label><input type="radio" name="lang" value="en"><span lang="en">English</span></label></fieldset>
     </section>
     <section class="card set">
-      <h2 class="h2">תבניות</h2>
+      <h2 class="h2" data-en="Look">מראה</h2>
+      <fieldset class="seg" id="lookMode" style="margin-top:.7rem"><legend class="sr" data-en="Light or dark">בהיר או כהה</legend>
+        <label><input type="radio" name="lmode" value="light"><span data-en="Light">בהיר</span></label><label><input type="radio" name="lmode" value="dark"><span data-en="Dark">כהה</span></label><label><input type="radio" name="lmode" value="auto"><span data-en="Match phone">כמו הטלפון</span></label></fieldset>
+      <fieldset class="pals" id="lookPal"><legend class="sr" data-en="Colour">צבע</legend>
+        <label><input type="radio" name="lpal" value="green"><span><i style="--x:#006b45;--y:#b36a17"></i><span data-en="Green">ירוק</span></span></label><label><input type="radio" name="lpal" value="sea"><span><i style="--x:#0074a6;--y:#d2592a"></i><span data-en="Sea">ים</span></span></label><label><input type="radio" name="lpal" value="plum"><span><i style="--x:#7a3b8f;--y:#c46a1c"></i><span data-en="Plum">שזיף</span></span></label><label><input type="radio" name="lpal" value="coral"><span><i style="--x:#c93f2b;--y:#0078a0"></i><span data-en="Coral">אלמוג</span></span></label></fieldset>
+    </section>
+    <section class="card set">
+      <h2 class="h2" data-en="Templates">תבניות</h2>
       <p class="hint" id="tplNote"></p>
-      <div class="btns"><button class="btn pri" id="saveTpl">שמור את היום כתבנית קבועה</button><button class="btn" id="saveWk"></button><button class="btn" id="loadTpl">טען את התבנית להיום</button></div>
+      <div class="btns"><button class="btn pri" id="saveTpl" data-en="Save today as my template">שמור את היום כתבנית קבועה</button><button class="btn" id="saveWk"></button><button class="btn" id="loadTpl" data-en="Load the template into today">טען את התבנית להיום</button></div>
       <ul id="wkTpls" style="margin-top:.5rem"></ul>
     </section>
     <section class="card set">
-      <h2 class="h2">גיבוי</h2>
-      <p class="hint">הכל נשמר רק בטלפון הזה, ומחיקת נתוני הדפדפן מוחקת גם את התכנית. <span id="bkNote"></span></p>
-      <div class="btns"><button class="btn" id="expBtn">שמור קובץ גיבוי</button><label class="btn file">שחזר מגיבוי<input type="file" id="impFile" accept=".json,application/json"></label></div>
+      <h2 class="h2" data-en="Backup">גיבוי</h2>
+      <p class="hint"><span data-en="Everything is saved only on this phone. Clearing the browser's data deletes your plan too.">הכל נשמר רק בטלפון הזה, ומחיקת נתוני הדפדפן מוחקת גם את התכנית.</span> <span id="bkNote"></span></p>
+      <div class="btns"><button class="btn" id="expBtn" data-en="Save a backup file">שמור קובץ גיבוי</button><label class="btn file"><span data-en="Restore a backup">שחזר מגיבוי</span><input type="file" id="impFile" accept=".json,application/json"></label></div>
     </section>
     <section class="card set">
-      <h2 class="h2">התחלה מחדש</h2>
-      <p class="hint">מוחק את הלו״ז והמשימות של היום. התבנית והפתק נשארים. יום חדש מתחיל לבד ב־<span class="num">04:00</span>.</p>
-      <div class="btns"><button class="btn del" id="clearDay">נקה את היום</button></div>
+      <h2 class="h2" data-en="Start over">התחלה מחדש</h2>
+      <p class="hint" data-en="Deletes today's schedule and tasks. Your template and note stay. A new day starts by itself at 04:00.">מוחק את הלו״ז והמשימות של היום. התבנית והפתק נשארים. יום חדש מתחיל לבד ב־<span class="num">04:00</span>.</p>
+      <div class="btns"><button class="btn del" id="clearDay" data-en="Clear today">נקה את היום</button></div>
     </section>
   </div>
 </main>
 
-<nav class="nav" aria-label="ניווט ראשי"><div>
-  <button class="tab" data-go="today" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.500" width="5" height="10" rx="2.500"/><rect x="4" y="16.500" width="5" height="4" rx="2"/><path d="M13 7h7M13 11h4M13 18.500h7"/></svg><span>היום</span></button>
-  <button class="tab" data-go="tasks"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M8.300 12.300l2.600 2.600 4.800-5.200"/></svg><span>משימות</span></button>
-  <button class="add" id="add" aria-label="הוסף"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button class="tab" data-go="stats"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 20v-6M12 20V4.500M18.500 20v-10" stroke-width="3"/></svg><span>השבוע</span></button>
-  <button class="tab" data-go="more"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h8.500M18.500 7.500H20M4 16.500h1.500M11.500 16.500H20"/><circle cx="15.500" cy="7.500" r="2.800"/><circle cx="8.500" cy="16.500" r="2.800"/></svg><span>הגדרות</span></button>
+<nav class="nav" aria-label="ניווט ראשי" data-en-label="Main navigation"><div>
+  <button class="tab" data-go="today" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.500" width="5" height="10" rx="2.500"/><rect x="4" y="16.500" width="5" height="4" rx="2"/><path d="M13 7h7M13 11h4M13 18.500h7"/></svg><span data-en="Today">היום</span></button>
+  <button class="tab" data-go="tasks"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M8.300 12.300l2.600 2.600 4.800-5.200"/></svg><span data-en="Tasks">משימות</span></button>
+  <button class="add" id="add" aria-label="הוסף" data-en-label="Add"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="tab" data-go="stats"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 20v-6M12 20V4.500M18.500 20v-10" stroke-width="3"/></svg><span data-en="Week">השבוע</span></button>
+  <button class="tab" data-go="more"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h8.500M18.500 7.500H20M4 16.500h1.500M11.500 16.500H20"/><circle cx="15.500" cy="7.500" r="2.800"/><circle cx="8.500" cy="16.500" r="2.800"/></svg><span data-en="Settings">הגדרות</span></button>
 </div></nav>
 
 <dialog id="sheet" aria-labelledby="shTitle">
   <form id="form" novalidate>
-    <div class="shead"><h2 id="shTitle" tabindex="-1"></h2><button type="button" id="fClose" aria-label="סגור"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <fieldset class="seg" id="fMode"><legend class="sr">מה להוסיף</legend>
-      <label><input type="radio" name="mode" value="block"><span>ללו״ז</span></label>
-      <label><input type="radio" name="mode" value="log"><span>כבר עשיתי</span></label>
-      <label><input type="radio" name="mode" value="task"><span>משימה</span></label>
+    <div class="shead"><h2 id="shTitle" tabindex="-1"></h2><button type="button" id="fClose" aria-label="סגור" data-en-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <fieldset class="seg" id="fMode"><legend class="sr" data-en="What to add">מה להוסיף</legend>
+      <label><input type="radio" name="mode" value="block"><span data-en="Schedule">ללו״ז</span></label>
+      <label><input type="radio" name="mode" value="log"><span data-en="Already did">כבר עשיתי</span></label>
+      <label><input type="radio" name="mode" value="task"><span data-en="Task">משימה</span></label>
     </fieldset>
-    <div class="f"><label class="l" for="fText">מה?</label><input type="text" id="fText" autocomplete="off" enterkeyhint="done"><p class="err" id="fTextErr" hidden>כתוב מה עושים.</p></div>
-    <div id="fRecentBox" style="margin-top:.6rem"><p class="sr" id="fRecentL">מהימים האחרונים</p><div class="chips" id="fRecent" role="group" aria-labelledby="fRecentL"></div></div>
-    <fieldset class="f" id="fDurBox"><legend class="l">כמה זמן?</legend>
-      <div class="stepper"><button class="btn" type="button" id="dMinus" aria-label="פחות 5 דקות">−</button><label class="sr" for="fDur">משך</label><input type="text" id="fDur" inputmode="decimal" maxlength="5" autocomplete="off" aria-describedby="fDurHint"><button class="btn" type="button" id="dPlus" aria-label="עוד 5 דקות">+</button><span class="hint" id="fDurHint">דקות, או 1:30</span></div>
-      <p class="err" id="fDurErr" hidden style="margin:0 0 .6rem">כתוב מספר דקות, למשל 30, או שעות ודקות, למשל 1:30.</p>
+    <div class="f"><label class="l" for="fText" data-en="What?">מה?</label><input type="text" id="fText" autocomplete="off" enterkeyhint="done"><p class="err" id="fTextErr" hidden data-en="Write what you're doing.">כתוב מה עושים.</p></div>
+    <div id="fRecentBox" style="margin-top:.6rem"><p class="sr" id="fRecentL" data-en="From recent days">מהימים האחרונים</p><div class="chips" id="fRecent" role="group" aria-labelledby="fRecentL"></div></div>
+    <fieldset class="f" id="fDurBox"><legend class="l" data-en="How long?">כמה זמן?</legend>
+      <div class="stepper"><button class="btn" type="button" id="dMinus" aria-label="פחות 5 דקות" data-en-label="5 minutes less">−</button><label class="sr" for="fDur" data-en="Length">משך</label><input type="text" id="fDur" inputmode="decimal" maxlength="5" autocomplete="off" aria-describedby="fDurHint"><button class="btn" type="button" id="dPlus" aria-label="עוד 5 דקות" data-en-label="5 minutes more">+</button><span class="hint" id="fDurHint" data-en="minutes, or 1:30">דקות, או 1:30</span></div>
+      <p class="err" id="fDurErr" hidden style="margin:0 0 .6rem" data-en="Write minutes, like 30, or hours and minutes, like 1:30.">כתוב מספר דקות, למשל 30, או שעות ודקות, למשל 1:30.</p>
       <div class="chips dur" id="fDurChips"></div>
     </fieldset>
-    <fieldset class="f" id="fCatBox"><legend class="l">סוג</legend><div class="cats" id="fCat"></div><p class="hint" id="fCatHint" style="margin-top:.4rem"></p></fieldset>
+    <fieldset class="f" id="fCatBox"><legend class="l" data-en="Type">סוג</legend><div class="cats" id="fCat"></div><p class="hint" id="fCatHint" style="margin-top:.4rem"></p></fieldset>
     <div class="f" id="fFlags">
-      <label class="tick"><input type="checkbox" id="fImp"> חשוב, סמן בדגל אדום</label>
-      <label class="tick" id="fDoneL"><input type="checkbox" id="fDone"> בוצע</label>
-      <div class="actl" id="fActL"><label for="fAct">כמה זה לקח בפועל?</label><input type="text" id="fAct" inputmode="decimal" maxlength="5" autocomplete="off" aria-describedby="fDurHint"></div>
+      <label class="tick"><input type="checkbox" id="fImp"> <span data-en="Important, mark with a red flag">חשוב, סמן בדגל אדום</span></label>
+      <label class="tick" id="fDoneL"><input type="checkbox" id="fDone"> <span data-en="Done">בוצע</span></label>
+      <div class="actl" id="fActL"><label for="fAct" data-en="How long did it really take?">כמה זה לקח בפועל?</label><input type="text" id="fAct" inputmode="decimal" maxlength="5" autocomplete="off" aria-describedby="fDurHint"></div>
     </div>
-    <div class="btns" id="fMove" role="group" aria-label="פעולות נוספות"><button class="btn" type="button" id="fTimer"></button><button class="btn" type="button" id="fUp">הזז למעלה</button><button class="btn" type="button" id="fDown">הזז למטה</button></div>
-    <div class="sfoot"><button class="btn pri" type="submit" id="fSave"></button><button class="btn" type="button" id="fMore">הוסף ועוד אחד</button><button class="btn del" type="button" id="fDel">מחק</button></div>
+    <div class="btns" id="fMove" role="group" aria-label="פעולות נוספות" data-en-label="More actions"><button class="btn" type="button" id="fTimer"></button><button class="btn" type="button" id="fUp" data-en="Move up">הזז למעלה</button><button class="btn" type="button" id="fDown" data-en="Move down">הזז למטה</button></div>
+    <div class="sfoot"><button class="btn pri" type="submit" id="fSave"></button><button class="btn" type="button" id="fMore" data-en="Add another">הוסף ועוד אחד</button><button class="btn del" type="button" id="fDel" data-en="Delete">מחק</button></div>
   </form>
 </dialog>
 
 <dialog id="focus" aria-labelledby="fcName"><div class="fc">
-  <button class="pill gh" id="fcMin"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg>מזער</button>
+  <button class="pill gh" id="fcMin"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg><span data-en="Minimise">מזער</span></button>
   <h2 id="fcName" tabindex="-1"></h2>
   <div class="ringbox" role="timer"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="55"/><circle class="sa" id="fcSeg" cx="60" cy="60" r="55" pathLength="100"/></svg><b class="num" data-tm></b><small id="fcSub"></small></div>
-  <div class="acts"><button class="pill" data-act="tdone"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>סיימתי</button><button class="pill gh" data-act="tpause" id="fcPause"></button></div>
-  <button class="plain" data-act="tdrop">בטל את הטיימר בלי לשמור</button>
+  <div class="acts"><button class="pill" data-act="tdone"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span data-en="Done">סיימתי</span></button><button class="pill gh" data-act="tpause" id="fcPause"></button></div>
+  <button class="plain" data-act="tdrop" data-en="Cancel the timer without saving">בטל את הטיימר בלי לשמור</button>
 </div></dialog>
 
 <div role="status" aria-live="polite" id="live" class="sr"></div>
-<div class="toast" id="toast" role="region" aria-label="הודעה" hidden><span id="toastTxt"></span><button id="toastUndo"></button></div>
+<div class="toast" id="toast" role="region" aria-label="הודעה" data-en-label="Message" hidden><span id="toastTxt"></span><button id="toastUndo"></button></div>
 
 <script>
 {
 const $=i=>document.getElementById(i);
-const CATS=[["work","עבודה"],["study","לימודים"],["train","אימון/פיזיו"],["rest","אוכל/מנוחה"],["other","אחר"]];
+/* ---------- language: every text sits next to its translation, L(hebrew, english) ---------- */
+const en=document.documentElement.lang==="en",L=(h,e)=>en?e:h,LOC=L("he-IL","en-GB");
+if(en){for(const e of document.querySelectorAll("[data-en]"))e.textContent=e.dataset.en;
+  for(const[d,a]of[["data-en-label","aria-label"],["data-en-ph","placeholder"]])for(const e of document.querySelectorAll(`[${d}]`))e.setAttribute(a,e.getAttribute(d))}
+document.documentElement.dataset.ready="";
+const many=(n,w)=>n===1?"1 "+w:n+" "+w+"s"; // English only
+// a name typed in one language inside a sentence in the other keeps its own direction
+const iso=t=>"\u2068"+t+"\u2069";
+const CATS=[["work",L("עבודה","Work")],["study",L("לימודים","Study")],["train",L("אימון/פיזיו","Workout/physio")],["rest",L("אוכל/מנוחה","Food/rest")],["other",L("אחר","Other")]];
 const CATN=Object.fromEntries(CATS);
 const PROD=new Set(["work","study"]);
 const ROLL=4; // a day starts at 04:00
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bdi=s=>`<bdi>${esc(s)}</bdi>`;
 const cls=c=>"c-"+(CATN[c]?c:"other");
 const uid=()=>Math.random().toString(36).slice(2,9);
 const pad=n=>String(n).padStart(2,"0");
@@ -477,10 +494,11 @@ const ord=t=>{const m=toMin(t);return m<ROLL*60?m+1440:m};
 const dur=b=>{let a=toMin(b.s),z=toMin(b.e);if(a==null||z==null)return 0;if(z<a)z+=1440;return z-a};
 const mins=b=>b.act!=null&&b.act!==""?Number(b.act):dur(b);
 const hm=m=>Math.floor(m/60)+":"+pad(Math.round(m%60));
-const WORDS={60:"שעה",90:"שעה וחצי",120:"שעתיים"};
-const lenTxt=m=>WORDS[m]||(m<60?m+"\u00a0דק׳":m%60?hm(m)+"\u00a0ש׳":m/60+"\u00a0שעות");
+const WORDS=en?{60:"1\u00a0hour"}:{60:"שעה",90:"שעה וחצי",120:"שעתיים"};
+const lenTxt=m=>WORDS[m]||(en?(m<60?m+"\u00a0min":m%60?`${Math.floor(m/60)}h\u00a0${Math.round(m%60)}m`:m/60+"\u00a0hours"):m<60?m+"\u00a0דק׳":m%60?hm(m)+"\u00a0ש׳":m/60+"\u00a0שעות");
 const nowMin=()=>{const d=new Date();return ord(pad(d.getHours())+":"+pad(d.getMinutes()))};
-const guess=t=>/פיזיו|אימון|כושר|ריצה|אופניים|מתיחות|שחייה|חדר/.test(t)?"train":/אוכל|ארוח|מקלחת|מנוחה|שינה|השכמה|התארגנות/.test(t)?"rest":/הרצא|תרגול|תרגיל|לימוד|קריא|אנליזה|אלגברה|ספר|מבחן|קורס|שיעור|חוקים/.test(t)?"study":/פרויקט|עבודה|קוד|אפליקציה/.test(t)?"work":"other";
+// both languages always work, whatever the app is set to
+const guess=t=>/פיזיו|אימון|כושר|ריצה|אופניים|מתיחות|שחייה|חדר|\b(physio\w*|physical therapy|work(ing)?[ -]?out|gym|training|running|jog\w*|swim\w*|cycling|bike|stretch\w*|yoga)\b/i.test(t)?"train":/אוכל|ארוח|מקלחת|מנוחה|שינה|השכמה|התארגנות|\b(eat\w*|food|breakfast|lunch|dinner|meal|shower|rest|nap|sleep|break|coffee|wake up|get(ting)? ready)\b/i.test(t)?"rest":/הרצא|תרגול|תרגיל|לימוד|קריא|אנליזה|אלגברה|ספר|מבחן|קורס|שיעור|חוקים|\b(stud(y|ying|ies)|lectures?|tutorials?|homework|exercises|read(ing)?|calculus|algebra|books?|exams?|course\w*|class|lessons?|uni|university|revision)\b/i.test(t)?"study":/פרויקט|עבודה|קוד|אפליקציה|\b(projects?|work|cod(e|ing)|app|meetings?)\b/i.test(t)?"work":"other";
 
 /* ---------- state, kept on this phone only ---------- */
 const LS="dayplanner:";
@@ -495,7 +513,7 @@ const wd=k=>new Date(k+"T12:00").getDay();
 const tplFor=k=>set.week?.[wd(k)]||set.template;
 const emptyDay=()=>({blocks:[],extra:[],missions:[]});
 const fresh=src=>({start:src.start,blocks:(src.blocks||[]).map(b=>({...b,id:uid(),done:false,act:null})),extra:[],missions:(src.missions||[]).map(m=>({...m,id:uid(),done:false}))});
-const wr=(k,v)=>{if(!lsSet(k,v))toast("השמירה נכשלה. אין מספיק מקום בטלפון או שהאחסון חסום.")};
+const wr=(k,v)=>{if(!lsSet(k,v))toast(L("השמירה נכשלה. אין מספיק מקום בטלפון או שהאחסון חסום.","Saving failed. The phone is out of space or storage is blocked."))};
 const saveSet=()=>wr("settings",set);
 // hist = productive minutes per day, goals = the goal that applied that day (so changing the goal keeps the streak)
 function saveDay(){
@@ -538,7 +556,7 @@ const P={study:'<path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 
   grip:[9.5,14.5].map(y=>`<path d="M5.500 ${y}h13"/>`).join("")};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]||P.other}</svg>`;
 const I={mic:ic("mic")};
-const FLAG='<svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h2v18H5zM8 4h11l-3 4.500 3 4.500H8z"/></svg><span class="sr">חשוב: </span>';
+const FLAG='<svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h2v18H5zM8 4h11l-3 4.500 3 4.500H8z"/></svg><span class="sr">'+L("חשוב","Important")+': </span>';
 // only touch the page when something changed, and keep keyboard / screen-reader focus on the same control
 const drawn=new Map();
 function put(id,html){if(drawn.get(id)===html)return;drawn.set(id,html);const el=$(id),f=document.activeElement;
@@ -546,10 +564,10 @@ function put(id,html){if(drawn.get(id)===html)return;drawn.set(id,html);const el
   el.innerHTML=html;
   if(back){const t=[...el.querySelectorAll(`[data-act="${back[1]}"]`)].find(x=>x.closest("[data-id]")?.dataset.id===back[0]);t?.focus({preventScroll:true})}}
 const box=(act,done,name)=>`<button class="chk" data-act="${act}" role="checkbox" aria-checked="${!!done}" aria-label="${esc(name)}"><i>${ic("check")}</i></button>`;
-const grip=name=>`<button type="button" class="grip" data-act="grip" aria-label="שנה מיקום: ${esc(name)}. חצים למעלה ולמטה">${ic("grip")}</button>`;
+const grip=name=>`<button type="button" class="grip" data-act="grip" aria-label="${L("שנה מיקום","Move")}: ${esc(name)}. ${L("חצים למעלה ולמטה","Up and down arrow keys")}">${ic("grip")}</button>`;
 const seg=(id,from,len)=>{const s=$(id).style;s.strokeDasharray=`${len*100} 100`;s.strokeDashoffset=-from*100;s.visibility=len>0?"":"hidden"};
-const dayName=(k,o)=>new Date(k+"T12:00").toLocaleDateString("he-IL",o);
-const longTxt=m=>lenTxt(m).replace("ש׳","שעות").replace("דק׳","דקות");
+const dayName=(k,o)=>new Date(k+"T12:00").toLocaleDateString(LOC,o);
+const longTxt=m=>lenTxt(m).replace("ש׳","שעות").replace("דק׳","דקות").replace(/min$/,m===1?"minute":"minutes");
 let swipe=null; // id of the row that was just ticked, so only it animates
 function render(){
   if(dragging||!day)return;
@@ -559,87 +577,87 @@ function render(){
 function drawSum(){const p=ahead?0:prodMin(),g=set.goal*60,cm=ahead?{}:catMin(),pl=planMin(),f=p+pl,tot=Math.max(g,f)||1,st=ahead?0:streak(),w=(c,m)=>m>0?`<i class="${c}" style="--w:${(m/tot*100).toFixed(2)}%"></i>`:"";
   $("dateTxt").innerHTML=`${dayName(key,{weekday:"long"})}<span>${dayName(key,{day:"numeric",month:"long"})}</span>`;
   $("day0").setAttribute("aria-pressed",!ahead);$("day1").setAttribute("aria-pressed",ahead);
-  $("streakBox").hidden=!st;$("streakBox").textContent=st===1?"יום אחד ברצף":st===2?"יומיים ברצף":st+" ימים ברצף";
-  $("prodTxt").textContent=hm(ahead?f:p);$("goalTxt").textContent=(ahead?"מתוכננות, ":"")+(set.goal===1?"מתוך שעה":`מתוך ${set.goal} שעות`);
+  $("streakBox").hidden=!st;$("streakBox").textContent=en?st+"-day streak":st===1?"יום אחד ברצף":st===2?"יומיים ברצף":st+" ימים ברצף";
+  $("prodTxt").textContent=hm(ahead?f:p);$("goalTxt").textContent=en?(ahead?"planned, ":"")+`of ${many(set.goal,"hour")}`:(ahead?"מתוכננות, ":"")+(set.goal===1?"מתוך שעה":`מתוך ${set.goal} שעות`);
   const html=w("sa",cm.study||0)+w("sb",cm.work||0)+w("sp",pl)+(tot>g?`<i class="mk" style="--w:${(g/tot*100).toFixed(2)}%"></i>`:"");if($("meter").innerHTML!==html)$("meter").innerHTML=html;
-  $("leftTxt").textContent=ahead?(f>=g?"התכנית מגיעה ליעד":`חסרות בתכנית ${longTxt(g-f)} ליעד`):p>=g?(p>g?`הגעת ליעד, ועוד ${longTxt(p-g)}`:"הגעת ליעד"):`עוד ${longTxt(g-p)} ליעד`;
+  $("leftTxt").textContent=ahead?(f>=g?L("התכנית מגיעה ליעד","The plan reaches your goal"):L(`חסרות בתכנית ${longTxt(g-f)} ליעד`,`The plan is ${longTxt(g-f)} short of your goal`)):p>=g?(p>g?L(`הגעת ליעד, ועוד ${longTxt(p-g)}`,`Goal reached, plus ${longTxt(p-g)}`):L("הגעת ליעד","Goal reached")):L(`עוד ${longTxt(g-p)} ליעד`,`${longTxt(g-p)} to your goal`);
   // forecast: what the day adds up to if the rest of the plan happens
-  $("fcst").hidden=ahead||!pl;$("fcst").textContent=f>=g?`לפי הלו״ז תסיים את היום עם ${longTxt(f)}.`:`לפי הלו״ז תגיע ל־${longTxt(f)}. חסרות עוד ${longTxt(g-f)}.`;
+  $("fcst").hidden=ahead||!pl;$("fcst").textContent=f>=g?L(`לפי הלו״ז תסיים את היום עם ${longTxt(f)}.`,`On this schedule you'll finish the day with ${longTxt(f)}.`):L(`לפי הלו״ז תגיע ל־${longTxt(f)}. חסרות עוד ${longTxt(g-f)}.`,`On this schedule you'll reach ${longTxt(f)}, ${longTxt(g-f)} short.`);
   const li=[CATS[1],CATS[0],...CATS.slice(2)].filter(([c])=>cm[c]).map(([c,n])=>`<li class="${cls(c)}"><i class="dot"></i>${n}<span class="num">${hm(cm[c])}</span></li>`).join("");$("tally").hidden=!li;put("tally",li)}
 
 /* ---------- exams and deadlines ---------- */
 const dues=()=>(set.due||[]).filter(x=>x.date>=today).sort((a,b)=>a.date<b.date?-1:1);
 const daysTo=k=>Math.round((new Date(k+"T12:00")-new Date(today+"T12:00"))/864e5);
-const inDays=n=>n===0?"היום":n===1?"מחר":n===2?"בעוד יומיים":`בעוד ${n} ימים`;
+const inDays=n=>en?(n===0?"today":n===1?"tomorrow":`in ${n} days`):n===0?"היום":n===1?"מחר":n===2?"בעוד יומיים":`בעוד ${n} ימים`;
 const dueTag=x=>{const n=daysTo(x.date);return`<b class="${n<=3?"soon":""}">${inDays(n)}</b>`};
 function drawDue(){const l=dues(),near=l.filter(x=>daysTo(x.date)<=30).slice(0,2);
-  put("dueBar",near.length?`<button class="card duebar" data-act="due">${near.map(x=>`<span>${esc(x.t)}${dueTag(x)}</span>`).join("")}</button>`:"");
-  put("dues",l.map(x=>`<li class="row" data-id="${esc(x.id)}" style="padding-block:.4rem"><div style="flex:1"><p style="font-weight:600">${esc(x.t)}</p><p class="hint">${dayName(x.date,{weekday:"long",day:"numeric",month:"long"})}</p></div>${dueTag(x)}<button class="ib" data-act="deldue" aria-label="מחק: ${esc(x.t)}">${ic("x")}</button></li>`).join(""))}
+  put("dueBar",near.length?`<button class="card duebar" data-act="due">${near.map(x=>`<span>${bdi(x.t)}${dueTag(x)}</span>`).join("")}</button>`:"");
+  put("dues",l.map(x=>`<li class="row" data-id="${esc(x.id)}" style="padding-block:.4rem"><div style="flex:1"><p style="font-weight:600">${bdi(x.t)}</p><p class="hint">${dayName(x.date,{weekday:"long",day:"numeric",month:"long"})}</p></div>${dueTag(x)}<button class="ib" data-act="deldue" aria-label="${L("מחק","Delete")}: ${esc(x.t)}">${ic("x")}</button></li>`).join(""))}
 
 function drawNow(nm,cur){const bl=day.blocks,next=bl.find(b=>!b.done&&ord(b.s)>nm),el=$("now");let h="",c="now";
   if(ahead);
-  else if(T){c="now run";h=`<p class="lbl">${T.at?"הטיימר פועל":"הטיימר מושהה"}</p><strong>${esc(T.t)}</strong><button class="clock num" data-act="tfull" data-tm aria-label="פתח מסך מלא"></button><div class="acts"><button class="pill" data-act="tdone">${ic("check")}סיימתי</button><button class="pill gh" data-act="tpause">${T.at?ic("pause")+"השהה":ic("play")+"המשך"}</button></div>`}
-  else if(cur&&!cur.done)h=`<p class="lbl">עכשיו, עוד ${lenTxt(ord(cur.s)+dur(cur)-nm)}</p><strong>${esc(cur.t)}</strong><div class="acts" data-id="${esc(cur.id)}"><button class="pill" data-act="tstart">${ic("play")}התחל טיימר</button><button class="pill gh" data-act="tog">${ic("check")}סיימתי</button></div>`;
-  else if(next){c="now quiet";h=`<div class="txt"><p class="lbl">הבא בתור, בעוד ${lenTxt(ord(next.s)-nm)}</p><strong>${esc(next.t)}</strong></div><div class="acts" data-id="${esc(next.id)}"><button class="pill" data-act="tstart">${ic("play")}התחל</button></div>`}
-  else if(bl.length&&bl.every(b=>b.done)){c="now quiet";h=`<div class="txt"><p class="lbl">כל הבלוקים סומנו</p><strong>סיימת את הלו״ז של היום</strong></div>`}
+  else if(T){c="now run";h=`<p class="lbl">${T.at?L("הטיימר פועל","Timer running"):L("הטיימר מושהה","Timer paused")}</p><strong>${bdi(T.t)}</strong><button class="clock num" data-act="tfull" data-tm aria-label="${L("פתח מסך מלא","Open full screen")}"></button><div class="acts"><button class="pill" data-act="tdone">${ic("check")}${L("סיימתי","Done")}</button><button class="pill gh" data-act="tpause">${pauseTxt()}</button></div>`}
+  else if(cur&&!cur.done)h=`<p class="lbl">${L("עכשיו, עוד ","Now, ")}${lenTxt(ord(cur.s)+dur(cur)-nm)}${L(""," left")}</p><strong>${bdi(cur.t)}</strong><div class="acts" data-id="${esc(cur.id)}"><button class="pill" data-act="tstart">${ic("play")}${L("התחל טיימר","Start timer")}</button><button class="pill gh" data-act="tog">${ic("check")}${L("סיימתי","Done")}</button></div>`;
+  else if(next){c="now quiet";h=`<div class="txt"><p class="lbl">${L("הבא בתור, בעוד","Next, in")} ${lenTxt(ord(next.s)-nm)}</p><strong>${bdi(next.t)}</strong></div><div class="acts" data-id="${esc(next.id)}"><button class="pill" data-act="tstart">${ic("play")}${L("התחל","Start")}</button></div>`}
+  else if(bl.length&&bl.every(b=>b.done)){c="now quiet";h=`<div class="txt"><p class="lbl">${L("כל הבלוקים סומנו","Every block is ticked")}</p><strong>${L("סיימת את הלו״ז של היום","You finished today's schedule")}</strong></div>`}
   el.hidden=!h;el.className=c;put("now",h);
   // running late: the first block after the last finished one should already be over
   const f=T||ahead?null:bl[bl.findLastIndex(b=>b.done)+1],late=f&&f!==cur&&ord(f.s)+dur(f)<=nm;
-  put("late",late?`<div class="card late" data-id="${esc(f.id)}"><p>עוד לא סומן: ${esc(f.t)}, עד <span class="num">${esc(f.e)}</span></p><button class="pill soft" data-act="shift">הזז את ההמשך לעכשיו</button></div>`:"")}
+  put("late",late?`<div class="card late" data-id="${esc(f.id)}"><p>${L("עוד לא סומן","Not ticked yet")}: ${bdi(f.t)}, ${L("עד","until")} <span class="num">${esc(f.e)}</span></p><button class="pill soft" data-act="shift">${L("הזז את ההמשך לעכשיו","Move the rest to now")}</button></div>`:"")}
 
 function drawSched(nm,cur){const bl=day.blocks;
-  put("sched",bl.map(b=>{const m=dur(b),now=b===cur,took=b.act!=null&&b.act!==""&&+b.act!==m?`, לקח ${lenTxt(+b.act)}`:"",p=now&&!b.done?((nm-ord(b.s))/m).toFixed(3):0;
-    return(b.g&&!ordering?`<li class="gap" data-id="${esc(b.id)}">הפסקה של ${lenTxt(b.g)}<button class="ib" data-act="ungap" aria-label="בטל את ההפסקה לפני ${esc(b.t)}">${ic("x")}</button></li>`:"")+
+  put("sched",bl.map(b=>{const m=dur(b),now=b===cur,took=b.act!=null&&b.act!==""&&+b.act!==m?`, ${L("לקח","took")} ${lenTxt(+b.act)}`:"",p=now&&!b.done?((nm-ord(b.s))/m).toFixed(3):0;
+    return(b.g&&!ordering?`<li class="gap" data-id="${esc(b.id)}">${L("הפסקה של","Break,")} ${lenTxt(b.g)}<button class="ib" data-act="ungap" aria-label="${L("בטל את ההפסקה לפני","Remove the break before")} ${esc(b.t)}">${ic("x")}</button></li>`:"")+
     `<li class="row ${cls(b.c)}${b.done?" done":""}${now?" is-now":""}${swipe===b.id?" swipe":""}" style="--h:${ordering?3.6:Math.min(8,Math.max(3.6,2.4+m/28)).toFixed(2)}rem" data-id="${esc(b.id)}"${now?' aria-current="time"':""}>
-      <span class="tm num"><b>${esc(b.s)}</b><span><span class="sr">עד </span>${esc(b.e)}</span></span>
+      <span class="tm num"><b>${esc(b.s)}</b><span><span class="sr">${L("עד","to")} </span>${esc(b.e)}</span></span>
       <span class="cap"${p?` style="--p:${p}"`:""}></span>
-      <button class="open" data-act="edit"><span class="t">${b.imp?FLAG:""}${esc(b.t)}</span><span class="m">${esc(CATN[b.c]||"אחר")}, ${lenTxt(m)}${took}</span><span class="sr">עריכה</span></button>
+      <button class="open" data-act="edit"><span class="t">${b.imp?FLAG:""}${bdi(b.t)}</span><span class="m">${esc(CATN[b.c]||CATN.other)}, ${lenTxt(m)}${took}</span><span class="sr">${L("עריכה","Edit")}</span></button>
       ${ordering?grip(b.t):ahead?"":box("tog",b.done,b.t)}</li>`}).join(""));
   $("startRow").hidden=!bl.length;if(document.activeElement!==$("dayStart"))$("dayStart").value=day.start||"";
-  $("ordS").hidden=bl.length<2;$("ordS").textContent=$("ordM").textContent=ordering?"סיום":"שנה סדר";$("ordM").hidden=day.missions.length<2;
-  $("endday").innerHTML=bl.length?`סוף היום ב־<span class="num">${esc(bl.at(-1).e)}</span>`:"";
-  put("schedEmpty",bl.length?"":`<div class="card empty"><h3>${ahead?"מחר עוד ריק":"היום עוד ריק"}</h3><p>${tplFor(key)?"אפשר להתחיל מהתבנית שלך או לבנות יום חדש.":"הוסף את הבלוקים לפי הסדר. השעות מסתדרות לבד."}</p><div class="btns">${tplFor(key)?'<button class="btn pri" data-act="tpl">טען את התבנית</button>':""}<button class="btn${tplFor(key)?"":" pri"}" data-act="new">הוסף בלוק ראשון</button></div></div>`);
+  $("ordS").hidden=bl.length<2;$("ordS").textContent=$("ordM").textContent=ordering?L("סיום","Finish"):L("שנה סדר","Reorder");$("ordM").hidden=day.missions.length<2;
+  $("endday").innerHTML=bl.length?`${L("סוף היום ב־","Day ends at ")}<span class="num">${esc(bl.at(-1).e)}</span>`:"";
+  put("schedEmpty",bl.length?"":`<div class="card empty"><h3>${ahead?L("מחר עוד ריק","Tomorrow is still empty"):L("היום עוד ריק","Today is still empty")}</h3><p>${tplFor(key)?L("אפשר להתחיל מהתבנית שלך או לבנות יום חדש.","Start from your template or build a new day."):L("הוסף את הבלוקים לפי הסדר. השעות מסתדרות לבד.","Add blocks in order. The times work themselves out.")}</p><div class="btns">${tplFor(key)?`<button class="btn pri" data-act="tpl">${L("טען את התבנית","Load the template")}</button>`:""}<button class="btn${tplFor(key)?"":" pri"}" data-act="new">${L("הוסף בלוק ראשון","Add the first block")}</button></div></div>`);
   $("extraSec").hidden=ahead||!day.extra.length;
-  put("extras",day.extra.map(x=>`<li class="row ${cls(x.c)}" data-id="${esc(x.id)}"><i class="dot"></i><button class="open" data-act="editx"><span class="t">${esc(x.t||"משימה")}</span><span class="m">${esc(CATN[x.c]||"אחר")}</span><span class="sr">עריכה</span></button><span class="amount">${lenTxt(+x.m)}</span><button class="ib" data-act="delx" aria-label="מחק: ${esc(x.t)}">${ic("x")}</button></li>`).join(""))}
+  put("extras",day.extra.map(x=>`<li class="row ${cls(x.c)}" data-id="${esc(x.id)}"><i class="dot"></i><button class="open" data-act="editx"><span class="t">${bdi(x.t||L("משימה","Task"))}</span><span class="m">${esc(CATN[x.c]||CATN.other)}</span><span class="sr">${L("עריכה","Edit")}</span></button><span class="amount">${lenTxt(+x.m)}</span><button class="ib" data-act="delx" aria-label="${L("מחק","Delete")}: ${esc(x.t)}">${ic("x")}</button></li>`).join(""))}
 
 function drawTasks(){const ms=day.missions,md=ms.filter(m=>m.done).length,l=day.left||[];
-  $("mTxt").textContent=!ms.length?"דברים להספיק היום, בלי שעה קבועה":md===ms.length?"סיימת הכל":`${md} מתוך ${ms.length} בוצעו`;
-  put("leftBox",l.length?`<div class="card" style="margin-bottom:.75rem"><h2 class="h2">${l.length===1?"משימה אחת נשארה":l.length+" משימות נשארו"} מהפעם הקודמת</h2><p class="hint">${l.map(esc).join(", ")}</p><div class="btns"><button class="btn pri" data-act="carry">העבר להיום</button><button class="btn" data-act="nocarry">לא צריך</button></div></div>`:"");
+  $("mTxt").textContent=!ms.length?L("דברים להספיק היום, בלי שעה קבועה","Things to do today, at no set time"):md===ms.length?L("סיימת הכל","All done"):L(`${md} מתוך ${ms.length} בוצעו`,`${md} of ${ms.length} done`);
+  put("leftBox",l.length?`<div class="card" style="margin-bottom:.75rem"><h2 class="h2">${en?many(l.length,"task")+" left over from last time":(l.length===1?"משימה אחת נשארה":l.length+" משימות נשארו")+" מהפעם הקודמת"}</h2><p class="hint">${l.map(bdi).join(", ")}</p><div class="btns"><button class="btn pri" data-act="carry">${L("העבר להיום","Move to today")}</button><button class="btn" data-act="nocarry">${L("לא צריך","Not needed")}</button></div></div>`:"");
   $("missions").hidden=!ms.length;
-  put("missions",ms.map(m=>`<li class="row c-study${m.done?" done":""}${swipe===m.id?" swipe":""}" data-id="${esc(m.id)}">${box("mtog",m.done,m.t)}<button class="open" data-act="medit"><span class="t">${esc(m.t)}</span><span class="sr">עריכה</span></button>${ordering?grip(m.t):m.done?"":`<button class="ib" data-act="mstart" aria-label="התחל טיימר: ${esc(m.t)}">${ic("play")}</button>`}</li>`).join(""));
+  put("missions",ms.map(m=>`<li class="row c-study${m.done?" done":""}${swipe===m.id?" swipe":""}" data-id="${esc(m.id)}">${box("mtog",m.done,m.t)}<button class="open" data-act="medit"><span class="t">${bdi(m.t)}</span><span class="sr">${L("עריכה","Edit")}</span></button>${ordering?grip(m.t):m.done?"":`<button class="ib" data-act="mstart" aria-label="${L("התחל טיימר","Start timer")}: ${esc(m.t)}">${ic("play")}</button>`}</li>`).join(""));
   if(document.activeElement!==$("notes"))$("notes").value=set.notes||""}
 
 let wkSel=null;
 function drawWeek(){const ks=[...Array(7)].map((_,i)=>{const d=new Date(key+"T12:00");d.setDate(d.getDate()-6+i);return isoDay(d)}),v=k=>k===key?prodMin():set.hist[k]||0,gl=k=>(k===key?set.goal:set.goals[k]||set.goal)*60;
-  if(!ks.includes(wkSel))wkSel=key;const top=Math.max(set.goal*60,...ks.map(v))||1,met=k=>v(k)>=gl(k),long=k=>k===key?"היום":dayName(k,{weekday:"long",day:"numeric",month:"long"}),say=m=>m?longTxt(m):"אפס שעות";
-  $("wkVal").textContent=say(v(wkSel));$("wkDay").textContent=`${long(wkSel)}, היעד היה ${lenTxt(gl(wkSel))}`;
-  put("wk",`<span class="goal" style="--g:${(set.goal*60/top).toFixed(3)}"></span>`+ks.map(k=>`<button data-act="wk" data-id="${k}" aria-pressed="${k===wkSel}" aria-label="${long(k)}: ${say(v(k))}${met(k)?", הגעת ליעד":""}">${met(k)?`<svg class="i met" viewBox="0 0 24 24" aria-hidden="true">${P.check}</svg>`:""}<span class="bar${v(k)?"":" z"}" style="--v:${(v(k)/top).toFixed(3)}"></span><span class="d">${dayName(k,{weekday:"narrow"}).replace("׳","")}</span></button>`).join(""));
+  if(!ks.includes(wkSel))wkSel=key;const top=Math.max(set.goal*60,...ks.map(v))||1,met=k=>v(k)>=gl(k),long=k=>k===key?L("היום","Today"):dayName(k,{weekday:"long",day:"numeric",month:"long"}),say=m=>m?longTxt(m):L("אפס שעות","0 hours");
+  $("wkVal").textContent=say(v(wkSel));$("wkDay").textContent=`${long(wkSel)}, ${L("היעד היה","goal")} ${lenTxt(gl(wkSel))}`;
+  put("wk",`<span class="goal" style="--g:${(set.goal*60/top).toFixed(3)}"></span>`+ks.map(k=>`<button data-act="wk" data-id="${k}" aria-pressed="${k===wkSel}" aria-label="${long(k)}: ${say(v(k))}${met(k)?L(", הגעת ליעד",", goal reached"):""}">${met(k)?`<svg class="i met" viewBox="0 0 24 24" aria-hidden="true">${P.check}</svg>`:""}<span class="bar${v(k)?"":" z"}" style="--v:${(v(k)/top).toFixed(3)}"></span><span class="d">${dayName(k,{weekday:"narrow"}).replace("׳","")}</span></button>`).join(""));
   const on=ks.filter(v),tot=sum(on,v),best=Math.max(0,...ks.map(v)),n=ks.filter(met).length;
-  put("stats",[["סך הכל",hm(tot)],["ממוצע ליום פעיל",hm(on.length?tot/on.length:0)],["היום הכי חזק",hm(best)],["ימים שהגעת ליעד",`${n} מתוך 7`]].map(([a,b])=>`<div><dt>${a}</dt><dd>${/:/.test(b)?`<span class="num">${b}</span>`:b}</dd></div>`).join(""));
+  put("stats",[[L("סך הכל","Total"),hm(tot)],[L("ממוצע ליום פעיל","Average active day"),hm(on.length?tot/on.length:0)],[L("היום הכי חזק","Best day"),hm(best)],[L("ימים שהגעת ליעד","Days on goal"),L(`${n} מתוך 7`,`${n} of 7`)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${/:/.test(b)?`<span class="num">${b}</span>`:b}</dd></div>`).join(""));
   const by7={};for(const k of ks)for(const[t,[m,c]]of Object.entries(set.log?.[k]||{})){by7[t]??=[0,c];by7[t][0]+=m}
   const tp=Object.entries(by7).sort((a,b)=>b[1][0]-a[1][0]).slice(0,8),mx=tp[0]?.[1][0]||1;
-  put("topics",tp.length?tp.map(([t,[m,c]])=>`<li class="${cls(c)}"><p><span>${esc(t)}</span><span class="num">${hm(m)}</span></p><i style="--w:${(m/mx*100).toFixed(1)}%"></i></li>`).join(""):'<li class="hint">כשתסמן בלוקים של עבודה או לימודים, הם יופיעו כאן.</li>')}
+  put("topics",tp.length?tp.map(([t,[m,c]])=>`<li class="${cls(c)}"><p><span>${bdi(t)}</span><span class="num">${hm(m)}</span></p><i style="--w:${(m/mx*100).toFixed(1)}%"></i></li>`).join(""):`<li class="hint">${L("כשתסמן בלוקים של עבודה או לימודים, הם יופיעו כאן.","Work and study blocks you tick will show up here.")}</li>`)}
 
 function drawSettings(){const tp=set.template,tc=tp?.blocks?.length||0,l=set.look||{};
   $("goalVal").textContent=set.goal;
-  for(const[n,v]of[["lmode",l.mode||"light"],["lpal",l.pal||"green"]])document.querySelectorAll(`[name=${n}]`).forEach(r=>r.checked=r.value===v);
-  $("tplNote").textContent=tp?`כל יום חדש מתחיל מהתבנית שלך: ${tc===1?"בלוק אחד":tc+" בלוקים"}${tp.missions?.length?" ו־"+(tp.missions.length===1?"משימה אחת":tp.missions.length+" משימות"):""}.`:"בנה יום אחד, שמור אותו כתבנית, וכל יום חדש יתחיל ממנה. אפשר גם תבנית נפרדת לכל יום בשבוע.";
+  for(const[n,v]of[["lang",L("he","en")],["lmode",l.mode||"light"],["lpal",l.pal||"green"]])document.querySelectorAll(`[name=${n}]`).forEach(r=>r.checked=r.value===v);
+  $("tplNote").textContent=en?(tp?`Every new day starts from your template: ${many(tc,"block")}${tp.missions?.length?" and "+many(tp.missions.length,"task"):""}.`:"Build one day, save it as a template, and every new day will start from it. You can also save a separate template for each weekday."):tp?`כל יום חדש מתחיל מהתבנית שלך: ${tc===1?"בלוק אחד":tc+" בלוקים"}${tp.missions?.length?" ו־"+(tp.missions.length===1?"משימה אחת":tp.missions.length+" משימות"):""}.`:"בנה יום אחד, שמור אותו כתבנית, וכל יום חדש יתחיל ממנה. אפשר גם תבנית נפרדת לכל יום בשבוע.";
   $("loadTpl").disabled=!tplFor(key);$("saveTpl").disabled=$("saveWk").disabled=!day.blocks.length&&!day.missions.length;
-  const wn=n=>new Date(2024,0,7+n).toLocaleDateString("he-IL",{weekday:"long"}).replace("יום ","");$("saveWk").textContent=wd(key)===6?"שמור רק לשבתות":`שמור רק לימי ${wn(wd(key))}`;
-  put("wkTpls",Object.keys(set.week||{}).sort().map(n=>`<li class="row" data-id="${n}"><p style="flex:1">${+n===6?"שבת":"יום "+wn(+n)}: ${set.week[n].blocks.length===1?"בלוק אחד":set.week[n].blocks.length+" בלוקים"}</p><button class="ib" data-act="delwk" aria-label="מחק את התבנית של ${+n===6?"שבת":"יום "+wn(+n)}">${ic("x")}</button></li>`).join(""));
-  $("bkNote").textContent=set.bk?"גיבוי אחרון: "+new Date(set.bk+"T12:00").toLocaleDateString("he-IL")+".":"עוד לא שמרת גיבוי."}
+  const wn=n=>new Date(2024,0,7+n).toLocaleDateString(LOC,{weekday:"long"}).replace("יום ",""),dn=n=>en?wn(n):n===6?"שבת":"יום "+wn(n);$("saveWk").textContent=en?`Save for ${wn(wd(key))}s only`:wd(key)===6?"שמור רק לשבתות":`שמור רק לימי ${wn(wd(key))}`;
+  put("wkTpls",Object.keys(set.week||{}).sort().map(n=>`<li class="row" data-id="${n}"><p style="flex:1">${dn(+n)}: ${en?many(set.week[n].blocks.length,"block"):set.week[n].blocks.length===1?"בלוק אחד":set.week[n].blocks.length+" בלוקים"}</p><button class="ib" data-act="delwk" aria-label="${L("מחק את התבנית של","Delete the template for")} ${dn(+n)}">${ic("x")}</button></li>`).join(""));
+  $("bkNote").textContent=set.bk?L("גיבוי אחרון","Last backup")+": "+new Date(set.bk+"T12:00").toLocaleDateString(LOC)+".":L("עוד לא שמרת גיבוי.","You haven't saved a backup yet.")}
 
 /* ---------- messages and undo ---------- */
-let undo=null,toastT=0;
+let undo=null,toastT=0;const UNDO=L("בטל","Undo");
 const hideToast=()=>{$("toast").hidden=true;undo=null};
 const armToast=()=>{clearTimeout(toastT);toastT=setTimeout(()=>$("toast").matches(":hover,:focus-within")?armToast():hideToast(),undo?8000:4000)};
 // an open dialog makes the rest of the page unreachable, so messages move into it
 const hostToast=()=>(document.querySelector("dialog[open]")||document.body).append($("live"),$("toast"));
-function toast(t,fn,label="בטל"){undo=fn||null;hostToast();$("toastTxt").textContent=t;$("toastUndo").hidden=!fn;$("toastUndo").textContent=label;$("toast").hidden=false;
+function toast(t,fn,label=UNDO){undo=fn||null;hostToast();$("toastTxt").textContent=t;$("toastUndo").hidden=!fn;$("toastUndo").textContent=label;$("toast").hidden=false;
   $("live").textContent="";setTimeout(()=>$("live").textContent=t,60);armToast()}
-$("toastUndo").onclick=()=>{const f=undo,l=$("toastUndo").textContent;hideToast();f?.();if(l==="בטל")$("live").textContent="בוטל"};
+$("toastUndo").onclick=()=>{const f=undo,l=$("toastUndo").textContent;hideToast();f?.();if(l===UNDO)$("live").textContent=L("בוטל","Undone")};
 function change(fn,msg,back){const before=copy(day),k=key,was=prodMin(),g=set.goal*60;fn();
-  if(was<g&&prodMin()>=g){msg=`הגעת ליעד של ${lenTxt(g)}`;try{navigator.vibrate?.([20,60,40])}catch{}}
+  if(was<g&&prodMin()>=g){msg=L(`הגעת ליעד של ${lenTxt(g)}`,`You reached your goal of ${lenTxt(g)}`);try{navigator.vibrate?.([20,60,40])}catch{}}
   saveDay();render();
   if(msg)toast(msg,()=>{if(k!==key)return;day=before;back?.();saveDay();render()})}
 function tick(item){item.done=!item.done;if(item.done){swipe=item.id;try{navigator.vibrate?.(12)}catch{}}}
@@ -647,13 +665,13 @@ const by=(list,id)=>list.find(x=>x.id===id);
 
 function toggleBlock(id){const b=by(day.blocks,id);if(T?.id===id&&!b.done)return finishTimer();change(()=>tick(b))}
 function toggleTask(id){const m=by(day.missions,id);if(T?.id===id&&!m.done)return finishTimer();change(()=>tick(m));
-  if(m.done){const c=guess(m.t);toast("בוצע. לספור את הזמן?",()=>openSheet("log",null,{t:m.t,d:30,c:c==="other"?"work":c}),"הוסף זמן")}}
+  if(m.done){const c=guess(m.t);toast(L("בוצע. לספור את הזמן?","Done. Count the time?"),()=>openSheet("log",null,{t:m.t,d:30,c:c==="other"?"work":c}),L("הוסף זמן","Add time"))}}
 function move(kind,id,dir){const l=kind==="block"?day.blocks:day.missions,i=l.findIndex(x=>x.id===id),j=i+dir;if(i<0||j<0||j>=l.length)return false;
   change(()=>reorder(l,i,j));
-  const x=by(kind==="block"?day.blocks:day.missions,id);$("live").textContent=kind==="block"?`${x.t}, מתחיל ב־${x.s}`:`${x.t}, מקום ${j+1}`;return true}
+  const x=by(kind==="block"?day.blocks:day.missions,id);$("live").textContent=kind==="block"?L(`${iso(x.t)}, מתחיל ב־${x.s}`,`${iso(x.t)}, starts at ${x.s}`):`${iso(x.t)}, ${L("מקום","position")} ${j+1}`;return true}
 // running late: start this block now (next 5 minutes) and push everything after it
 function shiftNow(id){change(()=>{const i=day.blocks.findIndex(b=>b.id===id),b=day.blocks[i],n=Math.ceil(nowMin()/5)*5;
-  if(i)b.g=(b.g||0)+n-ord(b.s);else day.start=fmtT(n);relayout()},"ההמשך זז לעכשיו")}
+  if(i)b.g=(b.g||0)+n-ord(b.s);else day.start=fmtT(n);relayout()},L("ההמשך זז לעכשיו","The rest moved to now"))}
 
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el||!day)return;const id=el.closest("[data-id]")?.dataset.id;
   ({tog:()=>toggleBlock(id),mtog:()=>toggleTask(id),
@@ -661,17 +679,17 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
     editx:()=>openSheet("log",by(day.extra,id)),
     medit:()=>openSheet("task",by(day.missions,id)),
     new:()=>openSheet("block"),
-    order:()=>{ordering=!ordering;render();if(ordering)$("live").textContent="גרור את הידיות, או השתמש בחצים"},
+    order:()=>{ordering=!ordering;render();if(ordering)$("live").textContent=L("גרור את הידיות, או השתמש בחצים","Drag the handles, or use the arrow keys")},
     shift:()=>shiftNow(id),
-    ungap:()=>change(()=>{by(day.blocks,id).g=0;relayout()},"ההפסקה בוטלה"),
+    ungap:()=>change(()=>{by(day.blocks,id).g=0;relayout()},L("ההפסקה בוטלה","Break removed")),
     day0:()=>openDay(false),day1:()=>openDay(true),
     due:()=>{go("tasks");$("h-due").scrollIntoView({block:"center"})},
-    deldue:()=>{const o=set.due;set.due=o.filter(x=>x.id!==id);saveSet();render();toast("המועד נמחק",()=>{set.due=o;saveSet();render()})},
-    delwk:()=>{const o=set.week;set.week={...o};delete set.week[id];saveSet();render();toast("התבנית נמחקה",()=>{set.week=o;saveSet();render()})},
-    tpl:()=>change(()=>{day=fresh(tplFor(key));relayout()},"התבנית נטענה"),
-    delx:()=>change(()=>{day.extra=day.extra.filter(x=>x.id!==id)},"נמחק"),
-    carry:()=>change(()=>{day.missions.push(...day.left.map(t=>({id:uid(),t,done:false})));delete day.left},"המשימות עברו להיום"),
-    nocarry:()=>change(()=>{delete day.left},"המשימות הישנות הוסרו"),
+    deldue:()=>{const o=set.due;set.due=o.filter(x=>x.id!==id);saveSet();render();toast(L("המועד נמחק","Deadline deleted"),()=>{set.due=o;saveSet();render()})},
+    delwk:()=>{const o=set.week;set.week={...o};delete set.week[id];saveSet();render();toast(L("התבנית נמחקה","Template deleted"),()=>{set.week=o;saveSet();render()})},
+    tpl:()=>change(()=>{day=fresh(tplFor(key));relayout()},L("התבנית נטענה","Template loaded")),
+    delx:()=>change(()=>{day.extra=day.extra.filter(x=>x.id!==id)},L("נמחק","Deleted")),
+    carry:()=>change(()=>{day.missions.push(...day.left.map(t=>({id:uid(),t,done:false})));delete day.left},L("המשימות עברו להיום","Tasks moved to today")),
+    nocarry:()=>change(()=>{delete day.left},L("המשימות הישנות הוסרו","Old tasks removed")),
     wk:()=>{wkSel=id;drawWeek();$("live").textContent=el.getAttribute("aria-label")},
     tstart:()=>startBlock(by(day.blocks,id)),mstart:()=>startTask(by(day.missions,id)),
     tdone:()=>finishTimer(),tpause:()=>pauseTimer(),tdrop:()=>dropTimer(),tfull:()=>openFocus()})[el.dataset.act]?.()});
@@ -683,35 +701,36 @@ document.addEventListener("keydown",e=>{const g=e.target.closest?.(".grip");if(!
 let T=lsGet("timer"),lock=null,snd=null;
 const focus=$("focus"),keepT=()=>T?wr("timer",T):lsDel("timer"),ran=()=>T.acc+(T.at?Date.now()-T.at:0);
 const clock=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600);return(h?h+":"+pad(Math.floor(s/60)%60):Math.floor(s/60))+":"+pad(s%60)};
-function startTimer(x){if(T){openFocus();toast(`קודם סיים את הטיימר של ${T.t}`);return}
+function startTimer(x){if(T){openFocus();toast(L(`קודם סיים את הטיימר של ${iso(T.t)}`,`Finish the timer for ${iso(T.t)} first`));return}
   T={...x,at:Date.now(),acc:0};keepT();try{snd??=new AudioContext();snd.resume()}catch{}render();openFocus()}
 const startBlock=b=>startTimer({id:b.id,t:b.t,c:b.c,plan:b.d||dur(b)});
 const startTask=m=>{const c=guess(m.t);startTimer({id:m.id,t:m.t,c:c==="other"?"work":c,plan:30})};
-function pauseTimer(){if(!T)return;T.acc=ran();T.at=T.at?null:Date.now();keepT();render();$("live").textContent=T.at?"הטיימר ממשיך":"הטיימר מושהה";T.at?wake():unwake()}
+const pauseTxt=()=>T.at?ic("pause")+L("השהה","Pause"):ic("play")+L("המשך","Resume");
+function pauseTimer(){if(!T)return;T.acc=ran();T.at=T.at?null:Date.now();keepT();render();$("live").textContent=T.at?L("הטיימר ממשיך","Timer resumed"):L("הטיימר מושהה","Timer paused");T.at?wake():unwake()}
 function endTimer(){T=null;keepT();if(focus.open)focus.close()}
 function finishTimer(){const o=copy(T),m=Math.min(720,Math.max(1,Math.round(ran()/60000)));o.acc=ran();o.at=null;endTimer();
   change(()=>{const b=by(day.blocks,o.id),k=by(day.missions,o.id);
     if(b){b.done=true;b.act=m;swipe=b.id}else{day.extra.push({id:uid(),t:o.t,m,c:o.c});if(k){k.done=true;swipe=k.id}}},
-    `נרשמו ${lenTxt(m)}${PROD.has(o.c)?" ליעד":""}`,()=>{T=o;keepT()})}
-function dropTimer(){const o=copy(T);o.acc=ran();o.at=null;endTimer();render();toast("הטיימר בוטל",()=>{if(!T){T=o;keepT();render()}})}
+    L(`נרשמו ${lenTxt(m)}${PROD.has(o.c)?" ליעד":""}`,`${lenTxt(m)} logged${PROD.has(o.c)?" toward your goal":""}`),()=>{T=o;keepT()})}
+function dropTimer(){const o=copy(T);o.acc=ran();o.at=null;endTimer();render();toast(L("הטיימר בוטל","Timer cancelled"),()=>{if(!T){T=o;keepT();render()}})}
 function openFocus(){if(!T||focus.open)return;if(sheet.open)sheet.close();tickTimer();focus.showModal();$("fcName").focus();wake()}
 async function wake(){try{if(focus.open&&T?.at)lock=await navigator.wakeLock?.request("screen")}catch{}}
 function unwake(){lock?.release?.().catch(()=>{});lock=null}
 function chime(){try{navigator.vibrate?.([200,120,200,120,300])}catch{}
   try{[0,.22,.44].forEach((d,i)=>{const o=snd.createOscillator(),g=snd.createGain(),t=snd.currentTime+d;o.frequency.value=[523,659,784][i];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g).connect(snd.destination);o.start(t);o.stop(t+.75)})}catch{}}
-function tickTimer(){if(!T){document.title="תכנית להיום";return}
+function tickTimer(){if(!T){document.title=L("תכנית להיום","Today's plan");return}
   const el=ran(),pl=T.plan*60000,over=el>=pl,txt=over?"+"+clock(el-pl):clock(pl-el+999);
   document.querySelectorAll("[data-tm]").forEach(e=>e.textContent=txt);seg("fcSeg",0,over?1:el/pl);
-  $("fcName").textContent=T.t;$("fcSub").textContent=over?`מעבר ל־${lenTxt(T.plan)} שתכננת`:T.at?`נשאר מתוך ${lenTxt(T.plan)}`:"מושהה";
-  const p=T.at?ic("pause")+"השהה":ic("play")+"המשך";if(drawn.get("fcPause")!==p)put("fcPause",p);
+  $("fcName").textContent=T.t;$("fcSub").textContent=over?L(`מעבר ל־${lenTxt(T.plan)} שתכננת`,`over the ${lenTxt(T.plan)} you planned`):T.at?L(`נשאר מתוך ${lenTxt(T.plan)}`,`left of ${lenTxt(T.plan)}`):L("מושהה","paused");
+  const p=pauseTxt();if(drawn.get("fcPause")!==p)put("fcPause",p);
   document.title=`${txt} ${T.t}`;
-  if(over&&!T.rang&&T.at){T.rang=true;keepT();if(!document.hidden&&el-pl<60000){chime();toast(`${lenTxt(T.plan)} עברו. אפשר להמשיך או לסיים.`)}}}
+  if(over&&!T.rang&&T.at){T.rang=true;keepT();if(!document.hidden&&el-pl<60000){chime();toast(L(`${lenTxt(T.plan)} עברו. אפשר להמשיך או לסיים.`,`${lenTxt(T.plan)} are up. Keep going or finish.`))}}}
 setInterval(()=>{if(T?.at&&!document.hidden)tickTimer()},1000);
 $("fcMin").onclick=()=>focus.close();
 focus.addEventListener("close",()=>{unwake();hostToast()});
 
 /* ---------- tabs ---------- */
-function openDay(a){if(ahead===a)return;ahead=a;ordering=false;hideToast();loadDay();$("live").textContent=a?"התכנית של מחר":"התכנית של היום"}
+function openDay(a){if(ahead===a)return;ahead=a;ordering=false;hideToast();loadDay();$("live").textContent=a?L("התכנית של מחר","Tomorrow's plan"):L("התכנית של היום","Today's plan")}
 function go(t){if(ahead){ahead=false;hideToast();loadDay()}tab=t;ordering=false;wkSel=null;for(const v of["today","tasks","stats","more"])$("v-"+v).hidden=v!==t;
   document.querySelectorAll(".tab").forEach(b=>b.dataset.go===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   scrollTo(0,0);render()}
@@ -726,7 +745,7 @@ $("fCat").innerHTML=["study","work","train","rest","other"].map(c=>`<label><inpu
 const pick=(name,v)=>document.querySelectorAll(`#form [name=${name}]`).forEach(r=>r.checked=r.value===String(v));
 const val=name=>document.querySelector(`#form [name=${name}]:checked`)?.value;
 const setDur=m=>{fDur.value=m<60?m:hm(m);pick("dur",m);fail("fDur",false)};
-const setCat=c=>{pick("cat",c);$("fCatHint").textContent=PROD.has(c)?"נספר ליעד היומי.":"לא נספר ליעד היומי."};
+const setCat=c=>{pick("cat",c);$("fCatHint").textContent=PROD.has(c)?L("נספר ליעד היומי.","Counts toward your daily goal."):L("לא נספר ליעד היומי.","Doesn't count toward your daily goal.")};
 const fail=(id,on)=>{$(id+"Err").hidden=!on;on?$(id).setAttribute("aria-invalid","true"):$(id).removeAttribute("aria-invalid");
   const d=[id==="fDur"?"fDurHint":"",on?id+"Err":""].filter(Boolean).join(" ");d?$(id).setAttribute("aria-describedby",d):$(id).removeAttribute("aria-describedby")};
 
@@ -741,11 +760,11 @@ function drawMode(){const b=mode==="block",t=mode==="task",ed=!!editing;
   pick("mode",mode);$("fMode").hidden=ed||ahead;
   $("fDurBox").hidden=$("fCatBox").hidden=t;$("fFlags").hidden=!b;$("fDoneL").hidden=$("fActL").hidden=!ed||ahead;
   $("fMove").hidden=mode==="log"?ed:!ed;$("fTimer").hidden=ed&&(ahead||editing.done||T?.id===editing.id);$("fUp").hidden=$("fDown").hidden=!ed;
-  $("fTimer").innerHTML=ic("play")+(ed?"התחל טיימר":"עוד לא עשיתי, התחל טיימר");
+  $("fTimer").innerHTML=ic("play")+(ed?L("התחל טיימר","Start timer"):L("עוד לא עשיתי, התחל טיימר","Not done yet, start a timer"));
   recent=!ed&&!t?recents():[];$("fRecentBox").hidden=!recent.length;
-  $("fRecent").innerHTML=recent.map((r,i)=>`<button type="button" class="chip" data-r="${i}"><i class="dot ${cls(r.c)}"></i>${esc(r.t)}</button>`).join("");
-  $("shTitle").textContent=ed?{block:"עריכת בלוק",log:"עריכה",task:"עריכת משימה"}[mode]:ahead?"הוספה למחר":"הוספה";
-  $("fSave").textContent=ed?"שמור":"הוסף";$("fMore").hidden=ed||mode==="log";$("fDel").hidden=!ed;
+  $("fRecent").innerHTML=recent.map((r,i)=>`<button type="button" class="chip" data-r="${i}"><i class="dot ${cls(r.c)}"></i>${bdi(r.t)}</button>`).join("");
+  $("shTitle").textContent=ed?{block:L("עריכת בלוק","Edit block"),log:L("עריכה","Edit"),task:L("עריכת משימה","Edit task")}[mode]:ahead?L("הוספה למחר","Add to tomorrow"):L("הוספה","Add");
+  $("fSave").textContent=ed?L("שמור","Save"):L("הוסף","Add");$("fMore").hidden=ed||mode==="log";$("fDel").hidden=!ed;
   if(ed){const l=mode==="block"?day.blocks:day.missions,i=l.indexOf(editing);$("fUp").disabled=i<=0;$("fDown").disabled=i===l.length-1}}
 function openSheet(m,item,pre){mode=m;editing=item||null;catTouched=!!(item||pre);
   fText.value=(item||pre)?.t||"";fail("fText",false);setDur(item?(m==="log"?+item.m:item.d||(m==="block"?dur(item):30)):pre?.d||30);
@@ -770,9 +789,9 @@ function save(again){
   const v0=valid(),ed=editing;if(!v0)return;const{t,d,c}=v0;
   if(mode==="block"){const v={t,d,c,imp:$("fImp").checked,done:$("fDone").checked,act:ed?parseDur($("fAct").value):null};
     change(()=>{if(ed){if(v.done&&!ed.done)swipe=ed.id;Object.assign(ed,v)}else day.blocks.push({id:uid(),...v});relayout()});
-    if(!ed)$("live").textContent=`${t} נוסף, מתחיל ב־${day.blocks.at(-1).s}`}
-  else if(mode==="log")change(()=>{if(ed)Object.assign(ed,{t,m:d,c});else day.extra.push({id:uid(),t,m:d,c})},ed?"":PROD.has(c)?`נוספו ${lenTxt(d)} ליעד`:`נוסף: ${t}`);
-  else{change(()=>{if(ed)ed.t=t;else day.missions.push({id:uid(),t,done:false})});if(!ed)$("live").textContent=`${t} נוסף`}
+    if(!ed)$("live").textContent=L(`${t} נוסף, מתחיל ב־${day.blocks.at(-1).s}`,`${t} added, starts at ${day.blocks.at(-1).s}`)}
+  else if(mode==="log")change(()=>{if(ed)Object.assign(ed,{t,m:d,c});else day.extra.push({id:uid(),t,m:d,c})},ed?"":PROD.has(c)?L(`נוספו ${lenTxt(d)} ליעד`,`${lenTxt(d)} added toward your goal`):`${L("נוסף","Added")}: ${iso(t)}`);
+  else{change(()=>{if(ed)ed.t=t;else day.missions.push({id:uid(),t,done:false})});if(!ed)$("live").textContent=L(`${t} נוסף`,`${t} added`)}
   if(again){fText.value="";$("fImp").checked=false;catTouched=false;drawMode();fText.focus()}
   else{closeSheet();if(!ed&&mode!=="log"&&tab!==(mode==="task"?"tasks":"today"))go(mode==="task"?"tasks":"today")}}
 $("form").onsubmit=e=>{e.preventDefault();save(false)};
@@ -780,29 +799,31 @@ $("fMore").onclick=()=>save(true);
 $("fTimer").onclick=()=>{if(editing){const x=editing,b=mode==="block";closeSheet();b?startBlock(x):startTask(x);return}
   const v=valid();if(v){closeSheet();startTimer({id:uid(),t:v.t,c:v.c,plan:v.d})}};
 $("fDel").onclick=()=>{const id=editing.id,m=mode,l={block:"blocks",log:"extra",task:"missions"}[m];closeSheet();
-  change(()=>{day[l]=day[l].filter(x=>x.id!==id);if(m==="block")relayout()},{block:"הבלוק נמחק",log:"נמחק",task:"המשימה נמחקה"}[m])};
+  change(()=>{day[l]=day[l].filter(x=>x.id!==id);if(m==="block")relayout()},{block:L("הבלוק נמחק","Block deleted"),log:L("נמחק","Deleted"),task:L("המשימה נמחקה","Task deleted")}[m])};
 for(const[b,dir]of[["fUp",-1],["fDown",1]])$(b).onclick=()=>{const m=mode,id=editing.id;move(m,id,dir);editing=by(m==="block"?day.blocks:day.missions,id);drawMode()};
 
 /* ---------- tasks tab, note, start time, settings ---------- */
-$("mForm").onsubmit=e=>{e.preventDefault();const i=$("mText"),t=i.value.trim();if(!t||!day)return;change(()=>day.missions.push({id:uid(),t,done:false}));i.value="";$("live").textContent=`${t} נוסף`};
+$("mForm").onsubmit=e=>{e.preventDefault();const i=$("mText"),t=i.value.trim();if(!t||!day)return;change(()=>day.missions.push({id:uid(),t,done:false}));i.value="";$("live").textContent=L(`${t} נוסף`,`${t} added`)};
 $("notes").addEventListener("input",()=>{set.notes=$("notes").value;saveSet()});
 const ds=$("dayStart");
 ds.addEventListener("input",()=>{if(/^\d{4}$/.test(ds.value))ds.value=ds.value.slice(0,2)+":"+ds.value.slice(2)});
-ds.addEventListener("change",()=>{const t=parseTime(ds.value);if(!t){ds.value=day?.start||"";toast("זו לא שעה. למשל 8:30 או 830.");return}ds.value=t;if(t!==day.start)change(()=>{day.start=t;relayout()},`היום מתחיל ב־${t}`)});
+ds.addEventListener("change",()=>{const t=parseTime(ds.value);if(!t){ds.value=day?.start||"";toast(L("זו לא שעה. למשל 8:30 או 830.","That's not a time. Try 8:30 or 830."));return}ds.value=t;if(t!==day.start)change(()=>{day.start=t;relayout()},L(`היום מתחיל ב־${t}`,`The day starts at ${t}`))});
 ds.addEventListener("keydown",e=>{if(e.key==="Enter")ds.blur()});
 const goal=d=>{set.goal=Math.min(16,Math.max(.5,set.goal+d));saveDay();render()};
 const look=(k,v)=>{set.look={mode:"light",pal:"green",...set.look,[k]:v};setLook(set.look);saveSet()};
+// a new language means every text on the page, so load it again and come back to this setting
+$("lang").onchange=e=>{set.lang=e.target.value;saveSet();if(lsGet("settings")?.lang!==set.lang)return;try{sessionStorage.setItem(LS+"lang","1")}catch{}location.reload()};
 $("lookMode").onchange=e=>look("mode",e.target.value);$("lookPal").onchange=e=>look("pal",e.target.value);
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>setLook(set.look));
 $("goalUp").onclick=()=>goal(.5);$("goalDown").onclick=()=>goal(-.5);
 const asTpl=()=>{norm();return{blocks:day.blocks.map(({s,e,d,t,c,imp})=>({s,e,d,t,c,imp})),start:day.start,missions:day.missions.map(({t})=>({t}))}};
-$("saveTpl").onclick=()=>{const old=set.template;set.template=asTpl();saveSet();render();toast("התבנית הקבועה נשמרה",()=>{set.template=old;saveSet();render()})};
-$("saveWk").onclick=()=>{const old=set.week;set.week={...old,[wd(key)]:asTpl()};saveSet();render();toast("התבנית נשמרה ליום הזה בשבוע",()=>{set.week=old;saveSet();render()})};
-$("loadTpl").onclick=()=>{const t=tplFor(key);if(t)change(()=>{day=fresh(t);relayout()},"היום הוחלף בתבנית")};
-$("dForm").onsubmit=e=>{e.preventDefault();const t=$("dText").value.trim(),d=$("dDate").value,m=!t?"כתוב שם למבחן או להגשה.":!d?"בחר תאריך.":d<today?"התאריך כבר עבר.":"";
+$("saveTpl").onclick=()=>{const old=set.template;set.template=asTpl();saveSet();render();toast(L("התבנית הקבועה נשמרה","Template saved"),()=>{set.template=old;saveSet();render()})};
+$("saveWk").onclick=()=>{const old=set.week;set.week={...old,[wd(key)]:asTpl()};saveSet();render();toast(L("התבנית נשמרה ליום הזה בשבוע","Template saved for this weekday"),()=>{set.week=old;saveSet();render()})};
+$("loadTpl").onclick=()=>{const t=tplFor(key);if(t)change(()=>{day=fresh(t);relayout()},L("היום הוחלף בתבנית","Today was replaced with the template"))};
+$("dForm").onsubmit=e=>{e.preventDefault();const t=$("dText").value.trim(),d=$("dDate").value,m=!t?L("כתוב שם למבחן או להגשה.","Write a name for the exam or deadline."):!d?L("בחר תאריך.","Pick a date."):d<today?L("התאריך כבר עבר.","That date has passed."):"";
   $("dErr").hidden=!m;$("dErr").textContent=m;if(m){(t?$("dDate"):$("dText")).focus();return}
-  set.due=[...dues(),{id:uid(),t,date:d}];saveSet();render();$("dText").value=$("dDate").value="";$("live").textContent=`${t} נוסף, ${inDays(daysTo(d))}`};
-$("clearDay").onclick=()=>change(()=>{day=emptyDay()},"היום נוקה");
+  set.due=[...dues(),{id:uid(),t,date:d}];saveSet();render();$("dText").value=$("dDate").value="";$("live").textContent=L(`${t} נוסף`,`${t} added`)+", "+inDays(daysTo(d))};
+$("clearDay").onclick=()=>change(()=>{day=emptyDay()},L("היום נוקה","Today was cleared"));
 
 /* ---------- backup ---------- */
 $("expBtn").onclick=()=>{set.bk=isoDay(new Date());saveSet();const data={app:"dayplanner",v:1,settings:set,days:{}};
@@ -810,28 +831,33 @@ $("expBtn").onclick=()=>{set.bk=isoDay(new Date());saveSet();const data={app:"da
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));
   a.download="planner-backup-"+key+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);render()};
 $("impFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
-  let d;try{d=JSON.parse(await f.text());if(d.app!=="dayplanner"||typeof d.settings!=="object")throw 0}catch{toast("זה לא קובץ גיבוי של התכנית");return}
+  let d;try{d=JSON.parse(await f.text());if(d.app!=="dayplanner"||typeof d.settings!=="object")throw 0}catch{toast(L("זה לא קובץ גיבוי של התכנית","That's not a planner backup file"));return}
   const oldSet=copy(set),oldDays={};
   const days=Object.entries(d.days||{}).filter(([k])=>/^d\d{4}-\d\d-\d\d$/.test(k));
   for(const[k]of days)oldDays[k]=lsGet(k);
-  applySet(d.settings);saveSet();for(const[k,v]of days)lsSet(k,v);loadDay();
-  toast("הגיבוי שוחזר",()=>{set=oldSet;saveSet();for(const k in oldDays){if(oldDays[k])lsSet(k,oldDays[k]);else try{localStorage.removeItem(LS+k)}catch{}}loadDay()})};
+  applySet({...d.settings,lang:oldSet.lang});saveSet();for(const[k,v]of days)lsSet(k,v);loadDay();
+  toast(L("הגיבוי שוחזר","Backup restored"),()=>{set=oldSet;saveSet();for(const k in oldDays){if(oldDays[k])lsSet(k,oldDays[k]);else try{localStorage.removeItem(LS+k)}catch{}}loadDay()})};
 
-/* ---------- voice input (Chrome's speech recognition, Hebrew) ---------- */
+/* ---------- voice input (Chrome's speech recognition, in the app's language) ---------- */
 // "ארוחת בוקר חצי שעה" -> text "ארוחת בוקר", length 30
-function spokenLen(t){const R=[[/שעה וחצי/,90],[/שעה ורבע/,75],[/שלושת רבעי שעה/,45],[/רבע שעה/,15],[/חצי שעה/,30],[/שעתיים/,120],[/(\d+(?:\.\d+)?)\s*שעות/,x=>Math.round(+x*60)],[/(\d+)\s*(?:דקות|דק׳|דק)/,x=>+x],[/(?:^|\s)שעה(?=\s|$)/,60]];
+const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,fifteen:15,twenty:20,thirty:30,forty:40,fifty:50};
+const EN=[[/\b(?:an|one|1) hour and a half\b|\b(?:one|1) and a half hours\b/i,90],[/\b(\d+) and a half hours\b|\b(\d+) hours and a half\b/i,(a,b)=>(a||b)*60+30],[/\bthree[- ]quarters of an hour\b|\b3\/4 of an hour\b/i,45],[/\b(?:a )?quarter of an hour\b/i,15],[/\bhalf (?:an|a) hour\b|\bhalf hour\b/i,30],
+  [/\b(\d+|an) hours?(?: and)? (\d+) min(?:ute)?s?\b/i,(a,b)=>(+a||1)*60+ +b],[/\b(\d+(?:\.\d+)?) hours?\b/i,a=>Math.round(+a*60)],[/\b(\d+) min(?:ute)?s?\b/i,a=>+a],[/\b(?:an|one) hour\b/i,60]];
+function spokenLenEn(t){t=t.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty)(?= (?:hours?|min|and a half hours))/gi,w=>NUM[w.toLowerCase()]);
+  for(const[re,v]of EN){const m=t.match(re);if(m){const len=typeof v==="function"?v(m[1],m[2]):v;if(len>0&&len<=1440)return{len,text:t.replace(m[0]," ").replace(/\s+(for|of)?\s*$/i,"").replace(/^\s+(of\s+)?/i,"").replace(/\s+/g," ").trim()}}}return null}
+function spokenLen(t){if(en)return spokenLenEn(t);const R=[[/שעה וחצי/,90],[/שעה ורבע/,75],[/שלושת רבעי שעה/,45],[/רבע שעה/,15],[/חצי שעה/,30],[/שעתיים/,120],[/(\d+(?:\.\d+)?)\s*שעות/,x=>Math.round(+x*60)],[/(\d+)\s*(?:דקות|דק׳|דק)/,x=>+x],[/(?:^|\s)שעה(?=\s|$)/,60]];
   for(const[re,v]of R){const m=t.match(re);if(m){const len=typeof v==="function"?v(m[1]):v;if(len>0&&len<=1440)return{len,text:t.replace(m[0]," ").replace(/\s+(של|למשך|במשך)?\s*$/,"").replace(/\s+/g," ").trim()}}}return null}
-let stopMic=null;
+let stopMic=null;const MICNO=L("צריך לאשר גישה למיקרופון בהגדרות הטלפון","Allow microphone access in your phone's settings");
 function addMic(input,onFinal){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
   const wrap=document.createElement("div");wrap.className="microw";input.before(wrap);wrap.append(input);
-  const btn=document.createElement("button");btn.type="button";btn.className="mic";btn.setAttribute("aria-label","הכתבה קולית");btn.setAttribute("aria-pressed","false");btn.innerHTML=I.mic;wrap.append(btn);
+  const btn=document.createElement("button");btn.type="button";btn.className="mic";btn.setAttribute("aria-label",L("הכתבה קולית","Voice input"));btn.setAttribute("aria-pressed","false");btn.innerHTML=I.mic;wrap.append(btn);
   let r=null;const state=on=>{btn.classList.toggle("on",on);btn.setAttribute("aria-pressed",on)};
   btn.onclick=()=>{if(r){r.stop();return}
-    r=new SR();r.lang="he-IL";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+    r=new SR();r.lang=L("he-IL","en-US");r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
     const base=input.value.trim()?input.value.trim()+" ":"";
     r.onresult=e=>{let t="",fin=false;for(const x of e.results){t+=x[0].transcript;if(x.isFinal)fin=true}
       input.value=base+t.trim();input.dispatchEvent(new Event("input"));if(fin)onFinal?.()};
-    r.onerror=e=>{if(e.error!=="aborted")toast({"not-allowed":"צריך לאשר גישה למיקרופון בהגדרות הטלפון","service-not-allowed":"צריך לאשר גישה למיקרופון בהגדרות הטלפון",network:"הכתבה קולית צריכה אינטרנט","no-speech":"לא נשמע כלום. נסה שוב."}[e.error]||"ההקלטה לא הצליחה. נסה שוב.")};
+    r.onerror=e=>{if(e.error!=="aborted")toast({"not-allowed":MICNO,"service-not-allowed":MICNO,network:L("הכתבה קולית צריכה אינטרנט","Voice input needs internet"),"no-speech":L("לא נשמע כלום. נסה שוב.","Didn't hear anything. Try again.")}[e.error]||L("ההקלטה לא הצליחה. נסה שוב.","Recording failed. Try again."))};
     r.onend=()=>{r=null;stopMic=null;state(false)};
     state(true);stopMic=()=>r?.abort();try{r.start()}catch{r=null;state(false)}}}
 addMic(fText,()=>{if(mode==="task")return;const p=spokenLen(fText.value);if(p){fText.value=p.text;setDur(p.len)}});
@@ -856,7 +882,7 @@ function startDrag(e,g){
     if(!on)return;dragging=false;rows.forEach(r=>{r.style.transform="";r.classList.remove("lift","slide")});
     if(ev.type==="pointercancel"||to===from){render();return}
     const l=list.id==="sched"?"blocks":"missions";
-    change(()=>reorder(day[l],from,to),"הסדר שונה")};
+    change(()=>reorder(day[l],from,to),L("הסדר שונה","Order changed"))};
   addEventListener("pointermove",mv);addEventListener("pointerup",end);addEventListener("pointercancel",end)}
 
 /* ---------- start ---------- */
@@ -871,6 +897,7 @@ function loadDay(){today=dayKey();key=ahead?shiftDay(today,1):today;const d=lsGe
   render()}
 applySet(lsGet("settings"));for(const k of dayFiles()){const n=k.slice(LS.length+1);if(n<=today&&!set.log?.[n])logDay(n,lsGet("d"+n)||{})}
 loadDay();
+try{if(sessionStorage.getItem(LS+"lang")){sessionStorage.removeItem(LS+"lang");go("more");document.querySelector("[name=lang]:checked").focus()}}catch{} // just switched language
 try{const ks=dayFiles();while(ks.length>3)localStorage.removeItem(ks.shift())}catch{} // full plans: last 3 days only
 try{navigator.storage?.persist?.()}catch{}
 // refresh "now" every minute and on return to the app; roll to a new day at 04:00
