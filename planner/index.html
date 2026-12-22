@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-v3-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400..700&display=swap" rel="stylesheet">
 <script>
 // set the saved look before the first paint, so the app never flashes the wrong colours
 function setLook(l){const r=document.documentElement,m=l?.mode||"light";
@@ -26,11 +26,11 @@ try{setLook(JSON.parse(localStorage.getItem("dayplanner:settings"))?.look)}catch
 :root{
   color-scheme:light;
   --bg:#f3f6f4; --card:#fff; --ink:#14211b; --mute:#56635c; --line:#e0e6e2; --edge:#7d8a83; --wash:#e8eeea; --n:#67736d; --red:#bf2f2a;
-  --a:#0f7a5a; --b:#cb6f1d; --fill:#0f7a5a;
+  --a:#006b45; --b:#b36a17; --fill:#006b45;
   --tint:14%;
   --gut:max(1rem,env(safe-area-inset-left),env(safe-area-inset-right));
-  --nav:min(4.75rem,24vw);
-  --r:1.5rem;
+  --nav:min(4.25rem,24vw);
+  --r:.75rem; --s:.5rem; /* corner: cards, controls */
 }
 [data-pal=sea]{--a:#0074a6;--b:#d2592a;--fill:#0074a6}
 [data-pal=plum]{--a:#7a3b8f;--b:#c46a1c;--fill:#7a3b8f}
@@ -41,13 +41,13 @@ try{setLook(JSON.parse(localStorage.getItem("dayplanner:settings"))?.look)}catch
   --a:#2ea57a; --b:#d9822f; --tint:22%;
 }
 [data-theme=dark][data-pal=sea]{--a:#1f9dbd;--b:#e0703f}
-[data-theme=dark][data-pal=plum]{--a:#a86cc4;--b:#d5802f}
+[data-theme=dark][data-pal=plum]{--a:#b179cc;--b:#d5802f}
 [data-theme=dark][data-pal=coral]{--a:#e2604a;--b:#1fa0b5}
 
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.45 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.45 Heebo,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation;border:0;background:none;padding:0}
 h1,h2,h3,p,ul,ol,dl,dd,fieldset{margin:0;padding:0;border:0}
@@ -59,149 +59,162 @@ svg.i{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.9;
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 .hint{color:var(--mute);font-size:.9375rem}
-main{max-width:34rem;margin:0 auto;padding:max(1.1rem,env(safe-area-inset-top)) var(--gut) calc(var(--nav) + 2.5rem + env(safe-area-inset-bottom))}
+main{overflow-wrap:break-word;max-width:34rem;margin:0 auto;padding:max(1.1rem,env(safe-area-inset-top)) var(--gut) calc(var(--nav) + 2.5rem + env(safe-area-inset-bottom))}
 
 .c-study{--c:var(--a)}.c-work{--c:var(--b)}.c-train,.c-rest,.c-other{--c:var(--n)}
 .dot{width:.625rem;height:.625rem;border-radius:1rem;background:var(--c);flex:none}
 
 /* page heading */
-.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:3.25rem;margin-bottom:.9rem}
-.top h1{font-size:1.75rem;font-weight:700;line-height:1.15}
-.top h1 span,.top .sub{display:block;font-size:1rem;font-weight:400;color:var(--mute);margin-top:.15rem}
-.streak{display:flex;align-items:center;gap:.35rem;min-height:2.75rem;padding:0 .9rem;border-radius:9rem;background:var(--card);font-weight:600}
-.streak svg{width:1.15rem;height:1.15rem;fill:var(--b)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;min-height:3rem;margin-bottom:.9rem}
+.top h1{font-size:1.5rem;font-weight:700;line-height:1.2}
+.top h1 span,.top .sub{display:block;font-size:.9375rem;font-weight:400;color:var(--mute);margin-top:.1rem}
+.streak{min-height:2.75rem;padding:0 .4rem;margin-inline-end:-.4rem;color:var(--mute);font-size:.9375rem;border-radius:var(--s)}
 
-.card{background:var(--card);border-radius:var(--r);padding:min(1.1rem,6vw)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:min(1rem,6vw)}
 
-/* today's sum */
-.hero{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.25rem}
-.ringbox{position:relative;width:min(8.75rem,68vw);height:min(8.75rem,68vw);flex:none;display:grid;place-content:center;text-align:center;margin-inline:auto}
-.ring{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:11;stroke-linecap:round;transform:rotate(-90deg)}
-.ring .tr{stroke:var(--wash)}.ring .sa{stroke:var(--a)}.ring .sb{stroke:var(--b)}
-.ringbox b{font-size:2.125rem;font-weight:600;line-height:1;letter-spacing:-.02em}
-.ringbox small{font-size:.8125rem;color:var(--mute);margin-top:.35rem}
-.facts{flex:1 1 9rem}
-.facts .left{font-size:1.125rem;font-weight:600;line-height:1.3}
-.facts li{display:flex;align-items:center;gap:.5rem;margin-top:.45rem}
-.facts li .num{margin-inline-start:auto;font-weight:600}
-.facts .hint{margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.875rem}
+/* today's sum: done, then what is still planned, against the goal */
+.sumtop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 1rem}
+.big{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .55rem;color:var(--mute)}
+.big b{font-size:2.75rem;font-weight:700;line-height:1.1;letter-spacing:-.03em;color:var(--ink)}
+.meter{position:relative;display:flex;gap:2px;height:.625rem;margin:.7rem 0 .75rem;border-radius:3px;overflow:hidden;background:var(--wash)}
+.meter i{flex:none;width:var(--w)}
+.meter .sa{background:var(--a)}.meter .sb{background:var(--b)}
+.meter .sp{background:repeating-linear-gradient(115deg,var(--edge) 0 1.5px,transparent 1.5px 5px)}
+.meter .mk{position:absolute;inset-block:0;inset-inline-start:var(--w);width:2px;background:var(--ink)}
+.left{font-weight:600}
+.tally{display:flex;flex-wrap:wrap;gap:.3rem 1.25rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--line);font-size:.9375rem}
+.tally li{display:flex;align-items:center;gap:.45rem}
+.tally .num{font-weight:600}
+.ringbox{position:relative;flex:none;display:grid;place-content:center;text-align:center}
+.ring{position:absolute;inset:0;width:100%;height:100%;fill:none;transform:rotate(-90deg)}
 
 /* right now */
-.now{margin-top:.75rem;border-radius:var(--r);padding:1.05rem 1.15rem 1.15rem;background:var(--fill);color:#fff}
-.now .lbl{font-size:.9375rem}
-.now strong{display:block;font-size:1.375rem;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
-.now .clock{display:block;font-size:2.75rem;font-weight:600;line-height:1.15;letter-spacing:-.02em;text-align:right;width:100%}
-.now .acts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.85rem}
-.now :focus-visible{outline-color:#fff}
-.pill{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:2.875rem;padding:.3rem 1.15rem;border-radius:9rem;font-weight:600;background:#fff;color:var(--fill)}
-.pill svg.i{width:1.25rem;height:1.25rem}
-.pill.gh{background:rgba(0,0,0,.2);color:#fff}
-.now.quiet{background:var(--card);color:var(--ink);display:flex;align-items:center;gap:1rem;padding-block:.9rem}
-.now.quiet .txt{flex:1}.now.quiet .lbl{color:var(--mute)}.now.quiet strong{font-size:1.125rem}
+.now{margin-top:.75rem;border:1px solid var(--line);border-radius:var(--r);padding:1rem;background:var(--card)}
+.now .lbl{font-size:.9375rem;color:var(--mute)}
+.now strong{display:block;font-size:1.1875rem;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.now .acts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.75rem;padding:.3rem 1rem;border-radius:var(--s);font-weight:600;background:var(--fill);color:#fff}
+.pill svg.i{width:1.15rem;height:1.15rem}
+.pill.gh,.soft{background:var(--wash);color:var(--ink)}
+.now.run{background:var(--fill);border-color:var(--fill);color:#fff}
+.now.run .lbl{color:inherit}
+.now .clock{display:block;font-size:2.5rem;font-weight:600;line-height:1.2;letter-spacing:-.02em;text-align:right;width:100%}
+.run .pill,.fc .pill{background:#fff;color:var(--fill)}
+.run .pill.gh,.fc .pill.gh{background:rgba(0,0,0,.22);color:#fff}
+.run :focus-visible{outline-color:#fff}
+.now.quiet{display:flex;align-items:center;gap:1rem;padding-block:.75rem}
+.now.quiet .txt{flex:1}.now.quiet strong{font-size:1.0625rem}
 .now.quiet .acts{margin:0}
-.now.quiet .pill,.soft{background:color-mix(in srgb,var(--a) var(--tint),var(--card));color:var(--ink)}
-.now.quiet :focus-visible{outline-color:var(--a)}
-.late{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:.75rem;padding:.85rem 1.15rem}
+.now.quiet .pill{background:var(--wash);color:var(--ink)}
+.late{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:.75rem;padding:.75rem 1rem}
 .late p{flex:1 1 11rem}
+.duebar{display:block;width:100%;text-align:start;margin-top:.75rem;padding:.35rem 1rem}
+.duebar span{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0}
+.duebar b{font-weight:600}
+.soon{color:var(--red)}
 
 /* section headings */
 .sec{margin-top:1.75rem}
 .sh{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem;margin-bottom:.6rem}
-.sh h2,.h2{font-size:1.25rem;font-weight:700}
+.sh h2,.h2{font-size:1.125rem;font-weight:600}
 .link{min-height:2.75rem;padding:0 .4rem;margin-inline-end:-.4rem;font-weight:600;color:var(--a);border-radius:.6rem}
 [data-theme=light] .link{color:var(--fill)}
 .sh .link{margin-inline-start:auto}
 .start{display:flex;align-items:center;gap:.4rem;color:var(--mute)}
-.start input[type=text]{width:4.6rem;min-height:2.75rem;padding:0;border:0;border-radius:9rem;background:var(--wash);color:var(--ink);text-align:center;direction:ltr;font-weight:600;font-variant-numeric:tabular-nums}
+.start input[type=text]{width:4.4rem;min-height:2.75rem;padding:0;border:1px solid var(--line);border-radius:var(--s);color:var(--ink);text-align:center;direction:ltr;font-size:1rem;font-weight:600;font-variant-numeric:tabular-nums}
 
-/* the day: capsules as tall as the time they take, filling as the day goes by */
-.row{position:relative;display:flex;align-items:center;gap:.85rem;padding-bottom:.5rem}
-#sched .row:not(:last-child)::before{content:"";position:absolute;inset-block:50% -50%;inset-inline-start:1.5rem;width:2px;margin-inline-start:-1px;background:var(--line)}
-.cap{position:relative;flex:none;width:3rem;height:var(--h,3rem);border-radius:1.5rem;display:grid;place-items:center;overflow:hidden;color:var(--c);
-  background:color-mix(in srgb,var(--c) var(--tint),var(--card))}
+/* the day: a ruled page. Hours at the side, a rail in the colour of the work that fills as time passes */
+#sched{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+#sched:empty{display:none}
+.row{position:relative;display:flex;align-items:center;gap:.75rem}
+#sched .row{align-items:flex-start;padding:.35rem 1rem;min-height:var(--h)}
+#sched li+li{border-top:1px solid var(--line)}
+.tm{flex:none;width:2.75rem;align-self:stretch;display:flex;flex-direction:column;padding-top:.35rem;font-size:.9375rem;line-height:1.35;color:var(--mute)}
+.tm b{font-weight:600;color:var(--ink)}
+.cap{position:relative;flex:none;width:4px;align-self:stretch;margin-block:.35rem;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--c) 32%,var(--card))}
 .cap::before{content:"";position:absolute;inset:0;background:var(--c);transform:scaleY(var(--p,0));transform-origin:top}
-.cap svg{position:relative;width:1.45rem;height:1.45rem}
-.done .cap{--p:1;color:#fff}
-[data-theme=dark] .done .cap{color:#0d120f}
-.is-now .cap svg{box-sizing:content-box;padding:.3rem;border-radius:9rem;background:var(--card)}
-.open{flex:1;align-self:stretch;min-height:3rem;text-align:start;display:flex;flex-direction:column;justify-content:center;border-radius:.6rem}
+.done .cap{--p:1}
+#sched .is-now{background:color-mix(in srgb,var(--a) 7%,var(--card))}
+#sched li:first-child{border-radius:var(--r) var(--r) 0 0}#sched li:last-child{border-radius:0 0 var(--r) var(--r)}#sched li:only-child{border-radius:var(--r)}
+.open{flex:1;align-self:stretch;min-height:2.75rem;text-align:start;display:flex;flex-direction:column;justify-content:flex-start;padding-top:.3rem;border-radius:var(--s)}
+.list .open{justify-content:center;padding-top:0}
 .open .m{font-size:.9375rem;color:var(--mute)}
-.open .t{font-size:1.0625rem;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
-.is-now .m{color:var(--ink);font-weight:600}
-.done .t{font-weight:500;color:var(--mute)}
+.open .t{font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.is-now .m{color:var(--ink)}
+.done .t{font-weight:400;color:var(--mute)}
+.done .tm b{font-weight:400;color:var(--mute)}
 .flag{display:inline-block;width:1.05rem;height:1.05rem;margin-inline-end:.3rem;vertical-align:-.12em;color:var(--red);fill:currentColor}
-.chk,.grip,.ib{flex:none;width:2.75rem;height:3rem;display:grid;place-items:center;border-radius:.8rem;margin-inline-end:-.4rem}
-.chk i{width:1.75rem;height:1.75rem;border:2px solid var(--edge);border-radius:9rem;display:grid;place-items:center}
-.chk svg{width:1.1rem;height:1.1rem;stroke:var(--card);stroke-width:3.2;fill:none;visibility:hidden}
+.chk,.grip,.ib{flex:none;width:2.75rem;height:2.875rem;display:grid;place-items:center;border-radius:var(--s);margin-inline-end:-.6rem}
+.chk i{width:1.5rem;height:1.5rem;border:1.5px solid var(--edge);border-radius:.375rem;display:grid;place-items:center}
+.chk svg.i{width:1.05rem;height:1.05rem;stroke:var(--card);stroke-width:3;visibility:hidden}
 .done .chk i{background:var(--c);border-color:var(--c)}
-.done .chk svg{visibility:visible}
+.done .chk svg.i{visibility:visible}
 .grip{touch-action:none;cursor:grab;color:var(--mute)}
 .ib{color:var(--mute)}
 .ib+.ib,.chk+.ib{margin-inline-start:-.4rem}
-.row.lift{z-index:3}.row.lift::before{opacity:0}
-.row.lift::after{content:"";position:absolute;z-index:-1;inset:-.35rem -.5rem .15rem;border-radius:1.25rem;background:var(--card);box-shadow:0 .5rem 1.5rem rgba(10,25,18,.22)}
-.gap{display:flex;align-items:center;gap:.85rem;padding-bottom:.5rem;color:var(--mute);font-size:.9375rem;position:relative}
-.gap::before{content:"";width:3rem;flex:none;height:2.25rem;background:radial-gradient(circle,var(--edge) 1.5px,transparent 2px) center/6px 9px repeat-y}
-.gap button{margin-inline-start:auto;margin-inline-end:0}
-.endday{padding-inline-start:3.85rem;color:var(--mute);font-size:.9375rem}
-.empty h3{font-size:1.25rem;font-weight:600}
+.row.lift{z-index:3;background:var(--card);box-shadow:0 .4rem 1.2rem rgba(10,25,18,.22);border-radius:var(--s)}
+.gap{display:flex;align-items:center;gap:.75rem;padding:0 1rem 0 0;padding-inline:4.5rem 1rem;color:var(--mute);font-size:.9375rem}
+.gap button{margin-inline-start:auto}
+.endday{padding:.5rem 1rem 0;color:var(--mute);font-size:.9375rem}
+.empty h3{font-size:1.125rem;font-weight:600}
 .empty p{margin-top:.3rem;color:var(--mute);max-width:34ch}
 .amount{font-weight:600}
 
 /* lists inside a card: tasks, extra work */
-.list{padding:.35rem 1.1rem}
-.list .row{padding-block:.3rem;gap:.5rem}
+.list{padding:.2rem 1rem}
+.list .row{padding-block:.2rem;gap:.5rem}
 .list .row+.row{border-top:1px solid var(--line)}
 .list .chk{margin-inline:-.5rem 0}
-.list .row.lift::after{inset:0 -.6rem}
 .addline{display:flex;gap:.5rem;align-items:stretch}
 .microw{display:flex;gap:.5rem;flex:1}
 
 /* buttons and fields */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:.4rem 1.25rem;border-radius:9rem;background:var(--wash);font-weight:600;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:2.875rem;padding:.4rem 1.1rem;border-radius:var(--s);background:var(--wash);font-weight:600;text-align:center}
 .btn.pri{background:var(--fill);color:#fff}
 .btn.del{color:var(--red)}
 .btn:disabled{color:var(--mute);opacity:.6;cursor:default}
-.btn:active,.pill:active,.chk:active i,.ib:active{transform:scale(.96)}
+.btn:active,.pill:active{filter:brightness(.93)}
 .btns{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
-input[type=text],textarea{width:100%;min-height:3.125rem;padding:.6rem 1rem;border:1.5px solid var(--edge);border-radius:1rem;background:var(--card);font-size:1.0625rem}
-input[type=text]:focus,textarea:focus{outline:2px solid var(--a);outline-offset:0;border-color:var(--a)}
+input[type=text],input[type=date],textarea{width:100%;min-height:3rem;padding:.55rem .85rem;border:1px solid var(--edge);border-radius:var(--s);background:var(--card);font:inherit;font-size:1rem}
+input[type=text]:focus,input[type=date]:focus,textarea:focus{outline:2px solid var(--a);outline-offset:0;border-color:var(--a)}
 ::placeholder{color:var(--mute);opacity:1}
 textarea{min-height:9rem;resize:vertical;display:block}
 label.l,legend.l,p.l{display:block;font-weight:600;margin-bottom:.45rem;padding:0}
 .f{margin-top:1.25rem}
 .err{color:var(--red);font-weight:500;margin-top:.35rem}
 [aria-invalid=true]{border-color:var(--red)!important}
-.mic{flex:none;width:3.125rem;height:3.125rem;border-radius:1rem;background:var(--wash);display:grid;place-items:center}
+.mic{flex:none;width:3rem;height:3rem;border-radius:var(--s);background:var(--wash);display:grid;place-items:center}
 .mic.on{background:var(--red);color:var(--card)}
 .chips{display:flex;flex-wrap:wrap;gap:.45rem}
 .chips label,.cats label,.seg label,.pals label{position:relative}
 .chips input,.cats input,.seg input,.pals input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
-.chips span,.chip{display:flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:.3rem 1rem;border-radius:9rem;background:var(--wash);font-weight:500}
+.chips span,.chip,.cats span{display:flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:.3rem .85rem;border-radius:var(--s);background:var(--wash);font-weight:500}
 .chips input:checked+span{background:var(--ink);color:var(--card)}
-.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(3.9rem,100%),1fr));gap:.4rem}
-.cats span{display:flex;flex-direction:column;align-items:center;gap:.25rem;min-height:4.75rem;height:100%;padding:.65rem .1rem .4rem;border-radius:1rem;background:var(--wash);font-size:.8125rem;font-weight:500;line-height:1.2;text-align:center}
-.cats input:checked+span{background:color-mix(in srgb,var(--c) var(--tint),var(--card));box-shadow:inset 0 0 0 2px var(--c);font-weight:600}
-.cats input:checked+span svg{color:var(--c)}
+.cats{display:flex;flex-wrap:wrap;gap:.45rem}
+.cats input:checked+span{background:var(--ink);color:var(--card)}
+.cats input:checked+span .dot{box-shadow:0 0 0 2px var(--card)}
 input:focus-visible+span{outline:3px solid var(--a);outline-offset:2px}
-.stepper{display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem}
-.stepper .btn{width:3.125rem;height:3.125rem;padding:0;flex:none;font-size:1.5rem;font-weight:400}
-.stepper input[type=text]{width:6.5rem;text-align:center;direction:ltr;font-size:1.375rem;font-weight:600;font-variant-numeric:tabular-nums;padding:.2rem}
+.stepper{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:.6rem}
+.stepper .btn{width:3rem;height:3rem;padding:0;flex:none;font-size:1.375rem;font-weight:400}
+.stepper input[type=text]{width:6rem;text-align:center;direction:ltr;font-size:1.125rem;font-weight:600;font-variant-numeric:tabular-nums;padding:.2rem}
 .tick{display:flex;align-items:center;gap:.7rem;min-height:3rem;font-weight:500}
 .tick input{width:1.5rem;height:1.5rem;accent-color:var(--fill);margin:0;flex:none}
 .actl{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
 .actl input[type=text]{width:6.5rem;text-align:center;direction:ltr;font-weight:600}
 
 /* sheet */
-dialog{color:inherit;border:0;padding:0;overscroll-behavior:contain}
-#sheet{width:100%;max-width:34rem;margin:auto auto 0;border-radius:1.75rem 1.75rem 0 0;background:var(--card);max-height:94dvh}
+dialog{overflow-wrap:break-word;color:inherit;border:0;padding:0;overscroll-behavior:contain}
+#sheet{width:100%;max-width:34rem;margin:auto auto 0;border-radius:1rem 1rem 0 0;background:var(--card);max-height:94dvh}
 #sheet::backdrop{background:rgba(8,18,13,.5)}
-#sheet form{padding:.75rem 1.25rem 0}
+#sheet form{padding:.6rem 1.1rem 0}
 .shead{display:flex;align-items:center;justify-content:space-between}
-.shead h2{font-size:1.375rem;font-weight:700}
+.shead h2{font-size:1.25rem;font-weight:600}
 .shead button{width:3rem;height:3rem;margin-inline-end:-.6rem;display:grid;place-items:center;border-radius:9rem}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--wash);border-radius:1rem;padding:.25rem;margin-top:.35rem}
-.seg span{display:grid;place-items:center;min-height:2.75rem;padding:.2rem .3rem;border-radius:.8rem;font-weight:500;text-align:center;line-height:1.2}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--wash);border-radius:var(--s);padding:.2rem;margin-top:.35rem}
+.seg button{min-height:2.75rem;padding:0 1rem;border-radius:.35rem;font-weight:500}
+.seg [aria-pressed=true]{background:var(--card);font-weight:600;box-shadow:0 1px 2px rgba(10,25,18,.18)}
+.top .seg{margin:0;flex:none}
+.seg span{display:grid;place-items:center;min-height:2.75rem;padding:.2rem .3rem;border-radius:.35rem;font-weight:500;text-align:center;line-height:1.2}
 .seg input:checked+span{background:var(--card);font-weight:600;box-shadow:0 1px 3px rgba(10,25,18,.16)}
 .sfoot{position:sticky;bottom:0;background:var(--card);display:flex;flex-wrap:wrap;gap:.5rem;padding:.9rem 0 max(1rem,env(safe-area-inset-bottom));margin-top:.6rem}
 .sfoot .btn{flex:1 1 auto}
@@ -211,40 +224,43 @@ dialog{color:inherit;border:0;padding:0;overscroll-behavior:contain}
 #focus::backdrop{background:var(--fill)}
 .fc{min-height:100%;max-width:34rem;margin:0 auto;padding:max(1rem,env(safe-area-inset-top)) 1.25rem max(2rem,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center}
 .fc>button:first-child{align-self:flex-start}
-.fc h2{font-size:1.625rem;font-weight:600;line-height:1.25;margin-top:auto;overflow-wrap:anywhere}
+.fc h2{font-size:1.375rem;font-weight:600;line-height:1.3;margin-top:auto;overflow-wrap:anywhere}
 .fc .ringbox{width:min(18rem,74vw,46dvh);height:min(18rem,74vw,46dvh);margin:1.75rem auto}
-.fc .ring{stroke-width:7}.fc .ring .tr{stroke:rgba(0,0,0,.2)}.fc .ring .sa{stroke:#fff}
-.fc .ringbox b{font-size:min(3.75rem,16vw);}
+.fc .ring{stroke-width:3.5}.fc .ring .tr{stroke:rgba(0,0,0,.25)}.fc .ring .sa{stroke:#fff}
+.fc .ringbox b{font-size:min(3.75rem,16vw);font-weight:600;line-height:1.1;letter-spacing:-.03em}
 .fc .ringbox small{color:#fff;font-size:1rem}
 .fc .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin-bottom:auto}
-.fc .pill{min-height:3.5rem;padding-inline:1.6rem;font-size:1.0625rem}
+.fc .pill{min-height:3.25rem;padding-inline:1.5rem}
 .fc .plain{margin-top:1rem;min-height:2.75rem;padding:0 1rem;font-weight:500;text-decoration:underline;text-underline-offset:.25em}
 #focus :focus-visible{outline-color:#fff}
 
 /* week */
-.wk{display:flex;align-items:flex-end;gap:.25rem;height:11rem;position:relative;margin-top:1rem}
-.wk button{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border-radius:.75rem;color:var(--mute);font-size:.9375rem}
+.wk{display:flex;align-items:flex-end;gap:.25rem;height:10.5rem;position:relative;margin-top:.8rem}
+.wk button{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border-radius:var(--s);color:var(--mute);font-size:.9375rem}
 .wk .bar{width:1.4rem;height:calc(var(--v)*(100% - 3.6rem));min-height:3px;border-radius:.3rem .3rem 0 0;background:var(--a)}
 .wk .z{background:var(--edge)}
 .wk .met{width:1.1rem;height:1.1rem;stroke-width:3;color:var(--a);margin-bottom:.2rem}
-.wk .d{height:1.9rem;display:grid;place-items:center;min-width:1.9rem;margin-top:.35rem;border-radius:9rem}
+.wk .d{height:1.9rem;display:grid;place-items:center;min-width:1.9rem;margin-top:.35rem;border-radius:.35rem}
 .wk [aria-pressed=true] .d{background:var(--ink);color:var(--card);font-weight:600}
 .wk .goal{position:absolute;inset-inline:0;bottom:calc(2.25rem + var(--g)*(100% - 3.6rem));border-top:1.5px dashed var(--edge);pointer-events:none}
-.wkh{font-size:1.5rem;font-weight:600;line-height:1.25}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:.75rem;margin-top:.75rem}
-.stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.wkh{font-size:1.375rem;font-weight:700;line-height:1.3}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr));gap:.9rem 1rem;margin-top:.75rem}
 .stats dt{color:var(--mute);font-size:.9375rem}
-.stats dd{font-size:1.5rem;font-weight:600;line-height:1.3}
+.stats dd{font-size:1.25rem;font-weight:600;line-height:1.35}
+.topics li{margin-top:.75rem}
+.topics p{display:flex;justify-content:space-between;gap:1rem}
+.topics .num{font-weight:600}
+.topics i{display:block;height:.375rem;width:var(--w);min-width:3px;margin-top:.3rem;border-radius:0 0 0 0;border-start-end-radius:3px;border-end-end-radius:3px;background:var(--c)}
 
 /* settings */
 .set{margin-bottom:.75rem}
 .set .hint{margin-top:.15rem}
 .goalrow{display:flex;align-items:center;gap:1rem;margin-top:.8rem}
-.goalrow .btn{width:3.125rem;height:3.125rem;padding:0;font-size:1.5rem;font-weight:400}
-.goalrow output{font-size:1.75rem;font-weight:600;min-width:2.6rem;text-align:center}
+.goalrow .btn{width:3rem;height:3rem;padding:0;font-size:1.375rem;font-weight:400}
+.goalrow output{font-size:1.5rem;font-weight:700;min-width:2.4rem;text-align:center}
 .pals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(3.5rem,100%),1fr));gap:.4rem;margin-top:.6rem}
-.pals span{display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.7rem .2rem .5rem;border-radius:1rem;background:var(--wash);font-weight:500}
-.pals i{width:1.75rem;height:1.75rem;border-radius:9rem;background:linear-gradient(var(--x) 60%,var(--y) 60%)}
+.pals span{display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.6rem .2rem .45rem;border-radius:var(--s);background:var(--wash);font-weight:500}
+.pals i{width:1.5rem;height:1.5rem;border-radius:9rem;background:linear-gradient(var(--x) 60%,var(--y) 60%)}
 .pals input:checked+span{box-shadow:inset 0 0 0 2px var(--ink);font-weight:600}
 .file{position:relative}
 .file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
@@ -253,30 +269,27 @@ dialog{color:inherit;border:0;padding:0;overscroll-behavior:contain}
 /* bottom bar */
 .nav{position:fixed;z-index:5;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .nav>div{max-width:34rem;margin:0 auto;padding-inline:.5rem;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;justify-items:center;height:var(--nav)}
-.nav .tab{width:100%;height:100%;display:grid;place-content:center;justify-items:center;gap:.2rem;font-size:min(.8125rem,3.7vw);font-weight:500;color:var(--mute);border-radius:1rem}
-.nav .tab svg{width:min(1.5rem,7vw);height:auto;box-sizing:content-box;padding:.15rem min(.9rem,3vw);border-radius:9rem}
-.nav [aria-current]{color:var(--ink);font-weight:600}
-.nav [aria-current] svg{background:color-mix(in srgb,var(--a) calc(var(--tint) + 4%),var(--card));color:var(--ink)}
-.nav .add{width:min(3.5rem,16vw);height:min(3.5rem,16vw);border-radius:9rem;background:var(--fill);color:#fff;display:grid;place-items:center}
+.nav .tab{width:100%;height:100%;display:grid;place-content:center;justify-items:center;gap:.2rem;font-size:min(.8125rem,3.7vw);font-weight:500;color:var(--mute);border-radius:var(--s)}
+.nav .tab svg{width:min(1.5rem,7vw);height:auto;}
+.nav [aria-current]{color:var(--a);font-weight:600}
+.nav .add{width:min(3rem,15vw);height:min(3rem,15vw);border-radius:.75rem;background:var(--fill);color:#fff;display:grid;place-items:center}
 .nav .add svg{width:55%;height:55%;stroke-width:2.2}
 body:has(main :is(input[type=text],textarea):focus) .nav{display:none}
 
-.toast{position:fixed;z-index:20;inset:auto var(--gut) calc(var(--nav) + .75rem + env(safe-area-inset-bottom));max-width:32rem;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:3.25rem;padding:.4rem 1.15rem;background:var(--ink);color:var(--card);border-radius:1.1rem;font-weight:500;text-align:start}
+.toast{position:fixed;z-index:20;inset:auto var(--gut) calc(var(--nav) + .75rem + env(safe-area-inset-bottom));max-width:32rem;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:3.25rem;padding:.4rem 1.15rem;background:var(--ink);color:var(--card);border-radius:var(--s);font-weight:500;text-align:start}
 dialog .toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
 .toast button{flex:none;min-height:2.75rem;padding:0 .75rem;margin-inline-end:-.5rem;font-weight:700;text-decoration:underline;text-underline-offset:.25em}
 .toast :focus-visible{outline-color:var(--card)!important}
 
 @media (prefers-reduced-motion:no-preference){
-  .ring .sa,.ring .sb{transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1),stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)}
+  .meter i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
   .swipe .cap::before{animation:pour .4s cubic-bezier(.3,.7,.2,1)}
   @keyframes pour{from{transform:scaleY(var(--from,0))}}
-  .swipe .chk i{animation:pop .3s}
-  @keyframes pop{50%{transform:scale(1.18)}}
   .row.slide{transition:transform .15s}
   #sheet[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}
   @keyframes up{from{transform:translateY(4rem)}}
 }
-@media (forced-colors:active){.cap,.chk i,.wk .bar{border:2px solid CanvasText}.done .chk i,.wk .bar{background:CanvasText}input:checked+span{outline:3px solid Highlight}}
+@media (forced-colors:active){.cap,.chk i,.wk .bar,.meter i,.topics i{border:2px solid CanvasText}.done .chk i,.wk .bar{background:CanvasText}input:checked+span{outline:3px solid Highlight}}
 </style>
 </head>
 <body>
@@ -286,13 +299,15 @@ dialog .toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
   <div id="v-today">
     <header class="top">
       <h1 id="dateTxt" tabindex="-1"></h1>
-      <button class="streak" id="streakBox" data-go="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.500 2c.6 4.200 6 6.200 6 12.200a6.500 6.500 0 0 1-13 0c0-2.600 1.300-4.300 2.600-5.600.2 1.900 1 3.100 2.100 3.600C10.500 9 10.800 5.500 12.500 2z"/></svg><span id="streak"></span></button>
+      <div class="seg" role="group" aria-label="איזה יום להציג"><button data-act="day0" id="day0">היום</button><button data-act="day1" id="day1">מחר</button></div>
     </header>
-    <section class="card hero" aria-label="הסיכום של היום">
-      <div class="ringbox"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="53"/><circle class="sb" id="segB" cx="60" cy="60" r="53" pathLength="100"/><circle class="sa" id="segA" cx="60" cy="60" r="53" pathLength="100"/></svg>
-        <b class="num" id="prodTxt">0:00</b><small id="goalTxt"></small></div>
-      <div class="facts"><p class="left" id="leftTxt"></p><ul id="tally"></ul><p class="hint" id="extraTxt"></p></div>
+    <section class="card" aria-label="סיכום השעות">
+      <div class="sumtop"><p class="big"><b class="num" id="prodTxt">0:00</b><span id="goalTxt"></span></p><button class="streak" id="streakBox" data-go="stats"></button></div>
+      <div class="meter" id="meter" aria-hidden="true"></div>
+      <p class="left" id="leftTxt"></p><p class="hint" id="fcst"></p>
+      <ul class="tally" id="tally"></ul>
     </section>
+    <div id="dueBar"></div>
     <section id="now" aria-label="עכשיו"></section>
     <div id="late"></div>
 
@@ -316,8 +331,18 @@ dialog .toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
     <header class="top"><div><h1 id="h-tasks" tabindex="-1">משימות</h1><p class="sub" id="mTxt"></p></div><button class="link" data-act="order" id="ordM"></button></header>
     <div id="leftBox"></div>
     <form id="mForm"><label class="sr" for="mText">משימה חדשה</label>
-      <div class="addline"><input type="text" id="mText" placeholder="משימה חדשה" autocomplete="off" enterkeyhint="done"><button class="btn pri" type="submit">הוסף</button></div></form>
+      <div class="addline"><input type="text" id="mText" placeholder="משימה חדשה" autocomplete="off" enterkeyhint="done"><button class="btn pri" type="submit" aria-label="הוסף משימה">הוסף</button></div></form>
     <ul id="missions" class="card list" style="margin-top:.75rem"></ul>
+    <section class="card" style="margin-top:.75rem" aria-labelledby="h-due">
+      <h2 class="h2" id="h-due">מבחנים והגשות</h2>
+      <p class="hint" id="dueNote">הספירה לאחור מופיעה במסך היום.</p>
+      <ul id="dues"></ul>
+      <form id="dForm" novalidate style="margin-top:.7rem">
+        <label class="sr" for="dText">שם המבחן או ההגשה</label><input type="text" id="dText" placeholder="למשל: מבחן באנליזה" autocomplete="off">
+        <div class="addline" style="margin-top:.5rem"><input type="date" id="dDate" aria-label="תאריך" style="flex:1"><button class="btn" type="submit" aria-label="הוסף מבחן או הגשה">הוסף</button></div>
+        <p class="err" id="dErr" role="alert" hidden></p>
+      </form>
+    </section>
     <section class="card" style="margin-top:.75rem">
       <h2 class="h2"><label for="notes" lang="en">EGO, GOD MODE</label></h2>
       <p class="hint" id="notesHint" style="margin-bottom:.6rem">הפתק הקבוע שלך. נשאר אותו דבר בכל יום.</p>
@@ -333,7 +358,8 @@ dialog .toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
       <div class="wk" id="wk"></div>
       <p class="hint" style="margin-top:.75rem">הקו המקווקו הוא היעד. לחיצה על יום מציגה אותו.</p>
     </section>
-    <dl class="stats" id="stats"></dl>
+    <dl class="stats card" id="stats"></dl>
+    <section class="card" style="margin-top:.75rem" aria-labelledby="h-top"><h2 class="h2" id="h-top">על מה הלך הזמן</h2><ul class="topics" id="topics"></ul></section>
   </div>
 
   <!-- settings -->
@@ -353,12 +379,13 @@ dialog .toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
       <fieldset class="seg" id="lookMode" style="margin-top:.7rem"><legend class="sr">בהיר או כהה</legend>
         <label><input type="radio" name="lmode" value="light"><span>בהיר</span></label><label><input type="radio" name="lmode" value="dark"><span>כהה</span></label><label><input type="radio" name="lmode" value="auto"><span>כמו הטלפון</span></label></fieldset>
       <fieldset class="pals" id="lookPal"><legend class="sr">צבע</legend>
-        <label><input type="radio" name="lpal" value="green"><span><i style="--x:#0f7a5a;--y:#cb6f1d"></i>ירוק</span></label><label><input type="radio" name="lpal" value="sea"><span><i style="--x:#0074a6;--y:#d2592a"></i>ים</span></label><label><input type="radio" name="lpal" value="plum"><span><i style="--x:#7a3b8f;--y:#c46a1c"></i>שזיף</span></label><label><input type="radio" name="lpal" value="coral"><span><i style="--x:#c93f2b;--y:#0078a0"></i>אלמוג</span></label></fieldset>
+        <label><input type="radio" name="lpal" value="green"><span><i style="--x:#006b45;--y:#b36a17"></i>ירוק</span></label><label><input type="radio" name="lpal" value="sea"><span><i style="--x:#0074a6;--y:#d2592a"></i>ים</span></label><label><input type="radio" name="lpal" value="plum"><span><i style="--x:#7a3b8f;--y:#c46a1c"></i>שזיף</span></label><label><input type="radio" name="lpal" value="coral"><span><i style="--x:#c93f2b;--y:#0078a0"></i>אלמוג</span></label></fieldset>
     </section>
     <section class="card set">
-      <h2 class="h2">תבנית</h2>
+      <h2 class="h2">תבניות</h2>
       <p class="hint" id="tplNote"></p>
-      <div class="btns"><button class="btn pri" id="saveTpl">שמור את היום כתבנית</button><button class="btn" id="loadTpl">טען את התבנית להיום</button></div>
+      <div class="btns"><button class="btn pri" id="saveTpl">שמור את היום כתבנית קבועה</button><button class="btn" id="saveWk"></button><button class="btn" id="loadTpl">טען את התבנית להיום</button></div>
+      <ul id="wkTpls" style="margin-top:.5rem"></ul>
     </section>
     <section class="card set">
       <h2 class="h2">גיבוי</h2>
@@ -461,13 +488,20 @@ const lsGet=k=>{try{return JSON.parse(localStorage.getItem(LS+k))}catch{return n
 const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v));return true}catch{return false}};
 const lsDel=k=>{try{localStorage.removeItem(LS+k)}catch{}};
 const dayFiles=()=>{try{return Object.keys(localStorage).filter(k=>/^dayplanner:d\d{4}-/.test(k)).sort()}catch{return[]}};
-let key=dayKey(),day=null,set={goal:6,notes:"",template:null,hist:{},goals:{}},tab="today",dragging=false,ordering=false;
+let today=dayKey(),key=today,ahead=false,day=null,set={goal:6,notes:"",template:null,hist:{},goals:{}},tab="today",dragging=false,ordering=false;
+const shiftDay=(k,n)=>{const d=new Date(k+"T12:00");d.setDate(d.getDate()+n);return isoDay(d)};
+const wd=k=>new Date(k+"T12:00").getDay();
+// a template for this weekday wins over the everyday one
+const tplFor=k=>set.week?.[wd(k)]||set.template;
 const emptyDay=()=>({blocks:[],extra:[],missions:[]});
 const fresh=src=>({start:src.start,blocks:(src.blocks||[]).map(b=>({...b,id:uid(),done:false,act:null})),extra:[],missions:(src.missions||[]).map(m=>({...m,id:uid(),done:false}))});
 const wr=(k,v)=>{if(!lsSet(k,v))toast("השמירה נכשלה. אין מספיק מקום בטלפון או שהאחסון חסום.")};
 const saveSet=()=>wr("settings",set);
 // hist = productive minutes per day, goals = the goal that applied that day (so changing the goal keeps the streak)
-function saveDay(){set.hist[key]=prodMin();set.goals[key]=set.goal;
+function saveDay(){
+  if(ahead){day.pre=true;wr("d"+key,{...day,date:key,total:0});return} // tomorrow's plan: nothing to count yet
+  logDay(key,day);const old=shiftDay(key,-35);for(const k in set.log)if(k<old)delete set.log[k];
+  set.hist[key]=prodMin();set.goals[key]=set.goal;
   const ks=Object.keys(set.hist).sort();while(ks.length>90){const k=ks.shift();delete set.hist[k];delete set.goals[k]}
   wr("d"+key,{...day,date:key,total:prodMin()});saveSet()}
 
@@ -482,6 +516,10 @@ function relayout(){if(!day.start)day.start=day.blocks.find(b=>b.s)?.s||"08:00";
 function reorder(l,from,to){const gs=l.map(b=>b.g||0),[x]=l.splice(from,1);l.splice(to,0,x);if(l===day.blocks){l.forEach((b,i)=>b.g=gs[i]);relayout()}}
 
 /* ---------- sums ---------- */
+// minutes per activity, kept for the "where the time went" list after the full plan is gone
+function logDay(k,d){const r={};const add=(t,m,c)=>{if(PROD.has(c)&&m>0){r[t]??=[0,c];r[t][0]+=m}};
+  for(const b of d.blocks||[])if(b.done)add(b.t,mins(b),b.c);for(const x of d.extra||[])add(x.t,+x.m||0,x.c);(set.log??={})[k]=r}
+const planMin=()=>sum(day.blocks,b=>!b.done&&PROD.has(b.c)?dur(b):0);
 const sum=(a,f)=>a.reduce((n,x)=>n+f(x),0);
 function catMin(){const r={};if(day){for(const b of day.blocks)if(b.done)r[b.c]=(r[b.c]||0)+mins(b);for(const x of day.extra)r[x.c]=(r[x.c]||0)+Number(x.m||0)}return r}
 function prodMin(){const c=catMin();return sum([...PROD],k=>c[k]||0)}
@@ -515,41 +553,53 @@ const longTxt=m=>lenTxt(m).replace("ש׳","שעות").replace("דק׳","דקות
 let swipe=null; // id of the row that was just ticked, so only it animates
 function render(){
   if(dragging||!day)return;
-  norm();const nm=nowMin(),bl=day.blocks,hit=b=>nm>=ord(b.s)&&nm<ord(b.s)+dur(b),cur=bl.find(b=>hit(b)&&!b.done)||bl.find(hit);
-  drawSum();drawNow(nm,cur);drawSched(nm,cur);drawTasks();if(tab==="stats")drawWeek();drawSettings();swipe=null;tickTimer()}
+  norm();const nm=nowMin(),bl=day.blocks,hit=b=>!ahead&&nm>=ord(b.s)&&nm<ord(b.s)+dur(b),cur=bl.find(b=>hit(b)&&!b.done)||bl.find(hit);
+  drawSum();drawDue();drawNow(nm,cur);drawSched(nm,cur);drawTasks();if(tab==="stats")drawWeek();drawSettings();swipe=null;tickTimer()}
 
-function drawSum(){const p=prodMin(),g=set.goal*60,cm=catMin(),st=streak(),tot=Math.max(g,p);
+function drawSum(){const p=ahead?0:prodMin(),g=set.goal*60,cm=ahead?{}:catMin(),pl=planMin(),f=p+pl,tot=Math.max(g,f)||1,st=ahead?0:streak(),w=(c,m)=>m>0?`<i class="${c}" style="--w:${(m/tot*100).toFixed(2)}%"></i>`:"";
   $("dateTxt").innerHTML=`${dayName(key,{weekday:"long"})}<span>${dayName(key,{day:"numeric",month:"long"})}</span>`;
-  $("streakBox").hidden=!st;$("streak").textContent=st===1?"יום אחד ברצף":st===2?"יומיים ברצף":st+" ימים ברצף";
-  $("prodTxt").textContent=hm(p);$("goalTxt").textContent=set.goal===1?"מתוך שעה":`מתוך ${set.goal} שעות`;
-  $("leftTxt").textContent=p>=g?(p>g?`הגעת ליעד, ועוד ${longTxt(p-g)}`:"הגעת ליעד"):`עוד ${longTxt(g-p)} ליעד`;
-  const a=(cm.study||0)/tot,b=(cm.work||0)/tot;seg("segA",0,a);seg("segB",a,b);
-  put("tally",["study","work"].map(c=>`<li class="c-${c}"><i class="dot"></i>${CATN[c]}<span class="num">${hm(cm[c]||0)}</span></li>`).join(""));
-  const ex=CATS.filter(([c])=>!PROD.has(c)&&cm[c]).map(([c,n])=>`${n} ${lenTxt(cm[c])}`);$("extraTxt").hidden=!ex.length;$("extraTxt").textContent="לא נספר: "+ex.join(", ")}
+  $("day0").setAttribute("aria-pressed",!ahead);$("day1").setAttribute("aria-pressed",ahead);
+  $("streakBox").hidden=!st;$("streakBox").textContent=st===1?"יום אחד ברצף":st===2?"יומיים ברצף":st+" ימים ברצף";
+  $("prodTxt").textContent=hm(ahead?f:p);$("goalTxt").textContent=(ahead?"מתוכננות, ":"")+(set.goal===1?"מתוך שעה":`מתוך ${set.goal} שעות`);
+  const html=w("sa",cm.study||0)+w("sb",cm.work||0)+w("sp",pl)+(tot>g?`<i class="mk" style="--w:${(g/tot*100).toFixed(2)}%"></i>`:"");if($("meter").innerHTML!==html)$("meter").innerHTML=html;
+  $("leftTxt").textContent=ahead?(f>=g?"התכנית מגיעה ליעד":`חסרות בתכנית ${longTxt(g-f)} ליעד`):p>=g?(p>g?`הגעת ליעד, ועוד ${longTxt(p-g)}`:"הגעת ליעד"):`עוד ${longTxt(g-p)} ליעד`;
+  // forecast: what the day adds up to if the rest of the plan happens
+  $("fcst").hidden=ahead||!pl;$("fcst").textContent=f>=g?`לפי הלו״ז תסיים את היום עם ${longTxt(f)}.`:`לפי הלו״ז תגיע ל־${longTxt(f)}. חסרות עוד ${longTxt(g-f)}.`;
+  const li=[CATS[1],CATS[0],...CATS.slice(2)].filter(([c])=>cm[c]).map(([c,n])=>`<li class="${cls(c)}"><i class="dot"></i>${n}<span class="num">${hm(cm[c])}</span></li>`).join("");$("tally").hidden=!li;put("tally",li)}
 
-const until=b=>`עד ${b.e}`;
+/* ---------- exams and deadlines ---------- */
+const dues=()=>(set.due||[]).filter(x=>x.date>=today).sort((a,b)=>a.date<b.date?-1:1);
+const daysTo=k=>Math.round((new Date(k+"T12:00")-new Date(today+"T12:00"))/864e5);
+const inDays=n=>n===0?"היום":n===1?"מחר":n===2?"בעוד יומיים":`בעוד ${n} ימים`;
+const dueTag=x=>{const n=daysTo(x.date);return`<b class="${n<=3?"soon":""}">${inDays(n)}</b>`};
+function drawDue(){const l=dues(),near=l.filter(x=>daysTo(x.date)<=30).slice(0,2);
+  put("dueBar",near.length?`<button class="card duebar" data-act="due">${near.map(x=>`<span>${esc(x.t)}${dueTag(x)}</span>`).join("")}</button>`:"");
+  put("dues",l.map(x=>`<li class="row" data-id="${esc(x.id)}" style="padding-block:.4rem"><div style="flex:1"><p style="font-weight:600">${esc(x.t)}</p><p class="hint">${dayName(x.date,{weekday:"long",day:"numeric",month:"long"})}</p></div>${dueTag(x)}<button class="ib" data-act="deldue" aria-label="מחק: ${esc(x.t)}">${ic("x")}</button></li>`).join(""))}
+
 function drawNow(nm,cur){const bl=day.blocks,next=bl.find(b=>!b.done&&ord(b.s)>nm),el=$("now");let h="",c="now";
-  if(T)h=`<p class="lbl">${T.at?"הטיימר פועל":"הטיימר מושהה"}</p><strong>${esc(T.t)}</strong><button class="clock num" data-act="tfull" data-tm aria-label="פתח מסך מלא"></button><div class="acts"><button class="pill" data-act="tdone">${ic("check")}סיימתי</button><button class="pill gh" data-act="tpause">${T.at?ic("pause")+"השהה":ic("play")+"המשך"}</button></div>`;
+  if(ahead);
+  else if(T){c="now run";h=`<p class="lbl">${T.at?"הטיימר פועל":"הטיימר מושהה"}</p><strong>${esc(T.t)}</strong><button class="clock num" data-act="tfull" data-tm aria-label="פתח מסך מלא"></button><div class="acts"><button class="pill" data-act="tdone">${ic("check")}סיימתי</button><button class="pill gh" data-act="tpause">${T.at?ic("pause")+"השהה":ic("play")+"המשך"}</button></div>`}
   else if(cur&&!cur.done)h=`<p class="lbl">עכשיו, עוד ${lenTxt(ord(cur.s)+dur(cur)-nm)}</p><strong>${esc(cur.t)}</strong><div class="acts" data-id="${esc(cur.id)}"><button class="pill" data-act="tstart">${ic("play")}התחל טיימר</button><button class="pill gh" data-act="tog">${ic("check")}סיימתי</button></div>`;
   else if(next){c="now quiet";h=`<div class="txt"><p class="lbl">הבא בתור, בעוד ${lenTxt(ord(next.s)-nm)}</p><strong>${esc(next.t)}</strong></div><div class="acts" data-id="${esc(next.id)}"><button class="pill" data-act="tstart">${ic("play")}התחל</button></div>`}
   else if(bl.length&&bl.every(b=>b.done)){c="now quiet";h=`<div class="txt"><p class="lbl">כל הבלוקים סומנו</p><strong>סיימת את הלו״ז של היום</strong></div>`}
   el.hidden=!h;el.className=c;put("now",h);
   // running late: the first block after the last finished one should already be over
-  const f=T?null:bl[bl.findLastIndex(b=>b.done)+1],late=f&&f!==cur&&ord(f.s)+dur(f)<=nm;
+  const f=T||ahead?null:bl[bl.findLastIndex(b=>b.done)+1],late=f&&f!==cur&&ord(f.s)+dur(f)<=nm;
   put("late",late?`<div class="card late" data-id="${esc(f.id)}"><p>עוד לא סומן: ${esc(f.t)}, עד <span class="num">${esc(f.e)}</span></p><button class="pill soft" data-act="shift">הזז את ההמשך לעכשיו</button></div>`:"")}
 
 function drawSched(nm,cur){const bl=day.blocks;
   put("sched",bl.map(b=>{const m=dur(b),now=b===cur,took=b.act!=null&&b.act!==""&&+b.act!==m?`, לקח ${lenTxt(+b.act)}`:"",p=now&&!b.done?((nm-ord(b.s))/m).toFixed(3):0;
     return(b.g&&!ordering?`<li class="gap" data-id="${esc(b.id)}">הפסקה של ${lenTxt(b.g)}<button class="ib" data-act="ungap" aria-label="בטל את ההפסקה לפני ${esc(b.t)}">${ic("x")}</button></li>`:"")+
-    `<li class="row ${cls(b.c)}${b.done?" done":""}${now?" is-now":""}${swipe===b.id?" swipe":""}" data-id="${esc(b.id)}"${now?' aria-current="time"':""}>
-      <span class="cap" style="--h:${ordering?3:Math.min(9,Math.max(3,2+m/28)).toFixed(2)}rem${p?`;--p:${p}`:""}">${ic(b.c)}</span>
-      <button class="open" data-act="edit"><span class="m"><span class="num">${esc(b.s)}</span> ${until(b)}, ${lenTxt(m)}${took}</span><span class="t">${b.imp?FLAG:""}${esc(b.t)}</span><span class="sr">${esc(CATN[b.c]||"אחר")}. עריכה</span></button>
-      ${ordering?grip(b.t):box("tog",b.done,b.t)}</li>`}).join(""));
+    `<li class="row ${cls(b.c)}${b.done?" done":""}${now?" is-now":""}${swipe===b.id?" swipe":""}" style="--h:${ordering?3.6:Math.min(8,Math.max(3.6,2.4+m/28)).toFixed(2)}rem" data-id="${esc(b.id)}"${now?' aria-current="time"':""}>
+      <span class="tm num"><b>${esc(b.s)}</b><span><span class="sr">עד </span>${esc(b.e)}</span></span>
+      <span class="cap"${p?` style="--p:${p}"`:""}></span>
+      <button class="open" data-act="edit"><span class="t">${b.imp?FLAG:""}${esc(b.t)}</span><span class="m">${esc(CATN[b.c]||"אחר")}, ${lenTxt(m)}${took}</span><span class="sr">עריכה</span></button>
+      ${ordering?grip(b.t):ahead?"":box("tog",b.done,b.t)}</li>`}).join(""));
   $("startRow").hidden=!bl.length;if(document.activeElement!==$("dayStart"))$("dayStart").value=day.start||"";
   $("ordS").hidden=bl.length<2;$("ordS").textContent=$("ordM").textContent=ordering?"סיום":"שנה סדר";$("ordM").hidden=day.missions.length<2;
   $("endday").innerHTML=bl.length?`סוף היום ב־<span class="num">${esc(bl.at(-1).e)}</span>`:"";
-  put("schedEmpty",bl.length?"":`<div class="card empty"><h3>היום עוד ריק</h3><p>${set.template?"אפשר להתחיל מהתבנית שלך או לבנות יום חדש.":"הוסף את הבלוקים לפי הסדר. השעות מסתדרות לבד."}</p><div class="btns">${set.template?'<button class="btn pri" data-act="tpl">טען את התבנית</button>':""}<button class="btn${set.template?"":" pri"}" data-act="new">הוסף בלוק ראשון</button></div></div>`);
-  $("extraSec").hidden=!day.extra.length;
+  put("schedEmpty",bl.length?"":`<div class="card empty"><h3>${ahead?"מחר עוד ריק":"היום עוד ריק"}</h3><p>${tplFor(key)?"אפשר להתחיל מהתבנית שלך או לבנות יום חדש.":"הוסף את הבלוקים לפי הסדר. השעות מסתדרות לבד."}</p><div class="btns">${tplFor(key)?'<button class="btn pri" data-act="tpl">טען את התבנית</button>':""}<button class="btn${tplFor(key)?"":" pri"}" data-act="new">הוסף בלוק ראשון</button></div></div>`);
+  $("extraSec").hidden=ahead||!day.extra.length;
   put("extras",day.extra.map(x=>`<li class="row ${cls(x.c)}" data-id="${esc(x.id)}"><i class="dot"></i><button class="open" data-act="editx"><span class="t">${esc(x.t||"משימה")}</span><span class="m">${esc(CATN[x.c]||"אחר")}</span><span class="sr">עריכה</span></button><span class="amount">${lenTxt(+x.m)}</span><button class="ib" data-act="delx" aria-label="מחק: ${esc(x.t)}">${ic("x")}</button></li>`).join(""))}
 
 function drawTasks(){const ms=day.missions,md=ms.filter(m=>m.done).length,l=day.left||[];
@@ -565,13 +615,18 @@ function drawWeek(){const ks=[...Array(7)].map((_,i)=>{const d=new Date(key+"T12
   $("wkVal").textContent=say(v(wkSel));$("wkDay").textContent=`${long(wkSel)}, היעד היה ${lenTxt(gl(wkSel))}`;
   put("wk",`<span class="goal" style="--g:${(set.goal*60/top).toFixed(3)}"></span>`+ks.map(k=>`<button data-act="wk" data-id="${k}" aria-pressed="${k===wkSel}" aria-label="${long(k)}: ${say(v(k))}${met(k)?", הגעת ליעד":""}">${met(k)?`<svg class="i met" viewBox="0 0 24 24" aria-hidden="true">${P.check}</svg>`:""}<span class="bar${v(k)?"":" z"}" style="--v:${(v(k)/top).toFixed(3)}"></span><span class="d">${dayName(k,{weekday:"narrow"}).replace("׳","")}</span></button>`).join(""));
   const on=ks.filter(v),tot=sum(on,v),best=Math.max(0,...ks.map(v)),n=ks.filter(met).length;
-  put("stats",[["סך הכל",hm(tot)],["ממוצע ליום פעיל",hm(on.length?tot/on.length:0)],["היום הכי חזק",hm(best)],["ימים שהגעת ליעד",`${n} מתוך 7`]].map(([a,b])=>`<div class="card"><dt>${a}</dt><dd>${/:/.test(b)?`<span class="num">${b}</span>`:b}</dd></div>`).join(""))}
+  put("stats",[["סך הכל",hm(tot)],["ממוצע ליום פעיל",hm(on.length?tot/on.length:0)],["היום הכי חזק",hm(best)],["ימים שהגעת ליעד",`${n} מתוך 7`]].map(([a,b])=>`<div><dt>${a}</dt><dd>${/:/.test(b)?`<span class="num">${b}</span>`:b}</dd></div>`).join(""));
+  const by7={};for(const k of ks)for(const[t,[m,c]]of Object.entries(set.log?.[k]||{})){by7[t]??=[0,c];by7[t][0]+=m}
+  const tp=Object.entries(by7).sort((a,b)=>b[1][0]-a[1][0]).slice(0,8),mx=tp[0]?.[1][0]||1;
+  put("topics",tp.length?tp.map(([t,[m,c]])=>`<li class="${cls(c)}"><p><span>${esc(t)}</span><span class="num">${hm(m)}</span></p><i style="--w:${(m/mx*100).toFixed(1)}%"></i></li>`).join(""):'<li class="hint">כשתסמן בלוקים של עבודה או לימודים, הם יופיעו כאן.</li>')}
 
 function drawSettings(){const tp=set.template,tc=tp?.blocks?.length||0,l=set.look||{};
   $("goalVal").textContent=set.goal;
   for(const[n,v]of[["lmode",l.mode||"light"],["lpal",l.pal||"green"]])document.querySelectorAll(`[name=${n}]`).forEach(r=>r.checked=r.value===v);
-  $("tplNote").textContent=tp?`כל יום חדש מתחיל מהתבנית שלך: ${tc===1?"בלוק אחד":tc+" בלוקים"}${tp.missions?.length?" ו־"+(tp.missions.length===1?"משימה אחת":tp.missions.length+" משימות"):""}.`:"בנה יום אחד, שמור אותו כתבנית, וכל יום חדש יתחיל ממנה.";
-  $("loadTpl").disabled=!tp;$("saveTpl").disabled=!day.blocks.length&&!day.missions.length;
+  $("tplNote").textContent=tp?`כל יום חדש מתחיל מהתבנית שלך: ${tc===1?"בלוק אחד":tc+" בלוקים"}${tp.missions?.length?" ו־"+(tp.missions.length===1?"משימה אחת":tp.missions.length+" משימות"):""}.`:"בנה יום אחד, שמור אותו כתבנית, וכל יום חדש יתחיל ממנה. אפשר גם תבנית נפרדת לכל יום בשבוע.";
+  $("loadTpl").disabled=!tplFor(key);$("saveTpl").disabled=$("saveWk").disabled=!day.blocks.length&&!day.missions.length;
+  const wn=n=>new Date(2024,0,7+n).toLocaleDateString("he-IL",{weekday:"long"}).replace("יום ","");$("saveWk").textContent=wd(key)===6?"שמור רק לשבתות":`שמור רק לימי ${wn(wd(key))}`;
+  put("wkTpls",Object.keys(set.week||{}).sort().map(n=>`<li class="row" data-id="${n}"><p style="flex:1">${+n===6?"שבת":"יום "+wn(+n)}: ${set.week[n].blocks.length===1?"בלוק אחד":set.week[n].blocks.length+" בלוקים"}</p><button class="ib" data-act="delwk" aria-label="מחק את התבנית של ${+n===6?"שבת":"יום "+wn(+n)}">${ic("x")}</button></li>`).join(""));
   $("bkNote").textContent=set.bk?"גיבוי אחרון: "+new Date(set.bk+"T12:00").toLocaleDateString("he-IL")+".":"עוד לא שמרת גיבוי."}
 
 /* ---------- messages and undo ---------- */
@@ -609,7 +664,11 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
     order:()=>{ordering=!ordering;render();if(ordering)$("live").textContent="גרור את הידיות, או השתמש בחצים"},
     shift:()=>shiftNow(id),
     ungap:()=>change(()=>{by(day.blocks,id).g=0;relayout()},"ההפסקה בוטלה"),
-    tpl:()=>change(()=>{day=fresh(set.template);relayout()},"התבנית נטענה"),
+    day0:()=>openDay(false),day1:()=>openDay(true),
+    due:()=>{go("tasks");$("h-due").scrollIntoView({block:"center"})},
+    deldue:()=>{const o=set.due;set.due=o.filter(x=>x.id!==id);saveSet();render();toast("המועד נמחק",()=>{set.due=o;saveSet();render()})},
+    delwk:()=>{const o=set.week;set.week={...o};delete set.week[id];saveSet();render();toast("התבנית נמחקה",()=>{set.week=o;saveSet();render()})},
+    tpl:()=>change(()=>{day=fresh(tplFor(key));relayout()},"התבנית נטענה"),
     delx:()=>change(()=>{day.extra=day.extra.filter(x=>x.id!==id)},"נמחק"),
     carry:()=>change(()=>{day.missions.push(...day.left.map(t=>({id:uid(),t,done:false})));delete day.left},"המשימות עברו להיום"),
     nocarry:()=>change(()=>{delete day.left},"המשימות הישנות הוסרו"),
@@ -652,7 +711,8 @@ $("fcMin").onclick=()=>focus.close();
 focus.addEventListener("close",()=>{unwake();hostToast()});
 
 /* ---------- tabs ---------- */
-function go(t){tab=t;ordering=false;wkSel=null;for(const v of["today","tasks","stats","more"])$("v-"+v).hidden=v!==t;
+function openDay(a){if(ahead===a)return;ahead=a;ordering=false;hideToast();loadDay();$("live").textContent=a?"התכנית של מחר":"התכנית של היום"}
+function go(t){if(ahead){ahead=false;hideToast();loadDay()}tab=t;ordering=false;wkSel=null;for(const v of["today","tasks","stats","more"])$("v-"+v).hidden=v!==t;
   document.querySelectorAll(".tab").forEach(b=>b.dataset.go===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   scrollTo(0,0);render()}
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{if(b.dataset.go!==tab)go(b.dataset.go);else scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
@@ -662,7 +722,7 @@ $("add").onclick=()=>day&&openSheet(tab==="tasks"?"task":"block");
 const sheet=$("sheet"),fText=$("fText"),fDur=$("fDur");
 let mode="block",editing=null,catTouched=false;
 $("fDurChips").innerHTML=[15,30,45,60,90,120].map(m=>`<label><input type="radio" name="dur" value="${m}"><span>${lenTxt(m)}</span></label>`).join("");
-$("fCat").innerHTML=["study","work","train","rest","other"].map(c=>`<label><input type="radio" name="cat" value="${c}"><span class="${cls(c)}">${ic(c)}${CATN[c].replace("/","/<wbr>")}</span></label>`).join("");
+$("fCat").innerHTML=["study","work","train","rest","other"].map(c=>`<label><input type="radio" name="cat" value="${c}"><span class="${cls(c)}"><i class="dot"></i>${CATN[c]}</span></label>`).join("");
 const pick=(name,v)=>document.querySelectorAll(`#form [name=${name}]`).forEach(r=>r.checked=r.value===String(v));
 const val=name=>document.querySelector(`#form [name=${name}]:checked`)?.value;
 const setDur=m=>{fDur.value=m<60?m:hm(m);pick("dur",m);fail("fDur",false)};
@@ -678,13 +738,13 @@ function recents(){const seen=new Map(),add=(t,d,c)=>{if(t&&!seen.has(t))seen.se
   return[...seen.values()].filter(x=>mode==="log"||!used.has(x.t)).slice(0,6)}
 let recent=[];
 function drawMode(){const b=mode==="block",t=mode==="task",ed=!!editing;
-  pick("mode",mode);$("fMode").hidden=ed;
-  $("fDurBox").hidden=$("fCatBox").hidden=t;$("fFlags").hidden=!b;$("fDoneL").hidden=$("fActL").hidden=!ed;
-  $("fMove").hidden=mode==="log"?ed:!ed;$("fTimer").hidden=ed&&(editing.done||T?.id===editing.id);$("fUp").hidden=$("fDown").hidden=!ed;
+  pick("mode",mode);$("fMode").hidden=ed||ahead;
+  $("fDurBox").hidden=$("fCatBox").hidden=t;$("fFlags").hidden=!b;$("fDoneL").hidden=$("fActL").hidden=!ed||ahead;
+  $("fMove").hidden=mode==="log"?ed:!ed;$("fTimer").hidden=ed&&(ahead||editing.done||T?.id===editing.id);$("fUp").hidden=$("fDown").hidden=!ed;
   $("fTimer").innerHTML=ic("play")+(ed?"התחל טיימר":"עוד לא עשיתי, התחל טיימר");
   recent=!ed&&!t?recents():[];$("fRecentBox").hidden=!recent.length;
   $("fRecent").innerHTML=recent.map((r,i)=>`<button type="button" class="chip" data-r="${i}"><i class="dot ${cls(r.c)}"></i>${esc(r.t)}</button>`).join("");
-  $("shTitle").textContent=ed?{block:"עריכת בלוק",log:"עריכה",task:"עריכת משימה"}[mode]:"הוספה";
+  $("shTitle").textContent=ed?{block:"עריכת בלוק",log:"עריכה",task:"עריכת משימה"}[mode]:ahead?"הוספה למחר":"הוספה";
   $("fSave").textContent=ed?"שמור":"הוסף";$("fMore").hidden=ed||mode==="log";$("fDel").hidden=!ed;
   if(ed){const l=mode==="block"?day.blocks:day.missions,i=l.indexOf(editing);$("fUp").disabled=i<=0;$("fDown").disabled=i===l.length-1}}
 function openSheet(m,item,pre){mode=m;editing=item||null;catTouched=!!(item||pre);
@@ -735,10 +795,13 @@ const look=(k,v)=>{set.look={mode:"light",pal:"green",...set.look,[k]:v};setLook
 $("lookMode").onchange=e=>look("mode",e.target.value);$("lookPal").onchange=e=>look("pal",e.target.value);
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>setLook(set.look));
 $("goalUp").onclick=()=>goal(.5);$("goalDown").onclick=()=>goal(-.5);
-$("saveTpl").onclick=()=>{const old=set.template;norm();
-  set.template={blocks:day.blocks.map(({s,e,d,t,c,imp})=>({s,e,d,t,c,imp})),start:day.start,missions:day.missions.map(({t})=>({t}))};saveSet();render();
-  toast("התבנית נשמרה",()=>{set.template=old;saveSet();render()})};
-$("loadTpl").onclick=()=>{if(set.template)change(()=>{day=fresh(set.template);relayout()},"היום הוחלף בתבנית")};
+const asTpl=()=>{norm();return{blocks:day.blocks.map(({s,e,d,t,c,imp})=>({s,e,d,t,c,imp})),start:day.start,missions:day.missions.map(({t})=>({t}))}};
+$("saveTpl").onclick=()=>{const old=set.template;set.template=asTpl();saveSet();render();toast("התבנית הקבועה נשמרה",()=>{set.template=old;saveSet();render()})};
+$("saveWk").onclick=()=>{const old=set.week;set.week={...old,[wd(key)]:asTpl()};saveSet();render();toast("התבנית נשמרה ליום הזה בשבוע",()=>{set.week=old;saveSet();render()})};
+$("loadTpl").onclick=()=>{const t=tplFor(key);if(t)change(()=>{day=fresh(t);relayout()},"היום הוחלף בתבנית")};
+$("dForm").onsubmit=e=>{e.preventDefault();const t=$("dText").value.trim(),d=$("dDate").value,m=!t?"כתוב שם למבחן או להגשה.":!d?"בחר תאריך.":d<today?"התאריך כבר עבר.":"";
+  $("dErr").hidden=!m;$("dErr").textContent=m;if(m){(t?$("dDate"):$("dText")).focus();return}
+  set.due=[...dues(),{id:uid(),t,date:d}];saveSet();render();$("dText").value=$("dDate").value="";$("live").textContent=`${t} נוסף, ${inDays(daysTo(d))}`};
 $("clearDay").onclick=()=>change(()=>{day=emptyDay()},"היום נוקה");
 
 /* ---------- backup ---------- */
@@ -799,18 +862,19 @@ function startDrag(e,g){
 /* ---------- start ---------- */
 function applySet(s){set={goal:6,notes:"",template:null,...s,hist:{...s?.hist},goals:{...s?.goals}};
   for(const k in set.hist)set.goals[k]??=set.goal;setLook(set.look)} // days saved before goals were recorded keep the goal they were judged by
-function loadDay(){key=dayKey();const d=lsGet("d"+key);
-  if(d)day={...emptyDay(),...d};
-  else{day=set.template?fresh(set.template):emptyDay();
-    // tasks left open last time are offered again instead of disappearing
+function loadDay(){today=dayKey();key=ahead?shiftDay(today,1):today;const d=lsGet("d"+key),tp=tplFor(key);
+  day=d?{...emptyDay(),...d}:tp?fresh(tp):emptyDay();
+  // first time this day is the current one: offer the tasks left open last time instead of losing them
+  if(!ahead&&(!d||d.pre)){delete day.pre;
     const prev=lsGet(dayFiles().filter(k=>k<LS+"d"+key).at(-1)?.slice(LS.length)),has=new Set(day.missions.map(m=>m.t)),left=(prev?.missions||[]).filter(m=>!m.done&&!has.has(m.t)).map(m=>m.t);
-    if(left.length)day.left=left;if(set.template||left.length)saveDay()}
+    if(left.length)day.left=left;if(d||tp||left.length)saveDay()}
   render()}
-applySet(lsGet("settings"));loadDay();
+applySet(lsGet("settings"));for(const k of dayFiles()){const n=k.slice(LS.length+1);if(n<=today&&!set.log?.[n])logDay(n,lsGet("d"+n)||{})}
+loadDay();
 try{const ks=dayFiles();while(ks.length>3)localStorage.removeItem(ks.shift())}catch{} // full plans: last 3 days only
 try{navigator.storage?.persist?.()}catch{}
 // refresh "now" every minute and on return to the app; roll to a new day at 04:00
-const refresh=()=>{if(dragging)return;if(dayKey()!==key){if(sheet.open)closeSheet();ordering=false;hideToast();loadDay()}else render()};
+const refresh=()=>{if(dragging)return;if(dayKey()!==today){ahead=false;if(sheet.open)closeSheet();ordering=false;hideToast();loadDay()}else render()};
 setInterval(refresh,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){refresh();wake()}});
 // app-icon shortcuts
 const want=new URLSearchParams(location.search).get("add");
