@@ -22,27 +22,29 @@ function setLook(l){const r=document.documentElement,m=l?.mode||"light";
 try{const s=JSON.parse(localStorage.getItem("dayplanner:settings"));setLook(s?.look);if(s?.lang==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}}catch{}
 </script>
 <style>
-/* Only hours that count get colour: study wears --a, work wears --b, the rest stays neutral. */
+/* Every type has its own colour: study --a, work --b, art, workout and rest their own, "other" stays neutral. Only study and work count. */
 :root{
   color-scheme:light;
   --bg:#f3f6f4; --card:#fff; --ink:#14211b; --mute:#56635c; --line:#e0e6e2; --edge:#7d8a83; --wash:#e8eeea; --n:#67736d; --red:#bf2f2a;
   --a:#006b45; --b:#b36a17; --fill:#006b45;
+  --art:#8a46b8; --train:#c2306a; --rest:#1f6fc4;
   --tint:14%;
   --gut:max(1rem,env(safe-area-inset-left),env(safe-area-inset-right));
   --nav:min(4.25rem,24vw);
   --r:.75rem; --s:.5rem; /* corner: cards, controls */
 }
-[data-pal=sea]{--a:#0074a6;--b:#d2592a;--fill:#0074a6}
-[data-pal=plum]{--a:#7a3b8f;--b:#c46a1c;--fill:#7a3b8f}
-[data-pal=coral]{--a:#c93f2b;--b:#0078a0;--fill:#c03a27}
+[data-pal=sea]{--a:#0074a6;--b:#d2592a;--fill:#0074a6;--rest:#3a7d24}
+[data-pal=plum]{--a:#7a3b8f;--b:#c46a1c;--fill:#7a3b8f;--art:#c2306a;--train:#1f6fc4;--rest:#3a7d24}
+[data-pal=coral]{--a:#c93f2b;--b:#0078a0;--fill:#c03a27;--train:#3a7d24;--rest:#8d6a00}
 [data-theme=dark]{
   color-scheme:dark;
   --bg:#111513; --card:#1b211e; --ink:#eef3f0; --mute:#a3afa8; --line:#2c3430; --edge:#7f8c85; --wash:#262d29; --n:#8f9b95; --red:#ff8a80;
   --a:#2ea57a; --b:#d9822f; --tint:22%;
+  --art:#b985e0; --train:#ee6f9f; --rest:#5fa3ee;
 }
-[data-theme=dark][data-pal=sea]{--a:#1f9dbd;--b:#e0703f}
-[data-theme=dark][data-pal=plum]{--a:#b179cc;--b:#d5802f}
-[data-theme=dark][data-pal=coral]{--a:#e2604a;--b:#1fa0b5}
+[data-theme=dark][data-pal=sea]{--a:#1f9dbd;--b:#e0703f;--rest:#7fbf55}
+[data-theme=dark][data-pal=plum]{--a:#b179cc;--b:#d5802f;--art:#ee6f9f;--train:#5fa3ee;--rest:#7fbf55}
+[data-theme=dark][data-pal=coral]{--a:#e2604a;--b:#1fa0b5;--train:#7fbf55;--rest:#d0a52a}
 
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -62,7 +64,7 @@ svg.i{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.9;
 .hint{color:var(--mute);font-size:.9375rem}
 main{overflow-wrap:break-word;max-width:34rem;margin:0 auto;padding:max(1.1rem,env(safe-area-inset-top)) var(--gut) calc(var(--nav) + 2.5rem + env(safe-area-inset-bottom))}
 
-.c-study{--c:var(--a)}.c-work{--c:var(--b)}.c-train,.c-rest,.c-other{--c:var(--n)}
+.c-study{--c:var(--a)}.c-work{--c:var(--b)}.c-art{--c:var(--art)}.c-train{--c:var(--train)}.c-rest{--c:var(--rest)}.c-other{--c:var(--n)}
 .dot{width:.625rem;height:.625rem;border-radius:1rem;background:var(--c);flex:none}
 
 /* page heading */
@@ -464,7 +466,7 @@ document.documentElement.dataset.ready="";
 const many=(n,w)=>n===1?"1 "+w:n+" "+w+"s"; // English only
 // a name typed in one language inside a sentence in the other keeps its own direction
 const iso=t=>"\u2068"+t+"\u2069";
-const CATS=[["work",L("עבודה","Work")],["study",L("לימודים","Study")],["train",L("אימון/פיזיו","Workout/physio")],["rest",L("אוכל/מנוחה","Food/rest")],["other",L("אחר","Other")]];
+const CATS=[["work",L("עבודה","Work")],["study",L("לימודים","Study")],["art",L("אמנות","Art")],["train",L("אימון/פיזיו","Workout/physio")],["rest",L("אוכל/מנוחה","Food/rest")],["other",L("אחר","Other")]];
 const CATN=Object.fromEntries(CATS);
 const PROD=new Set(["work","study"]);
 const ROLL=4; // a day starts at 04:00
@@ -498,7 +500,7 @@ const WORDS=en?{60:"1\u00a0hour"}:{60:"שעה",90:"שעה וחצי",120:"שעת�
 const lenTxt=m=>WORDS[m]||(en?(m<60?m+"\u00a0min":m%60?`${Math.floor(m/60)}h\u00a0${Math.round(m%60)}m`:m/60+"\u00a0hours"):m<60?m+"\u00a0דק׳":m%60?hm(m)+"\u00a0ש׳":m/60+"\u00a0שעות");
 const nowMin=()=>{const d=new Date();return ord(pad(d.getHours())+":"+pad(d.getMinutes()))};
 // both languages always work, whatever the app is set to
-const guess=t=>/פיזיו|אימון|כושר|ריצה|אופניים|מתיחות|שחייה|חדר|\b(physio\w*|physical therapy|work(ing)?[ -]?out|gym|training|running|jog\w*|swim\w*|cycling|bike|stretch\w*|yoga)\b/i.test(t)?"train":/אוכל|ארוח|מקלחת|מנוחה|שינה|השכמה|התארגנות|\b(eat\w*|food|breakfast|lunch|dinner|meal|shower|rest|nap|sleep|break|coffee|wake up|get(ting)? ready)\b/i.test(t)?"rest":/הרצא|תרגול|תרגיל|לימוד|קריא|אנליזה|אלגברה|ספר|מבחן|קורס|שיעור|חוקים|\b(stud(y|ying|ies)|lectures?|tutorials?|homework|exercises|read(ing)?|calculus|algebra|books?|exams?|course\w*|class|lessons?|uni|university|revision)\b/i.test(t)?"study":/פרויקט|עבודה|קוד|אפליקציה|\b(projects?|work|cod(e|ing)|app|meetings?)\b/i.test(t)?"work":"other";
+const guess=t=>/פיזיו|אימון|כושר|ריצה|אופניים|מתיחות|שחייה|חדר|\b(physio\w*|physical therapy|work(ing)?[ -]?out|gym|training|running|jog\w*|swim\w*|cycling|bike|stretch\w*|yoga)\b/i.test(t)?"train":/אמנות|אומנות|ציור|לצייר|איור|פיסול|קדרות|\b(arts?|draw(ing)?|paint(ing)?|sketch\w*|illustrat\w*|pottery|sculpt\w*)\b/i.test(t)?"art":/אוכל|ארוח|מקלחת|מנוחה|שינה|השכמה|התארגנות|\b(eat\w*|food|breakfast|lunch|dinner|meal|shower|rest|nap|sleep|break|coffee|wake up|get(ting)? ready)\b/i.test(t)?"rest":/הרצא|תרגול|תרגיל|לימוד|קריא|אנליזה|אלגברה|ספר|מבחן|קורס|שיעור|חוקים|\b(stud(y|ying|ies)|lectures?|tutorials?|homework|exercises|read(ing)?|calculus|algebra|books?|exams?|course\w*|class|lessons?|uni|university|revision)\b/i.test(t)?"study":/פרויקט|עבודה|קוד|אפליקציה|\b(projects?|work|cod(e|ing)|app|meetings?)\b/i.test(t)?"work":"other";
 
 /* ---------- state, kept on this phone only ---------- */
 const LS="dayplanner:";
@@ -741,7 +743,7 @@ $("add").onclick=()=>day&&openSheet(tab==="tasks"?"task":"block");
 const sheet=$("sheet"),fText=$("fText"),fDur=$("fDur");
 let mode="block",editing=null,catTouched=false;
 $("fDurChips").innerHTML=[15,30,45,60,90,120].map(m=>`<label><input type="radio" name="dur" value="${m}"><span>${lenTxt(m)}</span></label>`).join("");
-$("fCat").innerHTML=["study","work","train","rest","other"].map(c=>`<label><input type="radio" name="cat" value="${c}"><span class="${cls(c)}"><i class="dot"></i>${CATN[c]}</span></label>`).join("");
+$("fCat").innerHTML=["study","work","art","train","rest","other"].map(c=>`<label><input type="radio" name="cat" value="${c}"><span class="${cls(c)}"><i class="dot"></i>${CATN[c]}</span></label>`).join("");
 const pick=(name,v)=>document.querySelectorAll(`#form [name=${name}]`).forEach(r=>r.checked=r.value===String(v));
 const val=name=>document.querySelector(`#form [name=${name}]:checked`)?.value;
 const setDur=m=>{fDur.value=m<60?m:hm(m);pick("dur",m);fail("fDur",false)};

@@ -1,6 +1,6 @@
 // Offline support: the app works with no internet after the first open.
 // Bump VERSION whenever the app files change so phones pick up the update.
-const VERSION = "planner-v10";
+const VERSION = "planner-v11";
 const FONTS = "planner-fonts"; // kept across updates, so an update never loses the fonts offline
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-v3-192.png", "icon-v3-512.png", "icon-v3-maskable-512.png"];
 
