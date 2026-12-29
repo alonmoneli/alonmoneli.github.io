@@ -22,12 +22,13 @@ function setLook(l){const r=document.documentElement,m=l?.mode||"light";
 try{const s=JSON.parse(localStorage.getItem("dayplanner:settings"));setLook(s?.look);if(s?.lang==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}}catch{}
 </script>
 <style>
-/* Every type has its own colour: study --a, work --b, art, workout and rest their own, "other" stays neutral. Only study and work count. */
+/* Every type has its own colour. Built-ins follow the colour theme; your own types pick one of the --k swatches. */
 :root{
   color-scheme:light;
   --bg:#f3f6f4; --card:#fff; --ink:#14211b; --mute:#56635c; --line:#e0e6e2; --edge:#7d8a83; --wash:#e8eeea; --n:#67736d; --red:#bf2f2a;
   --a:#006b45; --b:#b36a17; --fill:#006b45;
   --art:#8a46b8; --train:#c2306a; --rest:#1f6fc4;
+  --k-teal:#00796b; --k-blue:#1f6fc4; --k-indigo:#4a55b8; --k-purple:#8a46b8; --k-pink:#c2306a; --k-red:#bf3b2b; --k-orange:#b35c00; --k-gold:#8d6a00; --k-brown:#80543a; --k-green:#3a7d24; --k-slate:#4f6677;
   --tint:14%;
   --gut:max(1rem,env(safe-area-inset-left),env(safe-area-inset-right));
   --nav:min(4.25rem,24vw);
@@ -41,6 +42,7 @@ try{const s=JSON.parse(localStorage.getItem("dayplanner:settings"));setLook(s?.l
   --bg:#111513; --card:#1b211e; --ink:#eef3f0; --mute:#a3afa8; --line:#2c3430; --edge:#7f8c85; --wash:#262d29; --n:#8f9b95; --red:#ff8a80;
   --a:#2ea57a; --b:#d9822f; --tint:22%;
   --art:#b985e0; --train:#ee6f9f; --rest:#5fa3ee;
+  --k-teal:#3fc1ae; --k-blue:#5fa3ee; --k-indigo:#97a0f5; --k-purple:#b985e0; --k-pink:#ee6f9f; --k-red:#f07a68; --k-orange:#ee9a45; --k-gold:#d0a52a; --k-brown:#c49274; --k-green:#7fbf55; --k-slate:#93abbd;
 }
 [data-theme=dark][data-pal=sea]{--a:#1f9dbd;--b:#e0703f;--rest:#7fbf55}
 [data-theme=dark][data-pal=plum]{--a:#b179cc;--b:#d5802f;--art:#ee6f9f;--train:#5fa3ee;--rest:#7fbf55}
@@ -80,8 +82,7 @@ main{overflow-wrap:break-word;max-width:34rem;margin:0 auto;padding:max(1.1rem,e
 .big{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .55rem;color:var(--mute)}
 .big b{font-size:2.75rem;font-weight:700;line-height:1.1;letter-spacing:-.03em;color:var(--ink)}
 .meter{position:relative;display:flex;gap:2px;height:.625rem;margin:.7rem 0 .75rem;border-radius:3px;overflow:hidden;background:var(--wash)}
-.meter i{flex:none;width:var(--w)}
-.meter .sa{background:var(--a)}.meter .sb{background:var(--b)}
+.meter i{flex:none;width:var(--w);background:var(--c)}
 .meter .sp{background:repeating-linear-gradient(115deg,var(--edge) 0 1.5px,transparent 1.5px 5px)}
 .meter .mk{position:absolute;inset-block:0;inset-inline-start:var(--w);width:2px;background:var(--ink)}
 .left{font-weight:600}
@@ -179,8 +180,8 @@ main{overflow-wrap:break-word;max-width:34rem;margin:0 auto;padding:max(1.1rem,e
 .btn:disabled{color:var(--mute);opacity:.6;cursor:default}
 .btn:active,.pill:active{filter:brightness(.93)}
 .btns{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
-input[type=text],input[type=date],textarea{width:100%;min-height:3rem;padding:.55rem .85rem;border:1px solid var(--edge);border-radius:var(--s);background:var(--card);font:inherit;font-size:1rem}
-input[type=text]:focus,input[type=date]:focus,textarea:focus{outline:2px solid var(--a);outline-offset:0;border-color:var(--a)}
+input[type=text],input[type=password],input[type=date],textarea{width:100%;min-height:3rem;padding:.55rem .85rem;border:1px solid var(--edge);border-radius:var(--s);background:var(--card);font:inherit;font-size:1rem}
+input[type=text]:focus,input[type=password]:focus,input[type=date]:focus,textarea:focus{outline:2px solid var(--a);outline-offset:0;border-color:var(--a)}
 #fText,#mText,#dText,#notes{unicode-bidi:plaintext} /* Hebrew reads right to left even when the app is in English, and the other way round */
 ::placeholder{color:var(--mute);opacity:1}
 textarea{min-height:9rem;resize:vertical;display:block}
@@ -271,6 +272,25 @@ dialog{overflow-wrap:break-word;color:inherit;border:0;padding:0;overscroll-beha
 .file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .file:focus-within{outline:3px solid var(--a);outline-offset:2px}
 
+/* activity types */
+#tyList .row{padding-block:.2rem;gap:.6rem}
+#tyList .row+.row{border-top:1px solid var(--line)}
+#tyList p{flex:1;overflow-wrap:anywhere}
+.cnt{display:flex;align-items:center;gap:.45rem;min-height:2.75rem;cursor:pointer}
+.cnt input{width:1.4rem;height:1.4rem;accent-color:var(--fill);margin:0}
+#typeDlg{width:min(34rem,100%);margin:auto;border-radius:1rem;background:var(--card);max-height:94dvh}
+#typeDlg::backdrop{background:rgba(8,18,13,.5)}
+#typeDlg form{padding:.6rem 1.1rem 0}
+.sws{display:flex;flex-wrap:wrap;gap:.5rem}
+.sws label{position:relative;width:2.75rem;height:2.75rem}
+.sws input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.sws span{display:block;width:100%;height:100%;border-radius:9rem}
+.sws input:checked+span{box-shadow:inset 0 0 0 3px var(--card),0 0 0 3px var(--ink)}
+.steps{list-style:decimal;margin:.6rem 0 0;padding-inline-start:1.25rem}
+.steps li{margin-top:.3rem}
+.steps a{color:var(--a);font-weight:600}
+.alabel{display:none}
+
 /* bottom bar */
 .nav{position:fixed;z-index:5;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .nav>div{max-width:34rem;margin:0 auto;padding-inline:.5rem;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;justify-items:center;height:var(--nav)}
@@ -285,6 +305,29 @@ body:has(main :is(input[type=text],textarea):focus) .nav{display:none}
 dialog .toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
 .toast button{flex:none;min-height:2.75rem;padding:0 .75rem;margin-inline-end:-.5rem;font-weight:700;text-decoration:underline;text-underline-offset:.25em}
 .toast :focus-visible{outline-color:var(--card)!important}
+
+/* desktop: the bar becomes a side rail and each screen gets two columns */
+@media (min-width:60rem){
+  :root{--nav:0px}
+  body{padding-inline-start:13rem}
+  main{max-width:70rem;padding-inline:2rem}
+  .nav,body:has(main :is(input[type=text],textarea):focus) .nav{display:block;inset:0 auto 0 auto;inset-inline-start:0;width:13rem;border-top:0;border-inline-end:1px solid var(--line)}
+  .nav>div{display:flex;flex-direction:column;align-items:stretch;height:100%;padding:1.5rem .75rem;gap:.35rem}
+  .nav .tab{height:auto;display:flex;align-items:center;justify-content:flex-start;gap:.75rem;padding:.75rem .8rem;font-size:1rem}
+  .nav .tab svg{width:1.4rem}
+  .nav [aria-current]{background:var(--wash)}
+  .nav .add{order:-1;width:100%;height:3rem;display:flex;align-items:center;justify-content:center;gap:.5rem;margin-bottom:1rem;font-weight:600}
+  .nav .add svg{width:1.4rem;height:1.4rem}
+  .alabel{display:inline}
+  .cols{display:grid;grid-template-columns:minmax(0,24rem) minmax(0,1fr);gap:1.5rem;align-items:start}
+  .cols .sec:first-child{margin-top:0}
+  #v-stats:not([hidden]),#v-more:not([hidden]){columns:2;column-gap:1.5rem}
+  #v-stats>.top,#v-more>.top{column-span:all}
+  #v-stats>*,#v-more>*{break-inside:avoid;margin-bottom:.75rem}
+  #v-stats>.card{margin-top:0!important}
+  #sheet{margin:auto;border-radius:1rem}
+  .toast{inset-inline-start:13rem}
+}
 
 @media (prefers-reduced-motion:no-preference){
   .meter i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
@@ -306,6 +349,7 @@ dialog .toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
       <h1 id="dateTxt" tabindex="-1"></h1>
       <div class="seg" role="group" aria-label="איזה יום להציג" data-en-label="Which day to show"><button data-act="day0" id="day0" data-en="Today">היום</button><button data-act="day1" id="day1" data-en="Tomorrow">מחר</button></div>
     </header>
+    <div class="cols"><div>
     <section class="card" aria-label="סיכום השעות" data-en-label="Hours summary">
       <div class="sumtop"><p class="big"><b class="num" id="prodTxt">0:00</b><span id="goalTxt"></span></p><button class="streak" id="streakBox" data-go="stats"></button></div>
       <div class="meter" id="meter" aria-hidden="true"></div>
@@ -315,7 +359,7 @@ dialog .toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
     <div id="dueBar"></div>
     <section id="now" aria-label="עכשיו" data-en-label="Right now"></section>
     <div id="late"></div>
-
+    </div><div>
     <section class="sec" aria-labelledby="h-sched">
       <div class="sh"><h2 id="h-sched" data-en="Schedule">הלו״ז</h2>
         <div class="start" id="startRow"><label for="dayStart" data-en="From">מ־</label><input type="text" id="dayStart" inputmode="decimal" maxlength="5" placeholder="08:00" autocomplete="off" aria-label="שעת תחילת היום" data-en-label="Day start time"></div>
@@ -329,16 +373,19 @@ dialog .toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
       <div class="sh"><h2 id="h-extra" data-en="Outside the schedule">מחוץ ללו״ז</h2></div>
       <ul id="extras" class="card list"></ul>
     </section>
+    </div></div>
   </div>
 
   <!-- tasks -->
   <div id="v-tasks" hidden>
     <header class="top"><div><h1 id="h-tasks" tabindex="-1" data-en="Tasks">משימות</h1><p class="sub" id="mTxt"></p></div><button class="link" data-act="order" id="ordM"></button></header>
+    <div class="cols"><div>
     <div id="leftBox"></div>
     <form id="mForm"><label class="sr" for="mText" data-en="New task">משימה חדשה</label>
       <div class="addline"><input type="text" id="mText" placeholder="משימה חדשה" data-en-ph="New task" autocomplete="off" enterkeyhint="done"><button class="btn pri" type="submit" aria-label="הוסף משימה" data-en-label="Add task" data-en="Add">הוסף</button></div></form>
     <ul id="missions" class="card list" style="margin-top:.75rem"></ul>
-    <section class="card" style="margin-top:.75rem" aria-labelledby="h-due">
+    </div><div>
+    <section class="card" aria-labelledby="h-due">
       <h2 class="h2" id="h-due" data-en="Exams and deadlines">מבחנים והגשות</h2>
       <p class="hint" id="dueNote" data-en="The countdown shows on the Today screen.">הספירה לאחור מופיעה במסך היום.</p>
       <ul id="dues"></ul>
@@ -353,11 +400,12 @@ dialog .toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
       <p class="hint" id="notesHint" style="margin-bottom:.6rem" data-en="Your permanent note. It stays the same every day.">הפתק הקבוע שלך. נשאר אותו דבר בכל יום.</p>
       <textarea id="notes" aria-describedby="notesHint" placeholder="מה חייב להשתנות?" data-en-ph="What has to change?"></textarea>
     </section>
+    </div></div>
   </div>
 
   <!-- stats -->
   <div id="v-stats" hidden>
-    <header class="top"><div><h1 tabindex="-1" data-en="Your week">השבוע שלך</h1><p class="sub" data-en="Work and study hours, last 7 days">שעות עבודה ולימודים, 7 ימים אחרונים</p></div></header>
+    <header class="top"><div><h1 tabindex="-1" data-en="Your week">השבוע שלך</h1><p class="sub" data-en="Hours that count, last 7 days">שעות שנספרות ליעד, 7 ימים אחרונים</p></div></header>
     <section class="card" aria-label="שעות לפי יום" data-en-label="Hours by day">
       <p class="wkh" id="wkVal" style="font-variant-numeric:tabular-nums"></p><p class="hint" id="wkDay"></p>
       <div class="wk" id="wk"></div>
@@ -372,12 +420,45 @@ dialog .toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
     <header class="top"><h1 id="h-more" tabindex="-1" data-en="Settings">הגדרות</h1></header>
     <section class="card set">
       <h2 class="h2" id="h-goal" data-en="Daily goal">יעד יומי</h2>
-      <p class="hint" data-en="Only work and study count. Changing the goal doesn't break your streak.">רק עבודה ולימודים נספרים. שינוי היעד לא פוגע ברצף.</p>
+      <p class="hint" data-en="Only types marked as work count. Changing the goal doesn't break your streak.">רק סוגים שמסומנים כעבודה נספרים. שינוי היעד לא פוגע ברצף.</p>
       <div class="goalrow" role="group" aria-labelledby="h-goal">
         <button class="btn" id="goalDown" aria-label="הורד חצי שעה" data-en-label="Half an hour less">−</button>
         <output id="goalVal" class="num" aria-live="polite"></output><span data-en="hours">שעות</span>
         <button class="btn" id="goalUp" aria-label="הוסף חצי שעה" data-en-label="Half an hour more">+</button>
       </div>
+    </section>
+    <section class="card set">
+      <h2 class="h2" data-en="Activity types">סוגי פעילות</h2>
+      <p class="hint" data-en="Tick Work to count a type toward your daily goal. Past days keep their totals.">סמן "עבודה" כדי שסוג ייספר ליעד היומי. ימים שעברו לא משתנים.</p>
+      <ul id="tyList" style="margin-top:.5rem"></ul>
+      <div class="btns"><button class="btn pri" id="tyAdd" data-en="Add a type">הוסף סוג</button></div>
+    </section>
+    <section class="card set">
+      <h2 class="h2" data-en="Sync between devices">סנכרון בין מכשירים</h2>
+      <div id="syOff">
+        <p class="hint" data-en="Same plan on your phone and computer, kept encrypted in your private GitHub account. Turn it on on your phone first.">אותה תכנית בטלפון ובמחשב, שמורה מוצפנת בחשבון GitHub הפרטי שלך. הפעל קודם בטלפון.</p>
+        <ol class="steps">
+          <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" data-en="Make a GitHub token">צור אסימון (token) ב־GitHub</a><span data-en=": under Account permissions set Gists to Read and write.">: תחת Account permissions קבע את Gists ל־Read and write.</span></li>
+          <li data-en="Paste it here and choose a passphrase.">הדבק אותו כאן ובחר סיסמת סנכרון.</li>
+          <li data-en="Enter the same two on your other device.">במכשיר השני הזן את אותם שניים.</li>
+        </ol>
+        <form id="syForm" novalidate>
+          <div class="f"><label class="l" for="syTok" data-en="GitHub token">אסימון GitHub</label><input type="password" id="syTok" autocomplete="off" placeholder="github_pat_..."></div>
+          <div class="f"><label class="l" for="syPass" data-en="Sync passphrase, 8 characters or more">סיסמת סנכרון, 8 תווים לפחות</label><input type="password" id="syPass" autocomplete="new-password"></div>
+          <div class="btns"><button class="btn pri" type="submit" id="syGo" data-en="Turn on sync">הפעל סנכרון</button></div>
+        </form>
+      </div>
+      <div id="syOn" hidden>
+        <p class="amount" id="syState" role="status"></p>
+        <p class="hint" data-en="A running timer stays on the device that started it.">טיימר שרץ נשאר במכשיר שבו התחיל.</p>
+        <div class="btns"><button class="btn" type="button" id="syNow" data-en="Sync now">סנכרן עכשיו</button><button class="btn del" type="button" id="syStop" data-en="Turn off on this device">כבה במכשיר הזה</button></div>
+      </div>
+      <p class="err" id="syErr" role="alert" hidden></p>
+    </section>
+    <section class="card set" id="deskCard">
+      <h2 class="h2" data-en="Computer app">אפליקציה למחשב</h2>
+      <p class="hint" data-en="On your computer, open this page in Chrome or Edge and choose Install. It gets its own window and icon.">במחשב, פתח את הדף הזה ב־Chrome או Edge ובחר "התקנה". תקבל חלון וסמל משלה.</p>
+      <div class="btns" id="deskBtns" hidden><button class="btn pri" type="button" id="deskGo" data-en="Install on this device">התקן במכשיר הזה</button></div>
     </section>
     <section class="card set">
       <h2 class="h2">שפה, <span lang="en">Language</span></h2>
@@ -399,7 +480,7 @@ dialog .toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
     </section>
     <section class="card set">
       <h2 class="h2" data-en="Backup">גיבוי</h2>
-      <p class="hint"><span data-en="Everything is saved only on this phone. Clearing the browser's data deletes your plan too.">הכל נשמר רק בטלפון הזה, ומחיקת נתוני הדפדפן מוחקת גם את התכנית.</span> <span id="bkNote"></span></p>
+      <p class="hint"><span data-en="Your plan is saved on this device. Without sync, clearing the browser's data deletes it.">התכנית נשמרת במכשיר הזה. בלי סנכרון, מחיקת נתוני הדפדפן מוחקת אותה.</span> <span id="bkNote"></span></p>
       <div class="btns"><button class="btn" id="expBtn" data-en="Save a backup file">שמור קובץ גיבוי</button><label class="btn file"><span data-en="Restore a backup">שחזר מגיבוי</span><input type="file" id="impFile" accept=".json,application/json"></label></div>
     </section>
     <section class="card set">
@@ -413,7 +494,7 @@ dialog .toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
 <nav class="nav" aria-label="ניווט ראשי" data-en-label="Main navigation"><div>
   <button class="tab" data-go="today" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.500" width="5" height="10" rx="2.500"/><rect x="4" y="16.500" width="5" height="4" rx="2"/><path d="M13 7h7M13 11h4M13 18.500h7"/></svg><span data-en="Today">היום</span></button>
   <button class="tab" data-go="tasks"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M8.300 12.300l2.600 2.600 4.800-5.200"/></svg><span data-en="Tasks">משימות</span></button>
-  <button class="add" id="add" aria-label="הוסף" data-en-label="Add"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="add" id="add" aria-label="הוסף" data-en-label="Add"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="alabel" data-en="Add">הוסף</span></button>
   <button class="tab" data-go="stats"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 20v-6M12 20V4.500M18.500 20v-10" stroke-width="3"/></svg><span data-en="Week">השבוע</span></button>
   <button class="tab" data-go="more"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h8.500M18.500 7.500H20M4 16.500h1.500M11.500 16.500H20"/><circle cx="15.500" cy="7.500" r="2.800"/><circle cx="8.500" cy="16.500" r="2.800"/></svg><span data-en="Settings">הגדרות</span></button>
 </div></nav>
@@ -444,6 +525,16 @@ dialog .toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
   </form>
 </dialog>
 
+<dialog id="typeDlg" aria-labelledby="tyTitle">
+  <form id="tyForm" novalidate>
+    <div class="shead"><h2 id="tyTitle" tabindex="-1"></h2><button type="button" id="tyClose" aria-label="סגור" data-en-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="f"><label class="l" for="tyName" data-en="Name">שם</label><input type="text" id="tyName" maxlength="24" autocomplete="off"><p class="err" id="tyNameErr" hidden data-en="Write a name.">כתוב שם.</p></div>
+    <fieldset class="f"><legend class="l" data-en="Colour">צבע</legend><div class="sws" id="tySw"></div></fieldset>
+    <label class="tick f"><input type="checkbox" id="tyCounts"> <span data-en="Counts as work, toward the daily goal">נחשב עבודה, נספר ליעד היומי</span></label>
+    <div class="sfoot"><button class="btn pri" type="submit" data-en="Save">שמור</button><button class="btn del" type="button" id="tyDel" data-en="Delete type">מחק סוג</button></div>
+  </form>
+</dialog>
+
 <dialog id="focus" aria-labelledby="fcName"><div class="fc">
   <button class="pill gh" id="fcMin"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg><span data-en="Minimise">מזער</span></button>
   <h2 id="fcName" tabindex="-1"></h2>
@@ -466,13 +557,18 @@ document.documentElement.dataset.ready="";
 const many=(n,w)=>n===1?"1 "+w:n+" "+w+"s"; // English only
 // a name typed in one language inside a sentence in the other keeps its own direction
 const iso=t=>"\u2068"+t+"\u2069";
-const CATS=[["work",L("עבודה","Work")],["study",L("לימודים","Study")],["art",L("אמנות","Art")],["train",L("אימון/פיזיו","Workout/physio")],["rest",L("אוכל/מנוחה","Food/rest")],["other",L("אחר","Other")]];
-const CATN=Object.fromEntries(CATS);
-const PROD=new Set(["work","study"]);
+/* ---------- activity types: six built in plus your own, each says whether it counts as work ---------- */
+const BUILTIN={study:[L("לימודים","Study"),true,"--a"],work:[L("עבודה","Work"),true,"--b"],art:[L("אמנות","Art"),false,"--art"],train:[L("אימון/פיזיו","Workout/physio"),false,"--train"],rest:[L("אוכל/מנוחה","Food/rest"),false,"--rest"],other:[L("אחר","Other"),false,"--n"]};
+const SWATCHES=["teal","gold","brown","indigo","red","slate","green","orange","blue","purple","pink"];
+let TYPES={};
+const isProd=c=>!!TYPES[c]?.counts;
+const catName=c=>(TYPES[c]||TYPES.other).name;
+// the order everywhere: built-ins, then yours, "other" last
+const typeIds=()=>{const own=Object.keys(TYPES).filter(k=>TYPES[k].own);return["study","work","art","train","rest",...own,"other"]};
 const ROLL=4; // a day starts at 04:00
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const bdi=s=>`<bdi>${esc(s)}</bdi>`;
-const cls=c=>"c-"+(CATN[c]?c:"other");
+const cls=c=>"c-"+(TYPES[c]?c:"other");
 const uid=()=>Math.random().toString(36).slice(2,9);
 const pad=n=>String(n).padStart(2,"0");
 const copy=o=>JSON.parse(JSON.stringify(o));
@@ -500,12 +596,16 @@ const WORDS=en?{60:"1\u00a0hour"}:{60:"שעה",90:"שעה וחצי",120:"שעת�
 const lenTxt=m=>WORDS[m]||(en?(m<60?m+"\u00a0min":m%60?`${Math.floor(m/60)}h\u00a0${Math.round(m%60)}m`:m/60+"\u00a0hours"):m<60?m+"\u00a0דק׳":m%60?hm(m)+"\u00a0ש׳":m/60+"\u00a0שעות");
 const nowMin=()=>{const d=new Date();return ord(pad(d.getHours())+":"+pad(d.getMinutes()))};
 // both languages always work, whatever the app is set to
-const guess=t=>/פיזיו|אימון|כושר|ריצה|אופניים|מתיחות|שחייה|חדר|\b(physio\w*|physical therapy|work(ing)?[ -]?out|gym|training|running|jog\w*|swim\w*|cycling|bike|stretch\w*|yoga)\b/i.test(t)?"train":/אמנות|אומנות|ציור|לצייר|איור|פיסול|קדרות|\b(arts?|draw(ing)?|paint(ing)?|sketch\w*|illustrat\w*|pottery|sculpt\w*)\b/i.test(t)?"art":/אוכל|ארוח|מקלחת|מנוחה|שינה|השכמה|התארגנות|\b(eat\w*|food|breakfast|lunch|dinner|meal|shower|rest|nap|sleep|break|coffee|wake up|get(ting)? ready)\b/i.test(t)?"rest":/הרצא|תרגול|תרגיל|לימוד|קריא|אנליזה|אלגברה|ספר|מבחן|קורס|שיעור|חוקים|\b(stud(y|ying|ies)|lectures?|tutorials?|homework|exercises|read(ing)?|calculus|algebra|books?|exams?|course\w*|class|lessons?|uni|university|revision)\b/i.test(t)?"study":/פרויקט|עבודה|קוד|אפליקציה|\b(projects?|work|cod(e|ing)|app|meetings?)\b/i.test(t)?"work":"other";
+const guessBuiltin=t=>/פיזיו|אימון|כושר|ריצה|אופניים|מתיחות|שחייה|חדר|\b(physio\w*|physical therapy|work(ing)?[ -]?out|gym|training|running|jog\w*|swim\w*|cycling|bike|stretch\w*|yoga)\b/i.test(t)?"train":/אמנות|אומנות|ציור|לצייר|איור|פיסול|קדרות|\b(arts?|draw(ing)?|paint(ing)?|sketch\w*|illustrat\w*|pottery|sculpt\w*)\b/i.test(t)?"art":/אוכל|ארוח|מקלחת|מנוחה|שינה|השכמה|התארגנות|\b(eat\w*|food|breakfast|lunch|dinner|meal|shower|rest|nap|sleep|break|coffee|wake up|get(ting)? ready)\b/i.test(t)?"rest":/הרצא|תרגול|תרגיל|לימוד|קריא|אנליזה|אלגברה|ספר|מבחן|קורס|שיעור|חוקים|\b(stud(y|ying|ies)|lectures?|tutorials?|homework|exercises|read(ing)?|calculus|algebra|books?|exams?|course\w*|class|lessons?|uni|university|revision)\b/i.test(t)?"study":/פרויקט|עבודה|קוד|אפליקציה|\b(projects?|work|cod(e|ing)|app|meetings?)\b/i.test(t)?"work":"other";
 
-/* ---------- state, kept on this phone only ---------- */
+// your own types win when the text holds their name
+const guess=t=>{const x=String(t).toLowerCase();for(const[id,k]of Object.entries(TYPES))if(k.own&&!k.gone&&k.name.length>1&&x.includes(k.name.toLowerCase()))return id;return guessBuiltin(t)};
+
+/* ---------- state, kept on this device ---------- */
 const LS="dayplanner:";
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(LS+k))}catch{return null}};
-const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v));return true}catch{return false}};
+let onWrite=()=>{}; // sync listens for changes to the plan
+const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v));if(k==="settings"||/^d\d/.test(k))onWrite();return true}catch{return false}};
 const lsDel=k=>{try{localStorage.removeItem(LS+k)}catch{}};
 const dayFiles=()=>{try{return Object.keys(localStorage).filter(k=>/^dayplanner:d\d{4}-/.test(k)).sort()}catch{return[]}};
 let today=dayKey(),key=today,ahead=false,day=null,set={goal:6,notes:"",template:null,hist:{},goals:{}},tab="today",dragging=false,ordering=false;
@@ -514,7 +614,7 @@ const wd=k=>new Date(k+"T12:00").getDay();
 // a template for this weekday wins over the everyday one
 const tplFor=k=>set.week?.[wd(k)]||set.template;
 const emptyDay=()=>({blocks:[],extra:[],missions:[]});
-const fresh=src=>({start:src.start,blocks:(src.blocks||[]).map(b=>({...b,id:uid(),done:false,act:null})),extra:[],missions:(src.missions||[]).map(m=>({...m,id:uid(),done:false}))});
+const fresh=(src,p)=>({start:src.start,blocks:(src.blocks||[]).map((b,i)=>({...b,id:p?p+"-b"+i:uid(),done:false,act:null})),extra:[],missions:(src.missions||[]).map((m,i)=>({...m,id:p?p+"-m"+i:uid(),done:false}))});
 const wr=(k,v)=>{if(!lsSet(k,v))toast(L("השמירה נכשלה. אין מספיק מקום בטלפון או שהאחסון חסום.","Saving failed. The phone is out of space or storage is blocked."))};
 const saveSet=()=>wr("settings",set);
 // hist = productive minutes per day, goals = the goal that applied that day (so changing the goal keeps the streak)
@@ -537,12 +637,12 @@ function reorder(l,from,to){const gs=l.map(b=>b.g||0),[x]=l.splice(from,1);l.spl
 
 /* ---------- sums ---------- */
 // minutes per activity, kept for the "where the time went" list after the full plan is gone
-function logDay(k,d){const r={};const add=(t,m,c)=>{if(PROD.has(c)&&m>0){r[t]??=[0,c];r[t][0]+=m}};
+function logDay(k,d){const r={};const add=(t,m,c)=>{if(isProd(c)&&m>0){r[t]??=[0,c];r[t][0]+=m}};
   for(const b of d.blocks||[])if(b.done)add(b.t,mins(b),b.c);for(const x of d.extra||[])add(x.t,+x.m||0,x.c);(set.log??={})[k]=r}
-const planMin=()=>sum(day.blocks,b=>!b.done&&PROD.has(b.c)?dur(b):0);
+const planMin=()=>sum(day.blocks,b=>!b.done&&isProd(b.c)?dur(b):0);
 const sum=(a,f)=>a.reduce((n,x)=>n+f(x),0);
 function catMin(){const r={};if(day){for(const b of day.blocks)if(b.done)r[b.c]=(r[b.c]||0)+mins(b);for(const x of day.extra)r[x.c]=(r[x.c]||0)+Number(x.m||0)}return r}
-function prodMin(){const c=catMin();return sum([...PROD],k=>c[k]||0)}
+function prodMin(){const c=catMin();return sum(Object.keys(c).filter(isProd),k=>c[k])}
 function streak(){const met=k=>(set.hist[k]||0)>=(set.goals[k]||set.goal)*60;
   const d=new Date(key+"T12:00");let n=prodMin()>=set.goal*60?1:0;d.setDate(d.getDate()-1);
   while(met(isoDay(d))){n++;d.setDate(d.getDate()-1)}return n}
@@ -581,11 +681,11 @@ function drawSum(){const p=ahead?0:prodMin(),g=set.goal*60,cm=ahead?{}:catMin(),
   $("day0").setAttribute("aria-pressed",!ahead);$("day1").setAttribute("aria-pressed",ahead);
   $("streakBox").hidden=!st;$("streakBox").textContent=en?st+"-day streak":st===1?"יום אחד ברצף":st===2?"יומיים ברצף":st+" ימים ברצף";
   $("prodTxt").textContent=hm(ahead?f:p);$("goalTxt").textContent=en?(ahead?"planned, ":"")+`of ${many(set.goal,"hour")}`:(ahead?"מתוכננות, ":"")+(set.goal===1?"מתוך שעה":`מתוך ${set.goal} שעות`);
-  const html=w("sa",cm.study||0)+w("sb",cm.work||0)+w("sp",pl)+(tot>g?`<i class="mk" style="--w:${(g/tot*100).toFixed(2)}%"></i>`:"");if($("meter").innerHTML!==html)$("meter").innerHTML=html;
+  const html=typeIds().filter(isProd).map(c=>w(cls(c),cm[c]||0)).join("")+w("sp",pl)+(tot>g?`<i class="mk" style="--w:${(g/tot*100).toFixed(2)}%"></i>`:"");if($("meter").innerHTML!==html)$("meter").innerHTML=html;
   $("leftTxt").textContent=ahead?(f>=g?L("התכנית מגיעה ליעד","The plan reaches your goal"):L(`חסרות בתכנית ${longTxt(g-f)} ליעד`,`The plan is ${longTxt(g-f)} short of your goal`)):p>=g?(p>g?L(`הגעת ליעד, ועוד ${longTxt(p-g)}`,`Goal reached, plus ${longTxt(p-g)}`):L("הגעת ליעד","Goal reached")):L(`עוד ${longTxt(g-p)} ליעד`,`${longTxt(g-p)} to your goal`);
   // forecast: what the day adds up to if the rest of the plan happens
   $("fcst").hidden=ahead||!pl;$("fcst").textContent=f>=g?L(`לפי הלו״ז תסיים את היום עם ${longTxt(f)}.`,`On this schedule you'll finish the day with ${longTxt(f)}.`):L(`לפי הלו״ז תגיע ל־${longTxt(f)}. חסרות עוד ${longTxt(g-f)}.`,`On this schedule you'll reach ${longTxt(f)}, ${longTxt(g-f)} short.`);
-  const li=[CATS[1],CATS[0],...CATS.slice(2)].filter(([c])=>cm[c]).map(([c,n])=>`<li class="${cls(c)}"><i class="dot"></i>${n}<span class="num">${hm(cm[c])}</span></li>`).join("");$("tally").hidden=!li;put("tally",li)}
+  const li=typeIds().filter(c=>cm[c]).map(c=>`<li class="${cls(c)}"><i class="dot"></i>${bdi(catName(c))}<span class="num">${hm(cm[c])}</span></li>`).join("");$("tally").hidden=!li;put("tally",li)}
 
 /* ---------- exams and deadlines ---------- */
 const dues=()=>(set.due||[]).filter(x=>x.date>=today).sort((a,b)=>a.date<b.date?-1:1);
@@ -613,14 +713,14 @@ function drawSched(nm,cur){const bl=day.blocks;
     `<li class="row ${cls(b.c)}${b.done?" done":""}${now?" is-now":""}${swipe===b.id?" swipe":""}" style="--h:${ordering?3.6:Math.min(8,Math.max(3.6,2.4+m/28)).toFixed(2)}rem" data-id="${esc(b.id)}"${now?' aria-current="time"':""}>
       <span class="tm num"><b>${esc(b.s)}</b><span><span class="sr">${L("עד","to")} </span>${esc(b.e)}</span></span>
       <span class="cap"${p?` style="--p:${p}"`:""}></span>
-      <button class="open" data-act="edit"><span class="t">${b.imp?FLAG:""}${bdi(b.t)}</span><span class="m">${esc(CATN[b.c]||CATN.other)}, ${lenTxt(m)}${took}</span><span class="sr">${L("עריכה","Edit")}</span></button>
+      <button class="open" data-act="edit"><span class="t">${b.imp?FLAG:""}${bdi(b.t)}</span><span class="m">${esc(catName(b.c))}, ${lenTxt(m)}${took}</span><span class="sr">${L("עריכה","Edit")}</span></button>
       ${ordering?grip(b.t):ahead?"":box("tog",b.done,b.t)}</li>`}).join(""));
   $("startRow").hidden=!bl.length;if(document.activeElement!==$("dayStart"))$("dayStart").value=day.start||"";
   $("ordS").hidden=bl.length<2;$("ordS").textContent=$("ordM").textContent=ordering?L("סיום","Finish"):L("שנה סדר","Reorder");$("ordM").hidden=day.missions.length<2;
   $("endday").innerHTML=bl.length?`${L("סוף היום ב־","Day ends at ")}<span class="num">${esc(bl.at(-1).e)}</span>`:"";
   put("schedEmpty",bl.length?"":`<div class="card empty"><h3>${ahead?L("מחר עוד ריק","Tomorrow is still empty"):L("היום עוד ריק","Today is still empty")}</h3><p>${tplFor(key)?L("אפשר להתחיל מהתבנית שלך או לבנות יום חדש.","Start from your template or build a new day."):L("הוסף את הבלוקים לפי הסדר. השעות מסתדרות לבד.","Add blocks in order. The times work themselves out.")}</p><div class="btns">${tplFor(key)?`<button class="btn pri" data-act="tpl">${L("טען את התבנית","Load the template")}</button>`:""}<button class="btn${tplFor(key)?"":" pri"}" data-act="new">${L("הוסף בלוק ראשון","Add the first block")}</button></div></div>`);
   $("extraSec").hidden=ahead||!day.extra.length;
-  put("extras",day.extra.map(x=>`<li class="row ${cls(x.c)}" data-id="${esc(x.id)}"><i class="dot"></i><button class="open" data-act="editx"><span class="t">${bdi(x.t||L("משימה","Task"))}</span><span class="m">${esc(CATN[x.c]||CATN.other)}</span><span class="sr">${L("עריכה","Edit")}</span></button><span class="amount">${lenTxt(+x.m)}</span><button class="ib" data-act="delx" aria-label="${L("מחק","Delete")}: ${esc(x.t)}">${ic("x")}</button></li>`).join(""))}
+  put("extras",day.extra.map(x=>`<li class="row ${cls(x.c)}" data-id="${esc(x.id)}"><i class="dot"></i><button class="open" data-act="editx"><span class="t">${bdi(x.t||L("משימה","Task"))}</span><span class="m">${esc(catName(x.c))}</span><span class="sr">${L("עריכה","Edit")}</span></button><span class="amount">${lenTxt(+x.m)}</span><button class="ib" data-act="delx" aria-label="${L("מחק","Delete")}: ${esc(x.t)}">${ic("x")}</button></li>`).join(""))}
 
 function drawTasks(){const ms=day.missions,md=ms.filter(m=>m.done).length,l=day.left||[];
   $("mTxt").textContent=!ms.length?L("דברים להספיק היום, בלי שעה קבועה","Things to do today, at no set time"):md===ms.length?L("סיימת הכל","All done"):L(`${md} מתוך ${ms.length} בוצעו`,`${md} of ${ms.length} done`);
@@ -638,9 +738,9 @@ function drawWeek(){const ks=[...Array(7)].map((_,i)=>{const d=new Date(key+"T12
   put("stats",[[L("סך הכל","Total"),hm(tot)],[L("ממוצע ליום פעיל","Average active day"),hm(on.length?tot/on.length:0)],[L("היום הכי חזק","Best day"),hm(best)],[L("ימים שהגעת ליעד","Days on goal"),L(`${n} מתוך 7`,`${n} of 7`)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${/:/.test(b)?`<span class="num">${b}</span>`:b}</dd></div>`).join(""));
   const by7={};for(const k of ks)for(const[t,[m,c]]of Object.entries(set.log?.[k]||{})){by7[t]??=[0,c];by7[t][0]+=m}
   const tp=Object.entries(by7).sort((a,b)=>b[1][0]-a[1][0]).slice(0,8),mx=tp[0]?.[1][0]||1;
-  put("topics",tp.length?tp.map(([t,[m,c]])=>`<li class="${cls(c)}"><p><span>${bdi(t)}</span><span class="num">${hm(m)}</span></p><i style="--w:${(m/mx*100).toFixed(1)}%"></i></li>`).join(""):`<li class="hint">${L("כשתסמן בלוקים של עבודה או לימודים, הם יופיעו כאן.","Work and study blocks you tick will show up here.")}</li>`)}
+  put("topics",tp.length?tp.map(([t,[m,c]])=>`<li class="${cls(c)}"><p><span>${bdi(t)}</span><span class="num">${hm(m)}</span></p><i style="--w:${(m/mx*100).toFixed(1)}%"></i></li>`).join(""):`<li class="hint">${L("כשתסמן בלוקים שנספרים ליעד, הם יופיעו כאן.","Blocks that count will show up here once you tick them.")}</li>`)}
 
-function drawSettings(){const tp=set.template,tc=tp?.blocks?.length||0,l=set.look||{};
+function drawSettings(){drawTypeList();const tp=set.template,tc=tp?.blocks?.length||0,l=set.look||{};
   $("goalVal").textContent=set.goal;
   for(const[n,v]of[["lang",L("he","en")],["lmode",l.mode||"light"],["lpal",l.pal||"green"]])document.querySelectorAll(`[name=${n}]`).forEach(r=>r.checked=r.value===v);
   $("tplNote").textContent=en?(tp?`Every new day starts from your template: ${many(tc,"block")}${tp.missions?.length?" and "+many(tp.missions.length,"task"):""}.`:"Build one day, save it as a template, and every new day will start from it. You can also save a separate template for each weekday."):tp?`כל יום חדש מתחיל מהתבנית שלך: ${tc===1?"בלוק אחד":tc+" בלוקים"}${tp.missions?.length?" ו־"+(tp.missions.length===1?"משימה אחת":tp.missions.length+" משימות"):""}.`:"בנה יום אחד, שמור אותו כתבנית, וכל יום חדש יתחיל ממנה. אפשר גם תבנית נפרדת לכל יום בשבוע.";
@@ -658,7 +758,7 @@ const hostToast=()=>(document.querySelector("dialog[open]")||document.body).appe
 function toast(t,fn,label=UNDO){undo=fn||null;hostToast();$("toastTxt").textContent=t;$("toastUndo").hidden=!fn;$("toastUndo").textContent=label;$("toast").hidden=false;
   $("live").textContent="";setTimeout(()=>$("live").textContent=t,60);armToast()}
 $("toastUndo").onclick=()=>{const f=undo,l=$("toastUndo").textContent;hideToast();f?.();if(l===UNDO)$("live").textContent=L("בוטל","Undone")};
-function change(fn,msg,back){const before=copy(day),k=key,was=prodMin(),g=set.goal*60;fn();
+function change(fn,msg,back){const before=copy(day),k=key,was=prodMin(),g=set.goal*60;fn();delete day.auto;
   if(was<g&&prodMin()>=g){msg=L(`הגעת ליעד של ${lenTxt(g)}`,`You reached your goal of ${lenTxt(g)}`);try{navigator.vibrate?.([20,60,40])}catch{}}
   saveDay();render();
   if(msg)toast(msg,()=>{if(k!==key)return;day=before;back?.();saveDay();render()})}
@@ -692,6 +792,7 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
     delx:()=>change(()=>{day.extra=day.extra.filter(x=>x.id!==id)},L("נמחק","Deleted")),
     carry:()=>change(()=>{day.missions.push(...day.left.map(t=>({id:uid(),t,done:false})));delete day.left},L("המשימות עברו להיום","Tasks moved to today")),
     nocarry:()=>change(()=>{delete day.left},L("המשימות הישנות הוסרו","Old tasks removed")),
+    tyedit:()=>openType(id),
     wk:()=>{wkSel=id;drawWeek();$("live").textContent=el.getAttribute("aria-label")},
     tstart:()=>startBlock(by(day.blocks,id)),mstart:()=>startTask(by(day.missions,id)),
     tdone:()=>finishTimer(),tpause:()=>pauseTimer(),tdrop:()=>dropTimer(),tfull:()=>openFocus()})[el.dataset.act]?.()});
@@ -713,7 +814,7 @@ function endTimer(){T=null;keepT();if(focus.open)focus.close()}
 function finishTimer(){const o=copy(T),m=Math.min(720,Math.max(1,Math.round(ran()/60000)));o.acc=ran();o.at=null;endTimer();
   change(()=>{const b=by(day.blocks,o.id),k=by(day.missions,o.id);
     if(b){b.done=true;b.act=m;swipe=b.id}else{day.extra.push({id:uid(),t:o.t,m,c:o.c});if(k){k.done=true;swipe=k.id}}},
-    L(`נרשמו ${lenTxt(m)}${PROD.has(o.c)?" ליעד":""}`,`${lenTxt(m)} logged${PROD.has(o.c)?" toward your goal":""}`),()=>{T=o;keepT()})}
+    L(`נרשמו ${lenTxt(m)}${isProd(o.c)?" ליעד":""}`,`${lenTxt(m)} logged${isProd(o.c)?" toward your goal":""}`),()=>{T=o;keepT()})}
 function dropTimer(){const o=copy(T);o.acc=ran();o.at=null;endTimer();render();toast(L("הטיימר בוטל","Timer cancelled"),()=>{if(!T){T=o;keepT();render()}})}
 function openFocus(){if(!T||focus.open)return;if(sheet.open)sheet.close();tickTimer();focus.showModal();$("fcName").focus();wake()}
 async function wake(){try{if(focus.open&&T?.at)lock=await navigator.wakeLock?.request("screen")}catch{}}
@@ -743,11 +844,11 @@ $("add").onclick=()=>day&&openSheet(tab==="tasks"?"task":"block");
 const sheet=$("sheet"),fText=$("fText"),fDur=$("fDur");
 let mode="block",editing=null,catTouched=false;
 $("fDurChips").innerHTML=[15,30,45,60,90,120].map(m=>`<label><input type="radio" name="dur" value="${m}"><span>${lenTxt(m)}</span></label>`).join("");
-$("fCat").innerHTML=["study","work","art","train","rest","other"].map(c=>`<label><input type="radio" name="cat" value="${c}"><span class="${cls(c)}"><i class="dot"></i>${CATN[c]}</span></label>`).join("");
+function drawTypeChips(cur){put("fCat",typeIds().filter(c=>!TYPES[c].gone||c===cur).map(c=>`<label><input type="radio" name="cat" value="${c}"><span class="${cls(c)}"><i class="dot"></i>${bdi(catName(c))}</span></label>`).join("")+`<button type="button" class="chip" id="tyNew">+ ${L("סוג חדש","New type")}</button>`)}
 const pick=(name,v)=>document.querySelectorAll(`#form [name=${name}]`).forEach(r=>r.checked=r.value===String(v));
 const val=name=>document.querySelector(`#form [name=${name}]:checked`)?.value;
 const setDur=m=>{fDur.value=m<60?m:hm(m);pick("dur",m);fail("fDur",false)};
-const setCat=c=>{pick("cat",c);$("fCatHint").textContent=PROD.has(c)?L("נספר ליעד היומי.","Counts toward your daily goal."):L("לא נספר ליעד היומי.","Doesn't count toward your daily goal.")};
+const setCat=c=>{if(!TYPES[c])c="other";drawTypeChips(c);pick("cat",c);$("fCatHint").textContent=isProd(c)?L("נספר ליעד היומי.","Counts toward your daily goal."):L("לא נספר ליעד היומי.","Doesn't count toward your daily goal.")};
 const fail=(id,on)=>{$(id+"Err").hidden=!on;on?$(id).setAttribute("aria-invalid","true"):$(id).removeAttribute("aria-invalid");
   const d=[id==="fDur"?"fDurHint":"",on?id+"Err":""].filter(Boolean).join(" ");d?$(id).setAttribute("aria-describedby",d):$(id).removeAttribute("aria-describedby")};
 
@@ -792,7 +893,7 @@ function save(again){
   if(mode==="block"){const v={t,d,c,imp:$("fImp").checked,done:$("fDone").checked,act:ed?parseDur($("fAct").value):null};
     change(()=>{if(ed){if(v.done&&!ed.done)swipe=ed.id;Object.assign(ed,v)}else day.blocks.push({id:uid(),...v});relayout()});
     if(!ed)$("live").textContent=L(`${t} נוסף, מתחיל ב־${day.blocks.at(-1).s}`,`${t} added, starts at ${day.blocks.at(-1).s}`)}
-  else if(mode==="log")change(()=>{if(ed)Object.assign(ed,{t,m:d,c});else day.extra.push({id:uid(),t,m:d,c})},ed?"":PROD.has(c)?L(`נוספו ${lenTxt(d)} ליעד`,`${lenTxt(d)} added toward your goal`):`${L("נוסף","Added")}: ${iso(t)}`);
+  else if(mode==="log")change(()=>{if(ed)Object.assign(ed,{t,m:d,c});else day.extra.push({id:uid(),t,m:d,c})},ed?"":isProd(c)?L(`נוספו ${lenTxt(d)} ליעד`,`${lenTxt(d)} added toward your goal`):`${L("נוסף","Added")}: ${iso(t)}`);
   else{change(()=>{if(ed)ed.t=t;else day.missions.push({id:uid(),t,done:false})});if(!ed)$("live").textContent=L(`${t} נוסף`,`${t} added`)}
   if(again){fText.value="";$("fImp").checked=false;catTouched=false;drawMode();fText.focus()}
   else{closeSheet();if(!ed&&mode!=="log"&&tab!==(mode==="task"?"tasks":"today"))go(mode==="task"?"tasks":"today")}}
@@ -826,6 +927,160 @@ $("dForm").onsubmit=e=>{e.preventDefault();const t=$("dText").value.trim(),d=$("
   $("dErr").hidden=!m;$("dErr").textContent=m;if(m){(t?$("dDate"):$("dText")).focus();return}
   set.due=[...dues(),{id:uid(),t,date:d}];saveSet();render();$("dText").value=$("dDate").value="";$("live").textContent=L(`${t} נוסף`,`${t} added`)+", "+inDays(daysTo(d))};
 $("clearDay").onclick=()=>change(()=>{day=emptyDay()},L("היום נוקה","Today was cleared"));
+
+/* ---------- activity types: list, editor ---------- */
+function buildTypes(){const mine=set.types||{};TYPES={};
+  for(const[id,[name,counts]]of Object.entries(BUILTIN)){const o=mine[id]||{};TYPES[id]={name:o.name||name,counts:o.counts??counts,color:o.color||"",own:false}}
+  for(const[id,o]of Object.entries(mine))if(/^k[a-z0-9]+$/.test(id))TYPES[id]={name:String(o.name||L("סוג","Type")),counts:!!o.counts,color:o.color||"slate",own:true,gone:!!o.gone};
+  let st=$("typeCss");if(!st){st=document.createElement("style");st.id="typeCss";document.head.append(st)}
+  st.textContent=Object.entries(TYPES).filter(([,k])=>SWATCHES.includes(k.color)).map(([id,k])=>`.c-${id}{--c:var(--k-${k.color})}`).join("")}
+const PENCIL='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></svg>';
+function drawTypeList(){put("tyList",typeIds().filter(c=>!TYPES[c].gone).map(c=>`<li class="row ${cls(c)}" data-id="${c}"><i class="dot"></i><p>${bdi(catName(c))}</p><label class="cnt"><input type="checkbox" data-act="tycount" aria-label="${esc(catName(c))}: ${L("נחשב עבודה","counts as work")}"${isProd(c)?" checked":""}><span>${L("עבודה","Work")}</span></label><button class="ib" data-act="tyedit" aria-label="${L("עריכה","Edit")}: ${esc(catName(c))}">${PENCIL}</button></li>`).join(""))}
+// past days keep the totals they were saved with; today is counted again
+function typesChanged(){buildTypes();saveSet();if(!ahead&&(day.blocks.length||day.extra.length))saveDay();render()}
+const putType=(id,patch)=>{set.types={...set.types,[id]:{...set.types?.[id],...patch}}};
+$("tyList").onchange=e=>{const id=e.target.closest("[data-id]")?.dataset.id;if(!id)return;putType(id,{counts:e.target.checked});typesChanged()};
+const typeDlg=$("typeDlg");let tyId=null;
+function openType(id){tyId=id||null;const k=id?TYPES[id]:null,builtin=id&&BUILTIN[id];
+  const used=new Set(Object.values(TYPES).filter(x=>x.own&&!x.gone).map(x=>x.color)),color=k?k.color:SWATCHES.find(c=>!used.has(c))||"teal";
+  $("tyTitle").textContent=id?L("עריכת סוג","Edit type"):L("סוג חדש","New type");$("tyName").value=k?k.name:"";$("tyNameErr").hidden=true;$("tyCounts").checked=k?k.counts:false;
+  const sw=(v,css,label)=>`<label><input type="radio" name="tysw" value="${v}" aria-label="${label}"${v===color?" checked":""}><span style="background:var(${css})"></span></label>`;
+  $("tySw").innerHTML=(builtin?sw("",builtin[2],L("צבע ברירת מחדל","Default colour")):"")+SWATCHES.map(c=>sw(c,"--k-"+c,c)).join("");
+  $("tyDel").hidden=!k?.own;typeDlg.showModal();(id?$("tyTitle"):$("tyName")).focus()}
+$("tyAdd").onclick=()=>openType();
+$("tyClose").onclick=()=>typeDlg.close();
+$("fCat").addEventListener("click",e=>{if(e.target.closest("#tyNew"))openType()});
+$("tyForm").onsubmit=e=>{e.preventDefault();const name=$("tyName").value.trim();if(!name){$("tyNameErr").hidden=false;$("tyName").focus();return}
+  const id=tyId||"k"+uid(),color=document.querySelector("[name=tysw]:checked")?.value||"";
+  putType(id,{name:BUILTIN[id]&&name===BUILTIN[id][0]?"":name,color,counts:$("tyCounts").checked});
+  const isNew=!tyId;typeDlg.close();typesChanged();
+  if(sheet.open){catTouched=true;setCat(isNew?id:val("cat"))}};
+$("tyDel").onclick=()=>{const id=tyId,old=set.types[id];typeDlg.close();putType(id,{gone:true});typesChanged();
+  if(sheet.open)setCat("other");else toast(L("הסוג נמחק","Type deleted"),()=>{putType(id,{...old,gone:false});typesChanged()})};
+
+/* ---------- install as an app ---------- */
+let installEvt=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;$("deskBtns").hidden=false});
+$("deskGo").onclick=async()=>{const e=installEvt;installEvt=null;$("deskBtns").hidden=true;e?.prompt()};
+if(matchMedia("(display-mode: standalone)").matches)$("deskCard").hidden=true;
+
+/* ---------- sync between devices: an encrypted copy in a private GitHub gist ---------- */
+const GIST_FILE="planner.enc.json",GIST_DESC="Daily planner sync (encrypted)",LOCAL_ONLY=["lang","look","bk"];
+const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+const isList=x=>Array.isArray(x)&&x.every(i=>isObj(i)&&i.id);
+const stable=x=>Array.isArray(x)?"["+x.map(stable).join()+"]":isObj(x)?"{"+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+stable(x[k])).join()+"}":JSON.stringify(x);
+const same=(a,b)=>stable(a)===stable(b);
+// three-way merge: keep what either side changed since they last agreed (b). If both changed one value,
+// this device wins; if there was never an agreed value, the synced copy wins.
+function merge3(b,l,r){
+  if(same(l,r))return l;
+  if(b!==undefined&&same(l,b))return r;
+  if(b!==undefined&&same(r,b))return l;
+  if(l===undefined)return r;if(r===undefined)return l;
+  if(isObj(l)&&isObj(r)){const o={};for(const k of new Set([...Object.keys(r),...Object.keys(l)])){const v=merge3(b?.[k],l[k],r[k]);if(v!==undefined)o[k]=v}return o}
+  if(isList(l)&&isList(r))return mergeList(isList(b)?b:undefined,l,r);
+  return b===undefined?r:l}
+function mergeList(b,l,r){const map=a=>new Map((a||[]).map(i=>[i.id,i])),bm=map(b),lm=map(l),rm=map(r);
+  const moved=!!b&&l.filter(i=>bm.has(i.id)).map(i=>i.id).join()!==b.filter(i=>lm.has(i.id)).map(i=>i.id).join();
+  const[first,second]=moved?[l,r]:[r,l],ids=first.map(i=>i.id);
+  second.forEach((x,n)=>{if(!ids.includes(x.id))ids.splice(n?ids.indexOf(second[n-1].id)+1:0,0,x.id)});
+  return ids.map(id=>merge3(bm.get(id),lm.get(id),rm.get(id))).filter(v=>v!==undefined)}
+// the hours are worked out from the lengths again, so merged blocks line up
+function tidy(doc){for(const d of Object.values(doc.days)){
+  if(d.seq&&d.blocks?.length){let t=toMin(d.start||d.blocks[0].s||"08:00");d.blocks=d.blocks.map((b,i)=>{const x={...b};if(!i||!x.g)delete x.g;t+=x.g||0;x.s=fmtT(t);x.e=fmtT(t+x.d);t+=x.d;return x})}
+  if(d.left){const has=new Set((d.missions||[]).map(m=>m.t));d.left=d.left.filter(t=>!has.has(t));if(!d.left.length)delete d.left}}
+  return doc}
+function readDoc(){const settings={...lsGet("settings")};for(const k of LOCAL_ONLY)delete settings[k];
+  const days={};for(const f of dayFiles()){const k=f.slice(LS.length),v=lsGet(k);if(v)days[k]=v}
+  return{settings,days}}
+function applyDoc(doc){const old=lsGet("settings")||{},settings={...doc.settings};for(const k of LOCAL_ONLY)if(old[k]!==undefined)settings[k]=old[k];
+  localStorage.setItem(LS+"settings",JSON.stringify(settings));
+  const days=Object.entries(doc.days).filter(([k])=>/^d\d{4}-\d\d-\d\d$/.test(k));
+  for(const[k,v]of days)localStorage.setItem(LS+k,JSON.stringify(v));
+  for(const f of dayFiles())if(!doc.days[f.slice(LS.length)])localStorage.removeItem(f);
+  applySet(settings);hideToast();loadDay();if(!ahead&&!day.auto&&(day.blocks.length||day.extra.length))saveDay();render();
+  if($("notes").value!==(set.notes||""))$("notes").value=set.notes||""}
+
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=u=>{let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode(...u.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let keyCache=null;
+async function aesKey(pass,salt){const id=pass+"|"+salt;if(keyCache?.id===id)return keyCache.key;
+  const base=await crypto.subtle.importKey("raw",te.encode(pass),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:unb64(salt),iterations:210000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  keyCache={id,key};return key}
+async function seal(data,c){const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await aesKey(c.pass,c.salt),te.encode(JSON.stringify(data))));
+  return JSON.stringify({app:"planner",v:1,salt:c.salt,iv:b64(iv),data:b64(ct)})}
+async function unseal(text,c){let p;try{p=JSON.parse(text)}catch{}
+  if(p?.app!=="planner")throw new Error(L("העותק ב־GitHub פגום.","The copy on GitHub is damaged."));
+  let out;try{out=td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(p.iv)},await aesKey(c.pass,p.salt),unb64(p.data)))}
+  catch{throw new Error(L("סיסמת הסנכרון לא זהה לזו שבמכשיר השני.","That passphrase doesn't match the one on your other device."))}
+  return JSON.parse(out)}
+async function gh(path,c,opt={}){let r;
+  try{r=await fetch("https://api.github.com"+path,{...opt,cache:"no-store",headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+c.token,"X-GitHub-Api-Version":"2022-11-28",...(opt.body?{"Content-Type":"application/json"}:{})}})}
+  catch{throw new Error(L("אין חיבור ל־GitHub. בדוק את האינטרנט.","Couldn't reach GitHub. Check your internet."))}
+  if(r.status===401)throw new Error(L("GitHub לא קיבל את האסימון. ייתכן שפג תוקפו.","GitHub didn't accept the token. It may have expired."));
+  if(r.status===403||r.status===404)throw new Error(L("לאסימון אין הרשאה. קבע את Gists ל־Read and write.","The token can't use gists. Set Gists to Read and write."));
+  if(!r.ok)throw new Error(L("GitHub החזיר שגיאה. נסה שוב בעוד דקה.","GitHub returned an error. Try again in a minute."));
+  return r.json()}
+async function readGist(c){const g=await gh("/gists/"+c.gist,c),f=g.files?.[GIST_FILE];
+  if(!f)throw new Error(L("העותק ב־GitHub חסר.","The copy on GitHub is missing."));
+  return f.truncated?(await fetch(f.raw_url,{cache:"no-store"})).text():f.content}
+const files=content=>({[GIST_FILE]:{content}});
+const rev=()=>uid()+uid();
+
+let cfg=lsGet("sync"),syncing=false,again=false,syncTimer=0,syncErr="",applying=false;
+// never swap the data under an open editor or a drag
+const uiBusy=()=>dragging||sheet.open||typeDlg.open;
+function soon(ms=3000){if(!cfg)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>sync(),ms)}
+function paintSync(){$("syOff").hidden=!!cfg;$("syOn").hidden=!cfg;$("syErr").hidden=!syncErr;$("syErr").textContent=syncErr;
+  $("syState").textContent=syncing?L("מסנכרן…","Syncing…"):syncErr?L("הסנכרון האחרון נכשל","The last sync didn't go through"):cfg?.at?L("סונכרן לאחרונה ב־","Last synced ")+new Date(cfg.at).toLocaleString(LOC,{hour:"2-digit",minute:"2-digit",day:"numeric",month:"numeric"}):L("עוד לא סונכרן","Not synced yet")}
+async function sync(){
+  if(!cfg)return;if(syncing){again=true;return}if(uiBusy()){soon(5000);return}
+  const c=cfg;syncing=true;paintSync();
+  try{
+    const remote=await unseal(await readGist(c),c);
+    if(cfg!==c)return;if(uiBusy()){soon(5000);return}
+    const kept=lsGet("syncbase"),base=!kept?undefined:remote.hist.includes(kept.rev)?kept.doc:kept.prev;
+    const local=readDoc();
+    for(const[k,v]of Object.entries(local.days))if(v.auto&&remote.doc.days[k])delete local.days[k];
+    const merged=tidy(merge3(base,local,remote.doc));
+    if(!same(merged,readDoc())){applying=true;applyDoc(merged);applying=false}
+    const now=readDoc();
+    for(const[k,v]of Object.entries(now.days))if(v.auto&&!remote.doc.days[k])delete now.days[k]; // nothing of yours in it yet
+    let next={rev:remote.rev,doc:remote.doc,prev:remote.doc};
+    if(!same(now,remote.doc)){const r=rev();
+      await gh("/gists/"+c.gist,c,{method:"PATCH",body:JSON.stringify({files:files(await seal({rev:r,hist:[...remote.hist.slice(-1000),r],doc:now},c))})});
+      next={rev:r,doc:now,prev:remote.doc}}
+    if(cfg!==c)return;
+    lsSet("syncbase",next);c.at=Date.now();syncErr="";lsSet("sync",c);
+  }catch(e){syncErr=e.message}
+  finally{applying=false;syncing=false;paintSync();if(again){again=false;soon(500)}}}
+async function connectSync(token,pass){const c={token,pass};
+  const list=await gh("/gists?per_page=100",c),found=list.find(g=>g.description===GIST_DESC&&g.files?.[GIST_FILE]);
+  lsDel("syncbase");
+  if(found){c.gist=found.id;const raw=await readGist(c);await unseal(raw,c);c.salt=JSON.parse(raw).salt}
+  else{c.salt=b64(crypto.getRandomValues(new Uint8Array(16)));const r=rev();
+    const doc=readDoc();
+    c.gist=(await gh("/gists",c,{method:"POST",body:JSON.stringify({description:GIST_DESC,public:false,files:files(await seal({rev:r,hist:[r],doc},c))})})).id;
+    lsSet("syncbase",{rev:r,doc,prev:doc})}
+  cfg=c;lsSet("sync",c);await sync()}
+function startSync(){
+  $("syForm").onsubmit=async e=>{e.preventDefault();const token=$("syTok").value.trim(),pass=$("syPass").value;
+    syncErr=!token?L("הדבק את האסימון.","Paste the token."):pass.length<8?L("הסיסמה צריכה 8 תווים לפחות.","Use a passphrase of 8 characters or more."):"";paintSync();if(syncErr)return;
+    $("syGo").disabled=true;
+    try{await connectSync(token,pass);$("syTok").value=$("syPass").value=""}catch(x){syncErr=x.message}
+    $("syGo").disabled=false;paintSync()};
+  $("syNow").onclick=()=>sync();
+  $("syStop").onclick=()=>{cfg=null;keyCache=null;syncErr="";clearTimeout(syncTimer);lsDel("sync");lsDel("syncbase");paintSync()};
+  onWrite=()=>{if(!applying)soon()};
+  addEventListener("online",()=>soon(500));
+  // fetch when you come back to the app, send what's pending when you leave it
+  document.addEventListener("visibilitychange",()=>{clearTimeout(syncTimer);sync()});
+  addEventListener("focus",()=>soon(300));
+  setInterval(()=>{if(!document.hidden)sync()},45000);
+  paintSync();sync()}
 
 /* ---------- backup ---------- */
 $("expBtn").onclick=()=>{set.bk=isoDay(new Date());saveSet();const data={app:"dayplanner",v:1,settings:set,days:{}};
@@ -889,9 +1144,10 @@ function startDrag(e,g){
 
 /* ---------- start ---------- */
 function applySet(s){set={goal:6,notes:"",template:null,...s,hist:{...s?.hist},goals:{...s?.goals}};
-  for(const k in set.hist)set.goals[k]??=set.goal;setLook(set.look)} // days saved before goals were recorded keep the goal they were judged by
+  for(const k in set.hist)set.goals[k]??=set.goal;setLook(set.look);buildTypes()} // days saved before goals were recorded keep the goal they were judged by
 function loadDay(){today=dayKey();key=ahead?shiftDay(today,1):today;const d=lsGet("d"+key),tp=tplFor(key);
-  day=d?{...emptyDay(),...d}:tp?fresh(tp):emptyDay();
+  day=d?{...emptyDay(),...d}:tp?fresh(tp,key):emptyDay();
+  if(!d)day.auto=true; // untouched by you: a copy from another device replaces it
   // first time this day is the current one: offer the tasks left open last time instead of losing them
   if(!ahead&&(!d||d.pre)){delete day.pre;
     const prev=lsGet(dayFiles().filter(k=>k<LS+"d"+key).at(-1)?.slice(LS.length)),has=new Set(day.missions.map(m=>m.t)),left=(prev?.missions||[]).filter(m=>!m.done&&!has.has(m.t)).map(m=>m.t);
@@ -905,6 +1161,7 @@ try{navigator.storage?.persist?.()}catch{}
 // refresh "now" every minute and on return to the app; roll to a new day at 04:00
 const refresh=()=>{if(dragging)return;if(dayKey()!==today){ahead=false;if(sheet.open)closeSheet();ordering=false;hideToast();loadDay()}else render()};
 setInterval(refresh,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){refresh();wake()}});
+startSync();
 // app-icon shortcuts
 const want=new URLSearchParams(location.search).get("add");
 if(want==="block"||want==="log"){history.replaceState(null,"",location.pathname);openSheet(want)}
