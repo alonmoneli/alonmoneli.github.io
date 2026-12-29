@@ -972,8 +972,10 @@ const stable=x=>Array.isArray(x)?"["+x.map(stable).join()+"]":isObj(x)?"{"+Objec
 const same=(a,b)=>stable(a)===stable(b);
 // three-way merge: keep what either side changed since they last agreed (b). If both changed one value,
 // this device wins; if there was never an agreed value, the synced copy wins.
+const blank=v=>v===null||v===""||v===0||Array.isArray(v)&&!v.length;
 function merge3(b,l,r){
   if(same(l,r))return l;
+  if(b===undefined&&l!==undefined&&r!==undefined){if(blank(r))return l;if(blank(l))return r} // first meeting: something beats nothing
   if(b!==undefined&&same(l,b))return r;
   if(b!==undefined&&same(r,b))return l;
   if(l===undefined)return r;if(r===undefined)return l;
@@ -990,9 +992,12 @@ function tidy(doc){for(const d of Object.values(doc.days)){
   if(d.seq&&d.blocks?.length){let t=toMin(d.start||d.blocks[0].s||"08:00");d.blocks=d.blocks.map((b,i)=>{const x={...b};if(!i||!x.g)delete x.g;t+=x.g||0;x.s=fmtT(t);x.e=fmtT(t+x.d);t+=x.d;return x})}
   if(d.left){const has=new Set((d.missions||[]).map(m=>m.t));d.left=d.left.filter(t=>!has.has(t));if(!d.left.length)delete d.left}}
   return doc}
+// a setting nobody changed isn't a choice, so it never replaces one made on the other device
+const DEFAULTS={goal:6,notes:"",template:null};
+function bare(doc){if(!doc)return doc;const settings={...doc.settings};for(const k in DEFAULTS)if(settings[k]===DEFAULTS[k])delete settings[k];return{...doc,settings}}
 function readDoc(){const settings={...lsGet("settings")};for(const k of LOCAL_ONLY)delete settings[k];
   const days={};for(const f of dayFiles()){const k=f.slice(LS.length),v=lsGet(k);if(v)days[k]=v}
-  return{settings,days}}
+  return bare({settings,days})}
 function applyDoc(doc){const old=lsGet("settings")||{},settings={...doc.settings};for(const k of LOCAL_ONLY)if(old[k]!==undefined)settings[k]=old[k];
   localStorage.setItem(LS+"settings",JSON.stringify(settings));
   const days=Object.entries(doc.days).filter(([k])=>/^d\d{4}-\d\d-\d\d$/.test(k));
@@ -1042,7 +1047,8 @@ async function sync(){
   try{
     const remote=await unseal(await readGist(c),c);
     if(cfg!==c)return;if(uiBusy()){soon(5000);return}
-    const kept=lsGet("syncbase"),base=!kept?undefined:remote.hist.includes(kept.rev)?kept.doc:kept.prev;
+    remote.doc=bare(remote.doc);
+    const kept=lsGet("syncbase"),base=!kept?undefined:bare(remote.hist.includes(kept.rev)?kept.doc:kept.prev);
     const local=readDoc();
     for(const[k,v]of Object.entries(local.days))if(v.auto&&remote.doc.days[k])delete local.days[k];
     const merged=tidy(merge3(base,local,remote.doc));
